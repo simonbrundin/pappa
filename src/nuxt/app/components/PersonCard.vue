@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CvEntry, Person } from '#shared/types/people'
 import { formatDate } from '#shared/utils/potential'
+import { MAX_STRENGTH } from '#shared/utils/relations'
 
 const props = defineProps<{ person: Person }>()
 
@@ -8,6 +9,7 @@ const emit = defineEmits<{
   'add-to-pipeline': [person: Person]
   'mark-not-current': [person: Person]
   'reactivate': [person: Person]
+  'open-relations': [person: Person]
 }>()
 
 /** Kort etikett för pipeline-stegen på personkortet. */
@@ -104,6 +106,11 @@ const employmentTypeLabel: Record<string, string> = {
   consultant: 'Konsult',
   project: 'Projekt',
   education: 'Utbildning',
+}
+
+/** Styrkan som prickar: "●●●●○○○○○○". */
+function strengthDots(value: number): string {
+  return '●'.repeat(value) + '○'.repeat(MAX_STRENGTH - value)
 }
 </script>
 
@@ -226,6 +233,18 @@ const employmentTypeLabel: Record<string, string> = {
       </li>
     </ul>
 
+    <!-- Relationer: vem kandidaten känner. -->
+    <button
+      v-if="person.relations?.length"
+      type="button"
+      class="flex w-fit items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-brand-500/20 hover:text-white"
+      title="Personer som kandidaten känner"
+      @click="emit('open-relations', person)"
+    >
+      💞 {{ person.relations.length }}
+      {{ person.relations.length === 1 ? 'känd' : 'kända' }}
+    </button>
+
     <footer class="mt-auto flex flex-wrap items-center gap-2 pt-1">
       <a
         v-if="canContact"
@@ -329,6 +348,34 @@ const employmentTypeLabel: Record<string, string> = {
                 >källa</a>
               </div>
               <p v-if="entry.note" class="mt-1 text-[11px] text-ink-500">{{ entry.note }}</p>
+            </li>
+          </ul>
+        </div>
+
+        <div v-if="person.relations?.length" class="space-y-2">
+          <p class="uppercase tracking-wide text-ink-500">Känner</p>
+          <ul class="space-y-1.5">
+            <li
+              v-for="relation in person.relations"
+              :key="`${relation.person_id}-${relation.related_person_id}`"
+              class="rounded-lg bg-white/5 px-2.5 py-2"
+            >
+              <div class="flex flex-wrap items-baseline gap-x-2">
+                <span class="font-medium text-ink-100">{{ relation.related_full_name }}</span>
+                <span v-if="relation.related_organization" class="text-[11px] text-ink-400">
+                  {{ relation.related_organization }}
+                </span>
+                <span v-if="relation.relation_type" class="chip text-[11px]">
+                  {{ relation.relation_type }}
+                </span>
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-400">
+                <span :title="`Styrka ${relation.strength}/${MAX_STRENGTH}`">
+                  {{ strengthDots(relation.strength) }}
+                  <span class="ml-1 tabular-nums">{{ relation.strength }}/{{ MAX_STRENGTH }}</span>
+                </span>
+                <span v-if="relation.note" class="text-ink-500">{{ relation.note }}</span>
+              </div>
             </li>
           </ul>
         </div>

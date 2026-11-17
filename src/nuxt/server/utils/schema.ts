@@ -16,6 +16,7 @@ export function isMissingSchema(err: unknown): boolean {
     message.includes('pipeline_event') ||
     message.includes('pipeline_vote') ||
     message.includes('planner_card') ||
+    message.includes('person_relation') ||
     message.includes('v_pipeline_board')
   )
 }

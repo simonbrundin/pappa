@@ -96,6 +96,30 @@ Sammanslagning kräver adminsession (inloggning på `/admin` med
 posten. Se `db/README.md` för matchningsregeln i detalj och
 `db/test_merge.sql` för testerna.
 
+## Relationer mellan kandidater
+
+Kandidater kan **känna varandra**. Relationen är symmetrisk - "A och B känner
+varandra" är ett påstående om paret - och har en styrka 1-10 (1 = känner
+igen, 10 = nära vän).
+
+Chipen **💞 n kända** på personkortet öppnar dialogen där relationerna
+redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
+och en anteckning. Samma organisation listas först i väljaren - beslutet är
+alltid människans, ingenting härleds automatiskt ur "samma bolag".
+
+Relationerna ligger i `person_relation` (ett par per rad, alltid med lägsta
+uuid:en först) och kan också skrivas i YAML:en:
+
+```yaml
+relations:
+  - { a: fostira-alexander-mollersen, b: xlent-anders-franzen,
+      strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse" }
+```
+
+Importen lägger bara in nya par - en relation som justerats i appen skrivs
+inte över. Skrivning kräver adminsession, och ändringar loggas i
+`audit_log`. Se `specs/candidate-relations.md` och `db/README.md` avsnitt 11.
+
 ## Uppdragsmatchning
 
 Knappar **"⬆ Uppdrag"** (eller `/uppdrag`) leder till vyn där en kravprofil

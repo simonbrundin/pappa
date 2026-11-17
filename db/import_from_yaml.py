@@ -614,6 +614,9 @@ def main() -> int:
             jobs = _import_employment(cur, args.employment_file, src_ids, org_ids)
             documented = _apply_documented_experience(cur)
 
+            # --- relationer (vem känner vem) ------------------------------
+            relations = _import_relations(cur, doc.get("relations") or [], merged)
+
             # --- anställningshistorik: fyll på saknad källa -----------------
             # Kör även på befintliga rader så att staleness-kontrollen fungerar.
             cur.execute(
@@ -687,11 +690,78 @@ def main() -> int:
     print(f"databasen: {total} personer, {orgs} organisationer, "
           f"{psrc} person-källa-kopplingar, {pcomp} kompetenskopplingar")
     print(f"anställningshistorik: {jobs} kuraterade rader, {documented_people} personer med dokumenterad anställningstid")
+    print(f"relationer: {relations} par importerade från YAML")
     if dup_candidates:
         print(f"\n{len(dup_candidates)} möjliga dubbletter att granska manuellt:")
         for n, o, s in dup_candidates[:20]:
             print(f"  {n} @ {o or '-'}  (likhet {s})")
     return 0
+
+
+def _import_relations(cur, relations: list, merged: dict[str, str]) -> int:
+    """Importera relationer mellan kandidater - "de känner varandra".
+
+    YAML-formatet (toppnivå "relations:"):
+        relations:
+          - { a: fostira-alexander-mollersen, b: xlent-anders-franzen,
+              strength: 5, type: Styrelsekollega, note: "Samma styrelse" }
+
+    a och b är personernas yaml-id (external_id). Relationen är symmetrisk
+    och lagras en gång per par, med lägsta uuid:en först - samma ordning som
+    i SQL. Det gör att en relation inte kan finnas två ganger.
+
+    Befintliga relationer lämnas orörda: en relation som en människa har
+    justerat i UI:t ska inte skrivas över av nästa import. Relationer
+    tas alltså inte bort heller - de gallras tillsammans med personerna.
+    """
+    if not relations:
+        return 0
+
+    ids: dict[str, str] = {}
+
+    def resolve(external_id: str) -> str | None:
+        # Sammanslagna personer pekar på den som behålls.
+        external_id = merged.get(external_id, external_id)
+        if external_id in ids:
+            return ids[external_id]
+        cur.execute("select id from person where external_id = %s", (external_id,))
+        row = cur.fetchone()
+        ids[external_id] = row["id"] if row else ""
+        return ids[external_id] or None
+
+    imported = 0
+    for rel in relations:
+        a_id = str(rel.get("a") or "").strip()
+        b_id = str(rel.get("b") or "").strip()
+        if not a_id or not b_id or a_id == b_id:
+            print(f"  info: hoppar över relationen {a_id!r} - {b_id!r} (ogiltiga id:n)")
+            continue
+
+        try:
+            strength = int(rel.get("strength", 5))
+        except (TypeError, ValueError):
+            strength = 5
+        if not 1 <= strength <= 10:
+            print(f"  info: hoppar över relationen {a_id} - {b_id} (styrkan {strength} är utanför 1-10)")
+            continue
+
+        a = resolve(a_id)
+        b = resolve(b_id)
+        if not a or not b:
+            print(f"  info: hoppar över relationen {a_id} - {b_id} (personen finns inte i databasen)")
+            continue
+
+        low, high = (a, b) if a <= b else (b, a)
+        cur.execute(
+            "insert into person_relation (person_id, related_person_id, strength, relation_type, note) "
+            "values (%s,%s,%s,%s,%s) "
+            "on conflict (person_id, related_person_id) do nothing",
+            (low, high, strength, (rel.get("type") or None), (rel.get("note") or None)),
+        )
+        if cur.rowcount:
+            imported += 1
+
+    return imported
 
 
 def _sync_current_employment(cur, person_id, org_id, title, src_ids, p) -> None:

@@ -2004,6 +2004,62 @@ people:
     confidence: high
     notes: VD sedan 2012.
 
+# ============================================================================
+# Relationer - vem känner vem
+#
+# Symmetriska par: "de känner varandra". Styrkan 1-10 anger hur väl - 4 betyder
+# "känner", 10 "nära vän/familj". Relationen gäller åt båda hållen, så raden
+# lagras en gång per par (importen sorterar om uuid:erna).
+#
+# Här utgår relationerna ur DET OFFENTLIGA BOLAGSREGISTRET: personer som sitter i
+# samma styrelse känner varandra - det är dokumenterat, inte gissat. Andra
+# sorters relationer (kollegor, vänner) läggs in i appen av en människa, eller
+# skrivs här om de har en källa.
+#
+#   - { a: <yaml-id>, b: <yaml-id>, strength: 4, type: Styrelsekollega,
+#       note: "Ledamöter i samma styrelse" }
+# ============================================================================
+relations:
+  - { a: arkaden-gert-soderberg, b: arkaden-robert-soderberg, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Arkaden Konsult AB" }
+  - { a: coreit-christian-dempe, b: coreit-markus-spak, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - CoreIT AB" }
+  - { a: crestit-andreas-ohman, b: crestit-christer-abrahamsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Crestit IT AB" }
+  - { a: crestit-andreas-ohman, b: crestit-jorgen-berglund, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Crestit IT AB" }
+  - { a: crestit-christer-abrahamsson, b: crestit-jorgen-berglund, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Crestit IT AB" }
+  - { a: fostira-alexander-mollersen, b: fostira-edwin-dellkrans, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: fostira-alexander-mollersen, b: fostira-thomas-aslin, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: fostira-alexander-mollersen, b: fostira-tom-pripp, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: fostira-edwin-dellkrans, b: fostira-thomas-aslin, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: fostira-edwin-dellkrans, b: fostira-tom-pripp, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: fostira-thomas-aslin, b: fostira-tom-pripp, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Fostira Webb & Consulting AB" }
+  - { a: itentre-jorgen-terner, b: itentre-mats-egland, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - IT-Entreprenörerna Sverige AB" }
+  - { a: dtt-bobo-haggstrom, b: notnot-jan-henrik-berggren, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Not Not Consulting AB" }
+  - { a: dtt-bobo-haggstrom, b: notnot-jonas-petersson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Not Not Consulting AB" }
+  - { a: notnot-jan-henrik-berggren, b: notnot-jonas-petersson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Not Not Consulting AB" }
+  - { a: portalplus-magdalena-bonde, b: portalplus-petter-quinsgaard, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Portalplus AB" }
+  - { a: swconn-anders-niklas-lord, b: swconn-magnus-krantz, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-anders-niklas-lord, b: swconn-mattias-larsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-anders-niklas-lord, b: swconn-pontus-johansson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-anders-niklas-lord, b: swconn-susanne-larsson-bystrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-magnus-krantz, b: swconn-mattias-larsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-magnus-krantz, b: swconn-pontus-johansson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-magnus-krantz, b: swconn-susanne-larsson-bystrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-mattias-larsson, b: swconn-pontus-johansson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-mattias-larsson, b: swconn-susanne-larsson-bystrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: swconn-pontus-johansson, b: swconn-susanne-larsson-bystrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Swedish Connection AB" }
+  - { a: syndis-anton-egilsson, b: syndis-gudjon-agustsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Syndis AB" }
+  - { a: synetics-david-wiklund, b: synetics-jonas-jerfsten, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: synetics-david-wiklund, b: synetics-kent-lundin, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: synetics-david-wiklund, b: synetics-tommy-fjellstrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: synetics-jonas-jerfsten, b: synetics-kent-lundin, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: synetics-jonas-jerfsten, b: synetics-tommy-fjellstrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: synetics-kent-lundin, b: synetics-tommy-fjellstrom, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Synetics Consulting AB" }
+  - { a: xlent-anders-franzen, b: xlent-jenny-koch, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+  - { a: xlent-anders-franzen, b: xlent-knut-olsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+  - { a: xlent-anders-franzen, b: xlent-lina-hed, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+  - { a: xlent-jenny-koch, b: xlent-knut-olsson, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+  - { a: xlent-jenny-koch, b: xlent-lina-hed, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+  - { a: xlent-knut-olsson, b: xlent-lina-hed, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
+
 employers_to_work:
   - {
       org: Koneo AB,
@@ -2643,3 +2699,4 @@ notes:
   - "Anställningshistorik ligger i data/employment-history.yaml - se db/import_from_yaml.py för hur den adopterar och räknar om intervall."
   - "Dubbletter: importen hittar dubbletter med fn_find_duplicates (trigramlikhet). Granska listan som skrivs ut efter varje körning."
   - "Filen är gitignorerad? Nej - data/ versionshålls, men db/backups/ (databasdumpar med personuppgifter) är gitignoreras."
+  - "Relationer (vem känner vem) ligger i relations:-sektionen. De är symmetriska par med styrka 1-10. Importen lägger bara in nya par - en relation som justerats i appen skrivs inte över, och inga par tas bort av importen (de gallras med personerna)."

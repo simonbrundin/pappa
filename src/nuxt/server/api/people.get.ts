@@ -1,6 +1,6 @@
 import { getDb } from '../utils/db'
 import { isMissingSchema, throwMissingSchema } from '../utils/schema'
-import type { CvEntry, Person } from '#shared/types/people'
+import type { CvEntry, Person, PersonRelation } from '#shared/types/people'
 
 export default defineEventHandler(async () => {
   const sql = getDb()
@@ -107,6 +107,80 @@ export default defineEventHandler(async () => {
   }
   for (const person of rows) {
     person.cv = cvByPerson.get(person.id) ?? []
+  }
+
+  // Relationer - "känner varandra". Symmetriska par: samma rad gäller
+  // åt båda hållen, så varje person får samma lista oavsett om man
+  // tittar på "den ena" eller "den andra" i paret.
+  type RelationRow = {
+    person_id: string
+    related_person_id: string
+    strength: number
+    relation_type: string | null
+    note: string | null
+    a_name: string
+    a_title: string | null
+    a_org: string | null
+    b_name: string
+    b_title: string | null
+    b_org: string | null
+  }
+
+  let relationRows: RelationRow[] = []
+  try {
+    relationRows = await sql<RelationRow[]>`
+      select r.person_id,
+             r.related_person_id,
+             r.strength,
+             r.relation_type,
+             r.note,
+             pa.full_name as a_name,
+             pa.title as a_title,
+             oa.name as a_org,
+             pb.full_name as b_name,
+             pb.title as b_title,
+             ob.name as b_org
+        from person_relation r
+        join person pa on pa.id = r.person_id
+        join person pb on pb.id = r.related_person_id
+        left join organization oa on oa.id = pa.organization_id
+        left join organization ob on ob.id = pb.organization_id
+    `
+  } catch (err) {
+    // Före första migreringen finns tabellen inte - då är det bara
+    // inga relationer än, inte ett fel.
+    if (!isMissingSchema(err)) throw err
+  }
+
+  const relationsByPerson = new Map<string, PersonRelation[]>()
+  for (const row of relationRows) {
+    const push = (personId: string, relation: PersonRelation) => {
+      const list = relationsByPerson.get(personId) ?? []
+      list.push(relation)
+      relationsByPerson.set(personId, list)
+    }
+    const base = {
+      person_id: row.person_id,
+      related_person_id: row.related_person_id,
+      strength: row.strength,
+      relation_type: row.relation_type,
+      note: row.note,
+    }
+    push(row.person_id, {
+      ...base,
+      related_full_name: row.b_name,
+      related_title: row.b_title,
+      related_organization: row.b_org,
+    })
+    push(row.related_person_id, {
+      ...base,
+      related_full_name: row.a_name,
+      related_title: row.a_title,
+      related_organization: row.a_org,
+    })
+  }
+  for (const person of rows) {
+    person.relations = relationsByPerson.get(person.id) ?? []
   }
 
   // Kompetenser grupperade efter kategori - 107 taggar blir annars oläsligt.

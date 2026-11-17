@@ -1785,3 +1785,47 @@ comment on column kameo_interest_payment.account is
   'Bokforingskonto: 8313 for kortsiktiga lan, 8251 for langsiktiga.';
 comment on column kameo_interest_payment.pdf is
   'PDF-underlaget - sparas for att kunna bokforas och bilaggas.';
+
+-- ============================================================================
+-- Relationer mellan kandidater - "känner varandra"
+--
+-- En relation är symmetrisk: A och B känner varandra, eller känner de inte.
+-- Styrkan (1-10) anger hur väl de känner varandra - den går att ändra
+-- när man vet mer, t.ex. efter ett samtal.
+--
+-- Varför detta finns: en kandidat som känner en annan kandidat kan fungera
+-- som referens - "känner du X?" ger en helt annan träffkraft än ett kallt
+-- mejl. Men det är också personuppgifter om tredje part, så relationerna
+-- gallras tillsammans med personerna (cascade delete).
+--
+-- Paret lagras EN gång, alltid med den lägsta uuid:en först. Det gör att
+-- "A känner B" och "B känner A" inte kan bli två rader som säger emot
+-- varandra - och check-villkoret nedan gör det omöjligt att kringgå det.
+-- ============================================================================
+create table if not exists person_relation (
+  id                uuid primary key default gen_random_uuid(),
+  person_id         uuid not null references person(id) on delete cascade,
+  related_person_id uuid not null references person(id) on delete cascade,
+  strength          int  not null check (strength between 1 and 10),
+  relation_type     text,                     -- t.ex. kollega, chef, vän
+  note              text,                     -- fri text: varför de känner varandra
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now(),
+  constraint person_relation_pair_unique unique (person_id, related_person_id),
+  constraint person_relation_not_self    check (person_id <> related_person_id),
+  constraint person_relation_canonical   check (person_id < related_person_id)
+);
+
+create index if not exists person_relation_person_idx  on person_relation (person_id);
+create index if not exists person_relation_related_idx on person_relation (related_person_id);
+
+drop trigger if exists t_relation_touch on person_relation;
+create trigger t_relation_touch before update on person_relation
+  for each row execute function fn_touch_updated_at();
+
+comment on table person_relation is
+  'Relation mellan två kandidater - de känner varandra. Symmetrisk: raden lagras med lägsta uuid först.';
+comment on column person_relation.strength is
+  'Hur väl de känner varandra, 1-10. 1 = känner igen, 10 = nära vän/familj.';
+comment on column person_relation.relation_type is
+  'Typ av relation, t.ex. kollega, chef, vän, mentor. Fri text.';

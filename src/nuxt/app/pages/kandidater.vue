@@ -91,6 +91,25 @@ async function submitAdd() {
 const people = computed(() => data.value?.people ?? [])
 
 // ---------------------------------------------------------------------------
+// Relationer - vem känner vem
+//
+// Kandidaterna kan känna varandra, med en styrka 1-10. Det är ett av de
+// starkaste signalerna i rekryteringen: "känner du X?" träffar annorlunda
+// än ett kallt mejl.
+// ---------------------------------------------------------------------------
+const relationTargetId = ref<string | null>(null)
+
+// Personen hämtas ur listan (inte en kopia) - annars skulle dialogen visa
+// en gammal relationlista efter att sidan laddats om.
+const relationTarget = computed(
+  () => people.value.find(p => p.id === relationTargetId.value) ?? null,
+)
+
+function openRelations(person: Person) {
+  relationTargetId.value = person.id
+}
+
+// ---------------------------------------------------------------------------
 // Parka en kandidat (inte aktuell nu)
 //
 // En kandidat som inte är aktuell nu - t.ex. en som driver eget
@@ -573,8 +592,17 @@ useHead({
         @add-to-pipeline="openAdd"
         @mark-not-current="openPark"
         @reactivate="reactivate"
+        @open-relations="openRelations"
       />
     </div>
+
+    <!-- Relationer: vem känner vem -->
+    <RelationDialog
+      v-if="relationTarget"
+      :person="relationTarget"
+      @close="relationTargetId = null"
+      @changed="refresh()"
+    />
 
     <!-- Lägg i pipeline -->
     <div

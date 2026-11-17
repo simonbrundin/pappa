@@ -477,3 +477,62 @@ UI:t visar delpoängen per del (must-have, nice-to-have, erfarenhet,
 senioritet, ort, språk, tillgänglighet, datakonfidens) när en kandidat
 expanderas, och skillnaden mellan dokumenterad och uppskattad erfarenhet är
 markerad i listan.
+
+## 11. Relationer mellan kandidater - "känner varandra"
+
+`person_relation` håller vilka kandidater som känner varandra, med en
+styrka 1-10. Relationen är **symmetrisk**: "A och B känner varandra" är ett
+påstående om paret, inte om en riktning - och raden lagras därför bara en
+gång per par.
+
+### Schemat
+
+| Fält | Betydelse |
+| --- | --- |
+| `person_id` / `related_person_id` | Paret. Lagras alltid med lägsta uuid:en först (`check (person_id < related_person_id)`) |
+| `strength` | Hur väl de känner varandra, 1-10 (`check (strength between 1 and 10)`) |
+| `relation_type` | Typ, t.ex. `Kollega`, `Styrelsekollega`. Fri text |
+| `note` | Fri text - t.ex. varför de känner varandra |
+
+Tre villkor bär symmetrin: `unique (person_id, related_person_id)`,
+`person_id <> related_person_id` och canonicaliseringen. Utan den sista
+skulle "A känner B" och "B känner A" kunna ligga som två rader.
+
+### API
+
+| Endpoint | Metod | Skydd | Beskrivning |
+| --- | --- | --- | --- |
+| `/api/relations` | GET | publik | Alla relationer, med båda personernas namn |
+| `/api/relations` | POST | admin | Spara/uppdatera ett par (upsert) |
+| `/api/relations` | DELETE | admin | Ta bort ett par |
+
+`GET /api/people` returnerar `relations` per person - samma lista hos båda
+i paret.
+
+### UI
+
+Chipen **💞 n kända** på personkortet öppnar dialogen, där relationerna
+redigeras: lägg till person, sätt styrka, typ och anteckning. Samma
+organisation listas först i väljaren - beslutet är alltid människans.
+
+### Import från YAML
+
+```yaml
+relations:
+  - { a: fostira-alexander-mollersen, b: xlent-anders-franzen,
+      strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse" }
+```
+
+Importen lägger bara in nya par (`on conflict do nothing`) - en relation
+som justerats i appen skrivs inte över - och tar inte bort par som
+försvunnit ur YAML:en. De gallras med personerna i stället.
+
+### GDPR
+
+Relationen är personuppgifter om tredje part. Därför raderas den när någon
+av parterna raderas (cascade delete), skrivning kräver adminsession, och
+ändringar loggas i `audit_log`.
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/test_relations.sql
+```

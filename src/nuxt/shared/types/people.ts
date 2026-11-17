@@ -45,6 +45,33 @@ export interface Person {
   pipeline_roles: string[]
   /** Anställningshistorik: var, vad, hur länge. */
   cv: CvEntry[]
+  /** Personer som kandidaten känner. Symmetriska par - 1-10 i styrka. */
+  relations: PersonRelation[]
+}
+
+/**
+ * En relation mellan två kandidater - de känner varandra.
+ *
+ * Relationen är symmetrisk: samma rad gäller åt båda hållen, så en person
+ * har samma lista oavsett om man tittar på "den ena" eller "den andra".
+ */
+export interface PersonRelation {
+  /** Den ena personen i paret. */
+  person_id: string
+  /** Den andra personen i paret. */
+  related_person_id: string
+  /** Namnet på den andra personen. */
+  related_full_name: string
+  /** Organisationen den andra personen sitter i. */
+  related_organization: string | null
+  /** Titel på den andra personen. */
+  related_title: string | null
+  /** Hur väl de känner varandra, 1-10. */
+  strength: number
+  /** Typ av relation, t.ex. kollega. */
+  relation_type: string | null
+  /** Fri text: varför de känner varandra. */
+  note: string | null
 }
 
 /** En rad i CV:t - en anställning. */
