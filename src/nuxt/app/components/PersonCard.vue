@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { CvEntry, Person } from '#shared/types/people'
+import type { Person } from '#shared/types/people'
 import { formatDate } from '#shared/utils/potential'
+import { formatMonths, formatPeriod } from '#shared/utils/people'
 import { MAX_STRENGTH } from '#shared/utils/relations'
 
 const props = defineProps<{ person: Person }>()
@@ -10,6 +11,7 @@ const emit = defineEmits<{
   'mark-not-current': [person: Person]
   'reactivate': [person: Person]
   'open-relations': [person: Person]
+  'open-detail': [person: Person]
 }>()
 
 /** Kort etikett för pipeline-stegen på personkortet. */
@@ -75,25 +77,6 @@ const kindLabel: Record<string, string> = {
   other: 'Övrigt',
 }
 
-/** "2011–2017", "2024–" (pågående), "Period okänd". */
-function formatPeriod(entry: CvEntry): string {
-  const from = entry.valid_from?.slice(0, 4)
-  const to = entry.valid_to?.slice(0, 4)
-  if (from && to) return `${from}–${to}`
-  if (from) return `${from}–`
-  if (to) return `–${to}`
-  return 'Period okänd'
-}
-
-/** Längd i läsbar form: "7 år", "6 mån", "okänt". */
-function formatMonths(months: number | null): string {
-  if (months === null || months === undefined) return 'okänt'
-  if (months < 12) return `${months} mån`
-  const years = Math.floor(months / 12)
-  const rest = months % 12
-  return rest ? `${years} år ${rest} mån` : `${years} år`
-}
-
 const documentedYears = computed(() =>
   props.person.documented_months > 0
     ? (props.person.documented_months / 12).toFixed(1).replace('.', ',')
@@ -115,8 +98,18 @@ function strengthDots(value: number): string {
 </script>
 
 <template>
+  <!--
+    Hela kortet öppnar detaljvyn - det är det naturliga sättet att läsa
+    mer om en kandidat. Knappar och länkar stoppar klicket, så de fortfarande
+    gör vad de heter.
+  -->
   <article
-    class="card group flex flex-col gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-[0_12px_40px_-12px_rgba(79,124,255,0.45)]"
+    class="card group flex cursor-pointer flex-col gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-[0_12px_40px_-12px_rgba(79,124,255,0.45)]"
+    role="button"
+    tabindex="0"
+    @click="emit('open-detail', person)"
+    @keydown.enter.prevent="emit('open-detail', person)"
+    @keydown.space.prevent="emit('open-detail', person)"
   >
     <header class="flex items-start gap-3">
       <div
@@ -239,7 +232,7 @@ function strengthDots(value: number): string {
       type="button"
       class="flex w-fit items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-brand-500/20 hover:text-white"
       title="Personer som kandidaten känner"
-      @click="emit('open-relations', person)"
+      @click.stop="emit('open-relations', person)"
     >
       💞 {{ person.relations.length }}
       {{ person.relations.length === 1 ? 'känd' : 'kända' }}
@@ -250,6 +243,7 @@ function strengthDots(value: number): string {
         v-if="canContact"
         :href="`mailto:${person.email}`"
         class="inline-flex items-center gap-1.5 rounded-lg bg-brand-500/15 px-2.5 py-1.5 text-xs font-medium text-brand-400 transition hover:bg-brand-500/25"
+        @click.stop
       >
         ✉ {{ person.email }}
       </a>
@@ -269,7 +263,7 @@ function strengthDots(value: number): string {
       <button
         type="button"
         class="ml-auto text-xs text-ink-400 transition hover:text-brand-400"
-        @click="open = !open"
+        @click.stop="open = !open"
       >
         {{ open ? 'Dölj' : person.cv.length ? 'CV & källa' : 'Källa' }} ▾
       </button>
@@ -277,7 +271,7 @@ function strengthDots(value: number): string {
       <button
         type="button"
         class="rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-brand-500/20 hover:text-white"
-        @click="emit('add-to-pipeline', person)"
+        @click.stop="emit('add-to-pipeline', person)"
       >
         🗂️ Pipeline
       </button>
@@ -287,7 +281,7 @@ function strengthDots(value: number): string {
         type="button"
         class="rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-amber-soft/20 hover:text-amber-soft"
         title="Parkera kandidaten - hon är inte aktuell nu, men kan ses över senare"
-        @click="emit('mark-not-current', person)"
+        @click.stop="emit('mark-not-current', person)"
       >
         ⏸ Ej aktuell
       </button>
@@ -296,7 +290,7 @@ function strengthDots(value: number): string {
         type="button"
         class="rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-mint-400/20 hover:text-mint-400"
         title="Lägg tillbaka kandidaten i rekryteringspoolen"
-        @click="emit('reactivate', person)"
+        @click.stop="emit('reactivate', person)"
       >
         ▶ Aktiv igen
       </button>
@@ -345,6 +339,7 @@ function strengthDots(value: number): string {
                   target="_blank"
                   rel="noopener noreferrer"
                   class="text-brand-400/90 hover:underline"
+                  @click.stop
                 >källa</a>
               </div>
               <p v-if="entry.note" class="mt-1 text-[11px] text-ink-500">{{ entry.note }}</p>
@@ -387,7 +382,7 @@ function strengthDots(value: number): string {
           </p>
           <ul v-if="person.source_urls.length" class="space-y-1">
             <li v-for="url in person.source_urls" :key="url" class="truncate">
-              <a :href="url" target="_blank" rel="noopener noreferrer" class="text-brand-400/90 hover:underline">
+              <a :href="url" target="_blank" rel="noopener noreferrer" class="text-brand-400/90 hover:underline" @click.stop>
                 {{ url }}
               </a>
             </li>

@@ -88,13 +88,29 @@ hos båda i paret.
 
 ### UI
 
-- **Personkortet** visar en chip **💞 n kända** (bara om det finns
-  relationer) och listan i den utfällda delen, med styrka som prickar.
+- **Klicka på kortet** öppnar en detaljvy: allt om kandidaten (CV, källor,
+  pipeline, kontakt) plus relationerna och de **gemensamma vägarna**.
+- **Gemensamma vägar** är grafens intressanta del: andra kandidater som
+  delar en kontakt med den valda kandidaten. En väg "A – Z – B" är en
+  introduktion att gå via. Vägens styrka är den svagaste länken
+  (`min(styrka hos A, styrka hos B)`), och kandidater man inte känner
+  direkt markeras **"kan nås via"** - de sorteras först.
+- Under varje kontakt står **"känns också av"** - vem mer som känner
+  samma person. Det är den billigaste frågan i rekryteringen: "känner du
+  Z?".
 - **Dialogen** (💞-knappen) visar och redigerar relationerna: lägg till
-  person, sätt styrka (1-10), typ och anteckning, ändra styrka i efterhand,
+  person, sätta styrka (1-10), typ och anteckning, ändra styrka i efterhand,
   ta bort.
 - Personer från **samma organisation** listas först i väljaren - det är
   oftast där relationen finns, men beslutet är alltid människans.
+
+### Var grafen räknas ut
+
+Grafen räknas ut i klienten (`shared/utils/relations.ts`), inte i SQL.
+Skälet: relationerna är små (hundratals rader), och klienten har redan
+hela personlistan med sina relationer - inga extra anrop behövs när man
+öppnar en kandidat. Funktionerna är rena och testade:
+`buildRelationIndex`, `sharedContacts`, `findMutualConnections`, `knownBy`.
 
 ### Import från YAML
 
@@ -129,3 +145,5 @@ relations:
   cascade delete (körs i en transaktion som rullas tillbaka).
 - `src/nuxt/server/tests/relations.test.ts` - klientlogiken:
   canonicalisering, styrkevalidering, bandindelning.
+- `src/nuxt/server/tests/relations-graph.test.ts` - grafen: gemensamma
+  kontakter, vägar, sortering, flaskhalsen i vägens styrka.

@@ -102,6 +102,12 @@ Kandidater kan **känna varandra**. Relationen är symmetrisk - "A och B känner
 varandra" är ett påstående om paret - och har en styrka 1-10 (1 = känner
 igen, 10 = nära vän).
 
+**Klicka på ett kort** för att öppna detaljvyn: allt om kandidaten (CV,
+källor, pipeline, kontakt) och det som gör relationerna användbara - de
+**gemensamma vägarna**. "Kandidaten känner Z, och Z känner B" är en
+introduktion att gå via; kandidater du inte känner markeras **"kan nås
+via"**. Under varje kontakt står vem mer som känner samma person.
+
 Chipen **💞 n kända** på personkortet öppnar dialogen där relationerna
 redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
 och en anteckning. Samma organisation listas först i väljaren - beslutet är

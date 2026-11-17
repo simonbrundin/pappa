@@ -110,6 +110,29 @@ function openRelations(person: Person) {
 }
 
 // ---------------------------------------------------------------------------
+// Detaljvy - klicka på ett kort
+//
+// Detaljvyn visar allt om kandidaten och det som gör relationerna
+// användbara: vägarna. "Kandidaten känner Z, och Z känner B" - då finns
+// en introduktion att gå via.
+// ---------------------------------------------------------------------------
+const detailId = ref<string | null>(null)
+
+/** Personen hämtas ur listan (inte en kopia) - annars visar vyn gamla data. */
+const detailPerson = computed(
+  () => people.value.find(p => p.id === detailId.value) ?? null,
+)
+
+function openDetail(person: Person) {
+  detailId.value = person.id
+}
+
+/** Klicka på en kandidat i väglistan - byt person i samma vy. */
+function selectDetail(person: Person) {
+  detailId.value = person.id
+}
+
+// ---------------------------------------------------------------------------
 // Parka en kandidat (inte aktuell nu)
 //
 // En kandidat som inte är aktuell nu - t.ex. en som driver eget
@@ -593,8 +616,20 @@ useHead({
         @mark-not-current="openPark"
         @reactivate="reactivate"
         @open-relations="openRelations"
+        @open-detail="openDetail"
       />
     </div>
+
+    <!-- Detaljvy för en kandidat -->
+    <CandidateDetail
+      v-if="detailPerson"
+      :person="detailPerson"
+      :people="people"
+      @close="detailId = null"
+      @changed="refresh()"
+      @select="selectDetail"
+      @edit-relations="openRelations"
+    />
 
     <!-- Relationer: vem känner vem -->
     <RelationDialog

@@ -9,6 +9,7 @@
  * ordning som Postgres använder för uuid, så klienten och databasen
  * landar i samma rad.
  */
+import type { PersonRelation } from '#shared/types/people'
 
 /** Minimal styrka - "känner igen". */
 export const MIN_STRENGTH = 1
@@ -88,4 +89,161 @@ export function otherPersonId(
   personId: string,
 ): string {
   return relation.person_id === personId ? relation.related_person_id : relation.person_id
+}
+
+// ---------------------------------------------------------------------------
+// Gemensamma relationer - vem kan nå vem via en gemensam kontakt
+//
+// Utan detta är relationerna bara två namnlistor. Det intressanta i
+// rekryteringen är vägarna: "kandidaten känner Z, och Z känner B" - då
+// finns en introduktion att gå via. Det här är den grafen.
+// ---------------------------------------------------------------------------
+
+/** En person som relationerna räknas utifrån. */
+export interface RelationPerson {
+  id: string
+  full_name: string
+  organization?: string | null
+  relations: PersonRelation[]
+}
+
+/**
+ * Index över relationerna: person -> (känd person -> relationen).
+ *
+ * Nyckeln är alltid DEN ANDRA personen i paret, oavsett hur raden
+ * sparades - relationen är symmetrisk.
+ */
+export type RelationIndex = Map<string, Map<string, PersonRelation>>
+
+/** Bygg indexet över alla relationer i listan. */
+export function buildRelationIndex(people: RelationPerson[]): RelationIndex {
+  const index: RelationIndex = new Map()
+
+  for (const person of people) {
+    const known = index.get(person.id) ?? new Map<string, PersonRelation>()
+    for (const relation of person.relations ?? []) {
+      const other = otherPersonId(relation, person.id)
+      if (other === person.id) continue
+      // Den starkaste relationen vinner om samma par rapporteras två gånger.
+      const existing = known.get(other)
+      if (!existing || relation.strength > existing.strength) {
+        known.set(other, relation)
+      }
+    }
+    index.set(person.id, known)
+  }
+
+  return index
+}
+
+/** En gemensam kontakt - en person som båda känner. */
+export interface SharedContact {
+  person_id: string
+  full_name: string
+  organization: string | null
+  /** Styrkan i relationen med den som tittar. */
+  strength: number
+  /** Styrkan i relationen med den andra kandidaten. */
+  other_strength: number
+}
+
+/** En väg till en annan kandidat: via en gemensam kontakt. */
+export interface MutualConnection {
+  person_id: string
+  full_name: string
+  organization: string | null
+  title: string | null
+  /** Kontakterna som binds ihop - en eller flera. */
+  shared: SharedContact[]
+  /** Starkaste vägen: max av styrkorna i de delade kontakterna. */
+  best_strength: number
+}
+
+/** Personer som både a och b känner - de gemensamma kontakterna. */
+export function sharedContacts(
+  aId: string,
+  bId: string,
+  people: RelationPerson[],
+  index: RelationIndex,
+): SharedContact[] {
+  const knownA = index.get(aId)
+  const knownB = index.get(bId)
+  if (!knownA || !knownB) return []
+
+  const nameOf = new Map(people.map(p => [p.id, p]))
+  const shared: SharedContact[] = []
+
+  for (const [contactId, relationA] of knownA) {
+    const relationB = knownB.get(contactId)
+    if (!relationB) continue
+    // En kontakt som är en av parterna är en direkt relation, inte en väg.
+    if (contactId === aId || contactId === bId) continue
+
+    const contact = nameOf.get(contactId)
+    shared.push({
+      person_id: contactId,
+      full_name: contact?.full_name ?? 'Okänd',
+      organization: contact?.organization ?? null,
+      strength: relationA.strength,
+      other_strength: relationB.strength,
+    })
+  }
+
+  return shared.sort(
+    (x, y) => y.strength - x.strength || x.full_name.localeCompare(y.full_name),
+  )
+}
+
+/**
+ * Andra kandidater som kan nås via en gemensam kontakt.
+ *
+ * Sorterar på flest gemensamma kontakter först, sedan på starkaste vägen.
+ * En kandidat som känner två av målets kontakter nås lättare än en som
+ * känner en svagt.
+ */
+export function findMutualConnections(
+  targetId: string,
+  people: RelationPerson[],
+  index: RelationIndex,
+  options: { minShared?: number; includeSelf?: boolean } = {},
+): MutualConnection[] {
+  const minShared = options.minShared ?? 1
+  const results: MutualConnection[] = []
+
+  for (const person of people) {
+    if (person.id === targetId && !options.includeSelf) continue
+    const shared = sharedContacts(targetId, person.id, people, index)
+    if (shared.length < minShared) continue
+
+    results.push({
+      person_id: person.id,
+      full_name: person.full_name,
+      organization: person.organization ?? null,
+      title: 'title' in person ? ((person as { title?: string | null }).title ?? null) : null,
+      shared,
+      best_strength: Math.max(...shared.map(c => Math.min(c.strength, c.other_strength))),
+    })
+  }
+
+  return results.sort(
+    (a, b) =>
+      b.shared.length - a.shared.length ||
+      b.best_strength - a.best_strength ||
+      a.full_name.localeCompare(b.full_name),
+  )
+}
+
+/**
+ * Vem känner en given person? Används för att visa "också känd av" under
+ * en relation - samma kontakt kan ju kännas av flera kandidater.
+ */
+export function knownBy(
+  personId: string,
+  people: RelationPerson[],
+  index: RelationIndex,
+): RelationPerson[] {
+  return people.filter(person => {
+    if (person.id === personId) return false
+    return index.get(person.id)?.has(personId)
+  })
 }
