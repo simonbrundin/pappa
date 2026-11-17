@@ -113,6 +113,11 @@ redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
 och en anteckning. Samma organisation listas först i väljaren - beslutet är
 alltid människans, ingenting härleds automatiskt ur "samma bolag".
 
+**Var du ser dina egna relationer:** sidan **💞 Relationer** i menyn. Där
+väljer du vem du är ("Redigerar som") och ser relationerna du lagt in -
+eller de gemensamma, eller alla. Klick på ett namn öppnar kandidatens
+detaljvy direkt.
+
 **Vem som får ändra vad.** Appen har ingen användarinloggning (samma
 modell som rörare och grundare i pipen), så man väljer sitt namn ur
 redigerarlistan. Relationen blir då **ägd** av den som lade in den: bara

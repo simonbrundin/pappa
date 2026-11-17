@@ -116,20 +116,38 @@ function openRelations(person: Person) {
 // användbara: vägarna. "Kandidaten känner Z, och Z känner B" - då finns
 // en introduktion att gå via.
 // ---------------------------------------------------------------------------
-const detailId = ref<string | null>(null)
+// Djuplänk: /kandidater?person=<id> öppnar detaljvyn direkt. Det gör att
+// relationer.vue kan länka rakt till en kandidat.
+const detailId = ref<string | null>(
+  typeof route.query.person === 'string' ? route.query.person : null,
+)
 
 /** Personen hämtas ur listan (inte en kopia) - annars visar vyn gamla data. */
 const detailPerson = computed(
   () => people.value.find(p => p.id === detailId.value) ?? null,
 )
 
+/** Håll URL:en i sync med vilken person som är öppen. */
+function setDetail(id: string | null) {
+  detailId.value = id
+  const query = { ...route.query }
+  if (id) query.person = id
+  else delete query.person
+  router.replace({ query })
+}
+
 function openDetail(person: Person) {
-  detailId.value = person.id
+  setDetail(person.id)
 }
 
 /** Klicka på en kandidat i väglistan - byt person i samma vy. */
 function selectDetail(person: Person) {
-  detailId.value = person.id
+  setDetail(person.id)
+}
+
+/** Stäng detaljvyn - och töm djuplänken. */
+function closeDetail() {
+  setDetail(null)
 }
 
 // ---------------------------------------------------------------------------
@@ -625,7 +643,7 @@ useHead({
       v-if="detailPerson"
       :person="detailPerson"
       :people="people"
-      @close="detailId = null"
+      @close="closeDetail"
       @changed="refresh()"
       @select="selectDetail"
       @edit-relations="openRelations"

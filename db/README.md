@@ -536,6 +536,11 @@ i paret.
 
 ### UI
 
+Sidan **Relationer** (`/relationer`) är översikten: filter på **Mina** /
+**Gemensamma** / **Alla**, sökning på person, organisation eller typ, och
+en ägarlista. "Redigerar som" i sidans header är samma val som i dialogen,
+och vyn hoppar till "Mina" när man väljer sig själv.
+
 Chipen **💞 n kända** på personkortet öppnar dialogen, där relationerna
 redigeras: lägg till person, sätt styrka, typ och anteckning. Samma
 organisation listas först i väljaren - beslutet är alltid människans.

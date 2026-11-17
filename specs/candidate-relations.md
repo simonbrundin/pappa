@@ -103,6 +103,10 @@ hos båda i paret.
 - Under varje kontakt står **"känns också av"** - vem mer som känner
   samma person. Det är den billigaste frågan i rekryteringen: "känner du
   Z?".
+- **Översikten** (`/relationer`) svarar på "var ser jag alla mina
+  relationer?": filtren **Mina** / **Gemensamma** / **Alla** per ägare,
+  sökning på person/organisation/typ och en ägarlista. Klick på ett namn
+  öppnar kandidatens detaljvy (`/kandidater?person=<id>`).
 - **Dialogen** (💞-knappen) visar och redigerar relationerna: lägg till
   person, sätta styrka (1-10), typ och anteckning, ändra styrka i efterhand,
   ta bort.
