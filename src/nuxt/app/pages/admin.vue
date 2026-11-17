@@ -59,10 +59,10 @@ useHead({ title: 'Pappa – Admin' })
       </button>
 
       <NuxtLink
-        to="/kandidater"
+        to="/personer"
         class="mt-2 block w-full rounded-xl bg-brand-500 px-3 py-2 text-center text-sm font-medium text-white transition hover:bg-brand-600"
       >
-        Till kandidater
+        Till personer
       </NuxtLink>
     </div>
 

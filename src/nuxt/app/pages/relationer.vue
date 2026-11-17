@@ -50,6 +50,9 @@ watch(actorName, (name, previous) => {
 
 const search = ref('')
 
+/** Dialogen för att lägga till ett nytt par. */
+const showCreator = ref(false)
+
 const relations = computed(() => data.value ?? [])
 
 /**
@@ -125,7 +128,7 @@ function changedBy(relation: RelationRow): string | null {
 
 /** Öppna kandidatens detaljvy. */
 function openPerson(id: string) {
-  navigateTo({ path: '/kandidater', query: { person: id } })
+  navigateTo({ path: '/personer', query: { person: id } })
 }
 
 useHead({ title: 'Pappa – Relationer' })
@@ -159,6 +162,14 @@ useHead({ title: 'Pappa – Relationer' })
             </option>
           </select>
         </label>
+
+        <button
+          type="button"
+          class="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-brand-600"
+          @click="showCreator = true"
+        >
+          ＋ Lägg till relation
+        </button>
 
         <button
           type="button"
@@ -202,7 +213,7 @@ useHead({ title: 'Pappa – Relationer' })
       </p>
       <p v-else-if="filter === 'mina' && actor && counts.mine === 0" class="text-xs text-ink-400">
         Du har inga egna relationer ännu. Lägg in en från ett kandidatkort (💞 n kända)
-        eller via <NuxtLink to="/kandidater" class="underline">Kandidater</NuxtLink>.
+        eller via <NuxtLink to="/personer" class="underline">Personer</NuxtLink>.
       </p>
     </header>
 
@@ -272,5 +283,13 @@ useHead({ title: 'Pappa – Relationer' })
     </section>
 
     <p v-if="status === 'pending'" class="mt-6 text-sm text-ink-400">Laddar…</p>
+
+    <!-- Lägg till ett nytt par -->
+    <RelationDialog
+      v-if="showCreator"
+      :person="null"
+      @close="showCreator = false"
+      @changed="refresh()"
+    />
   </div>
 </template>

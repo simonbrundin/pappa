@@ -116,7 +116,9 @@ alltid människans, ingenting härleds automatiskt ur "samma bolag".
 **Var du ser dina egna relationer:** sidan **💞 Relationer** i menyn. Där
 väljer du vem du är ("Redigerar som") och ser relationerna du lagt in -
 eller de gemensamma, eller alla. Klick på ett namn öppnar kandidatens
-detaljvy direkt.
+detaljvy direkt. Knappen **＋ Lägg till relation** öppnar dialogen där
+du väljer de två personerna själv - du behöver inte gå via ett
+kandidatkort för att registrera en relation.
 
 **Vem som får ändra vad.** Appen har ingen användarinloggning (samma
 modell som rörare och grundare i pipen), så man väljer sitt namn ur

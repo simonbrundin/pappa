@@ -107,6 +107,10 @@ hos båda i paret.
   relationer?": filtren **Mina** / **Gemensamma** / **Alla** per ägare,
   sökning på person/organisation/typ och en ägarlista. Klick på ett namn
   öppnar kandidatens detaljvy (`/kandidater?person=<id>`).
+- **Lägg till från översikten**: samma dialog kan öppnas utan en vald
+  kandidat - då väljer man båda parterna själv. En relation som redan
+  finns upptäcks och spar-knappen låses. Det gör det möjligt att
+  registrera en relation utan att hitta rätt kandidatkort först.
 - **Dialogen** (💞-knappen) visar och redigerar relationerna: lägg till
   person, sätta styrka (1-10), typ och anteckning, ändra styrka i efterhand,
   ta bort.

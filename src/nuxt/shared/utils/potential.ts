@@ -7,7 +7,7 @@
  */
 
 /**
- * Flikarna i /kandidater.
+ * Flikarna i /personer.
  *
  * "Potentiella" = kandidaten är i den aktiva rekryteringspoolen.
  * "Ej aktuella" = kandidaten är parkerad (inte aktuell just nu).

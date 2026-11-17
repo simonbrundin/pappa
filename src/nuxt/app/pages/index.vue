@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * Startsidan är bara en redirect till kandidatlistan.
- * Kandidatlistan ligger på /kandidater.
+ * Startsidan är bara en redirect till personlistan.
+ * Personlistan ligger på /personer.
  */
 definePageMeta({
-  redirect: '/kandidater',
+  redirect: '/personer',
 })
 </script>
 

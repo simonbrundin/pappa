@@ -541,6 +541,10 @@ Sidan **Relationer** (`/relationer`) är översikten: filter på **Mina** /
 en ägarlista. "Redigerar som" i sidans header är samma val som i dialogen,
 och vyn hoppar till "Mina" när man väljer sig själv.
 
+Knappen **＋ Lägg till relation** på sidan öppnar samma dialog utan en
+vald kandidat - då väljer man båda parterna själva. Finns relationen
+redan visas det och spar-knappen låses, så inga dubbletter skapas.
+
 Chipen **💞 n kända** på personkortet öppnar dialogen, där relationerna
 redigeras: lägg till person, sätt styrka, typ och anteckning. Samma
 organisation listas först i väljaren - beslutet är alltid människans.

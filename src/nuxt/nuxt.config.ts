@@ -15,9 +15,9 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  // Kandidatlistan ligger på /kandidater - startsidan skickar dit.
+  // Personlistan ligger på /personer - startsidan skickar dit.
   routeRules: {
-    '/': { redirect: '/kandidater' },
+    '/': { redirect: '/personer' },
   },
   runtimeConfig: {
     // Sätts via NUXT_DATABASE_URL, se server/utils/db.ts

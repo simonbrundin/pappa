@@ -20,7 +20,7 @@ const sections: NavSection[] = [
   {
     title: 'Rekrytering',
     items: [
-      { to: '/kandidater', label: 'Kandidater', icon: '👥' },
+      { to: '/personer', label: 'Personer', icon: '👥' },
       { to: '/relationer', label: 'Relationer', icon: '💞' },
       { to: '/pipeline', label: 'Pipeline', icon: '🗂️' },
       { to: '/uppdrag', label: 'Uppdrag', icon: '🎯' },
@@ -59,7 +59,7 @@ watch(() => route.path, () => {
  * "/mail" - annars skulle både Inkorg och Kameo lysa samtidigt.
  */
 const activeTo = computed(() => {
-  const path = route.path.replace(/\/+$/, '') || '/kandidater'
+  const path = route.path.replace(/\/+$/, '') || '/personer'
   const all = sections.flatMap(section => section.items)
   const match = all
     .filter(item => item.to === '/' ? path === '/' : path === item.to || path.startsWith(`${item.to}/`))
@@ -99,7 +99,7 @@ function isActive(to: string): boolean {
         :class="mobileOpen ? 'block' : 'hidden md:block'"
       >
         <nav class="flex h-full flex-col gap-6 overflow-y-auto p-4">
-          <NuxtLink to="/kandidater" class="flex items-center gap-3 px-2">
+          <NuxtLink to="/personer" class="flex items-center gap-3 px-2">
             <span
               class="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-mint-400 text-lg font-bold text-ink-950 shadow-lg shadow-brand-500/25"
             >

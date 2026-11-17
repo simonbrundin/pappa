@@ -20,7 +20,7 @@ onMounted(() => {
 })
 
 function handleBack() {
-  router.push('/kandidater')
+  router.push('/personer')
 }
 
 async function handleSave() {
@@ -28,7 +28,7 @@ async function handleSave() {
   if (!error.value && success.value) {
     // Navigate after showing success message
     setTimeout(() => {
-      router.push('/kandidater')
+      router.push('/personer')
     }, 1000)
   }
 }
