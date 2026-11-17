@@ -81,6 +81,36 @@ python db/extract_employment_candidates.py   # kandidater ur notes att granska
 npm run db:import                            # idempotent import av båda filerna
 ```
 
+## Personer
+
+Sidan **/personer** (tidigare `/kandidater` - gamla länkar redirectar dit)
+visar hela masterdatabasen: filter, fliken "Potentiella"/"Ej aktuella nu",
+dubblettpanel och detaljvy per person.
+
+### Lägg till personer manuellt
+
+Knappen **"＋ Lägg till person"** lägger in en person som inte finns i
+YAML-importen - t.ex. någon vi träffat på ett samtal eller som en
+namnkunnig tipsat om. Endast namnet är obligatoriskt; titel,
+organisation, ort, senioritet, kontaktuppgifter, LinkedIn, kompetenser
+och anteckningar fylls i när vi vet mer.
+
+Skrivningen kräver adminsession (inloggning på `/admin`), precis som
+parkering och dubblettsammanslagning. API:t är `POST /api/people` och
+gör följande:
+
+- **Dubblettkoll först** - ett namn som nästan stämmer med en befintlig
+  person avvisas med 409 och appen erbjuder att öppna den som finns.
+- Organisationen återanvänds om den finns, annars skapas den.
+- En aktuell anställning läggs in så att CV:t inte är tomt.
+- Kompetenserna läggs in som taggar (nya taggar skapas).
+- Källan blir `manual://person/<id>` med `kind = 'manual'`, och
+  `extra.added_manually = true` - det går alltså att se vilka personer
+  som lagts in manuellt.
+
+Reningen av inmatningen ligger i `src/nuxt/shared/utils/candidate.ts` så
+att samma regler gäller i webbläsaren och i CLI:er.
+
 ## Dubbletter
 
 Knappar "⇄ Dubbletter" visar par som bör granskas av en människa. En kandidat
@@ -112,6 +142,13 @@ Chipen **💞 n kända** på personkortet öppnar dialogen där relationerna
 redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
 och en anteckning. Samma organisation listas först i väljaren - beslutet är
 alltid människans, ingenting härleds automatiskt ur "samma bolag".
+
+**Personer du känner:** fliken **Personer jag känner** på samma sida. Där
+lägger du in kontakter - som kan vara kandidater i registret eller personer
+utanför det - med en styrka (hur väl du känner dem). Varje kontakt kan
+dessutom kopplas till kandidater hon känner: det är introduktionen du kan
+gå via. I kandidatens detaljvy visas då **"Nåbar via dig"** - vägar från
+dig till kandidaten, med styrkan på den svagaste länken.
 
 **Var du ser dina egna relationer:** sidan **💞 Relationer** i menyn. Där
 väljer du vem du är ("Redigerar som") och ser relationerna du lagt in -
@@ -171,7 +208,7 @@ aktiva just nu.
 
 | Kolumn | Steg | Går vidare när |
 |---|---|---|
-| 🔍 Sökt | `sourced` | Kandidaten är lagd in från `/kandidater` |
+| 🔍 Sökt | `sourced` | Kandidaten är lagd in från `/personer` |
 | 🪪 Teams-koll | `teams_check` | Svar: finns inte i Planner-listan |
 | 👍 Granskning | `review` | Anställd **och** grundare har tumme upp |
 | ✉️ Kontaktad | `contacted` | Kandidaten har svarat |
@@ -187,7 +224,7 @@ som kommit längst.
 **Sourcingen är inget stadium.** Sökvägen (LinkedIn, Arbetsförmedlingen,
 Boolag, myndigheter, IT-bolag i Sundsvall, Soulmate-kontakt) är ett fält på
 kortet, och "solla" (yrke, stad, teknikkompetens) är de filter som redan
-finns på `/kandidater`.
+finns på `/personer`.
 
 Varje flytt loggas i `pipeline_event` (vem, när, varför). Röterna i
 granskningssteget ligger i `pipeline_vote` - en anställd och en grundare per

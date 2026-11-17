@@ -1,4 +1,4 @@
-import { canEditRelation } from '#shared/utils/relations'
+import { canEditRelation, permissionForOwner } from '#shared/utils/relations'
 
 /** Den valda identiteten, hämtad ur redigerarlistan - aldrig från klienten. */
 export interface ResolvedActor {
@@ -67,6 +67,27 @@ export async function assertCanEditRelation(
       statusCode: 403,
       statusMessage: 'Obehörig',
       message: permission.reason ?? 'Du får inte ändra den här relationen.',
+    })
+  }
+}
+
+/**
+ * Får aktören ändra något med en ägare? Kastar 403 om inte.
+ *
+ * Samma regel som för relationer: ägaren eller en chef. Används av
+ * kontakterna och deras kopplingar till kandidater.
+ */
+export function assertOwnerOrLead(
+  ownerName: string | null,
+  actor: ResolvedActor | null,
+  label = 'Det',
+): void {
+  const permission = permissionForOwner(ownerName, actor, label)
+  if (!permission.allowed) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'Obehörig',
+      message: permission.reason ?? 'Du får inte ändra det här.',
     })
   }
 }

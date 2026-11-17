@@ -9,7 +9,7 @@
  * ordning som Postgres använder för uuid, så klienten och databasen
  * landar i samma rad.
  */
-import type { PersonRelation, RelationEditor } from '#shared/types/people'
+import type { MyContact, PersonRelation, RelationEditor } from '#shared/types/people'
 
 /** Minimal styrka - "känner igen". */
 export const MIN_STRENGTH = 1
@@ -321,4 +321,121 @@ export function findEditor(
 ): RelationEditor | undefined {
   if (!name) return undefined
   return editors.find(e => sameName(e.name, name))
+}
+
+
+// ---------------------------------------------------------------------------
+// Min kontaktlista - vägar från MIG till en kandidat
+//
+// Kandidatgrafen svarar på "vem känner vem bland kandidaterna". Den
+// svarar inte på "vem kan jag nå?" - för det behövs jag själv som nod.
+// Kontaktlistan är den noden: en kontakt är en person jag känner, och
+// en väg till en kandidat är
+//
+//   jag -> kontakt -> kandidat        (kontakten känner kandidaten)
+//   jag -> kontakt -> kandidat -> ... (kontakten är själv kandidat)
+//
+// Vägens styrka är den svagaste länken, precis som i kandidatgrafen.
+// ---------------------------------------------------------------------------
+
+/** En väg från mig till en kandidat. */
+export interface MyPath {
+  /** Kontakten jag går via. */
+  contact_id: string
+  contact_name: string
+  /** Om kontakten själv är en kandidat. */
+  contact_person_id: string | null
+  /**
+   * 'direkt'  - jag känner kandidaten (kontakten ÄR kandidaten)
+   * 'kontakt' - kontakten känner kandidaten
+   * 'kandidat' - kontakten är kandidat och känner kandidaten
+   */
+  kind: 'direkt' | 'kontakt' | 'kandidat'
+  /** Styrkan i den svagaste länken. */
+  strength: number
+  /** Stegen i vägen - kontaktens namn och sedan kandidatens. */
+  steps: string[]
+}
+
+/**
+ * Vägar från mig till en given kandidat.
+ *
+ * `index` är kandidatindexet (buildRelationIndex) och `names` mappar
+ * person-id -> namn, så att vägen kan visas i klartext.
+ */
+export function findMyPaths(
+  contacts: MyContact[],
+  targetId: string,
+  index: RelationIndex,
+  names: Map<string, string>,
+): MyPath[] {
+  const paths: MyPath[] = []
+  const targetName = names.get(targetId) ?? 'kandidaten'
+
+  for (const contact of contacts) {
+    // Jag känner kandidaten direkt.
+    if (contact.person_id === targetId) {
+      paths.push({
+        contact_id: contact.id,
+        contact_name: contact.name,
+        contact_person_id: contact.person_id,
+        kind: 'direkt',
+        strength: contact.strength,
+        steps: [contact.name],
+      })
+      continue
+    }
+
+    // Kontakten känner kandidaten - introduktionen jag kan gå via.
+    for (const link of contact.links ?? []) {
+      if (link.person_id !== targetId) continue
+      paths.push({
+        contact_id: contact.id,
+        contact_name: contact.name,
+        contact_person_id: contact.person_id,
+        kind: 'kontakt',
+        strength: Math.min(contact.strength, link.strength),
+        steps: [contact.name, targetName],
+      })
+    }
+
+    // Kontakten är själv kandidat och känner målet.
+    if (contact.person_id) {
+      const known = index.get(contact.person_id)
+      const relation = known?.get(targetId)
+      if (relation) {
+        paths.push({
+          contact_id: contact.id,
+          contact_name: contact.name,
+          contact_person_id: contact.person_id,
+          kind: 'kandidat',
+          strength: Math.min(contact.strength, relation.strength),
+          steps: [contact.name, targetName],
+        })
+      }
+    }
+  }
+
+  return paths.sort((a, b) => b.strength - a.strength || a.contact_name.localeCompare(b.contact_name))
+}
+
+/**
+ * Får aktören ändra något som har en ägare?
+ *
+ * Samma regel som för relationer: ägaren eller en chef. Används av
+ * kontakterna och deras kopplingar.
+ */
+export function permissionForOwner(
+  ownerName: string | null,
+  actor: { name: string; role: RelationEditorRole } | null,
+  label = 'Det',
+): { allowed: boolean; reason: string | null } {
+  if (!actor) return { allowed: true, reason: null }
+  if (!ownerName) return { allowed: true, reason: null }
+  if (sameName(ownerName, actor.name)) return { allowed: true, reason: null }
+  if (actor.role === 'lead') return { allowed: true, reason: null }
+  return {
+    allowed: false,
+    reason: `${label} ägs av ${ownerName}. Fråga ${ownerName} - eller en chef - om den ska ändras.`,
+  }
 }

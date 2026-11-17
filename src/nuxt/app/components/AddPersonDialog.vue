@@ -37,8 +37,10 @@ const form = reactive<NewCandidateInput>({
   phone: '',
   linkedin_slug: '',
   notes: '',
-  competences: [],
 })
+
+/** Kompetenser har sin egen lista - TagInput v-modelarar en array. */
+const competences = ref<string[]>([])
 
 const busy = ref(false)
 const error = ref<string | null>(null)
@@ -50,7 +52,7 @@ async function submit() {
   try {
     const result = await $fetch<{ ok: boolean; id: string }>('/api/people', {
       method: 'POST',
-      body: form,
+      body: { ...form, competences: competences.value },
     })
     emit('created', result.id)
   } catch (err: unknown) {
@@ -182,7 +184,7 @@ async function submit() {
         <div class="space-y-1.5 text-sm sm:col-span-2">
           <span class="text-ink-300">Kompetenser</span>
           <TagInput
-            v-model="form.competences!"
+            v-model="competences"
             :suggestions="props.suggestions"
             placeholder="Skriv och tryck Enter"
           />

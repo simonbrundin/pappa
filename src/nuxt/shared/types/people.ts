@@ -94,6 +94,36 @@ export interface RelationEditorsResponse {
   editors: RelationEditor[]
 }
 
+/** En länk från en kontakt till en kandidat - "kontakten känner kandidaten". */
+export interface MyContactLink {
+  id: string
+  person_id: string
+  person_full_name: string
+  person_organization: string | null
+  strength: number
+  note: string | null
+}
+
+/** En person jag känner - min egen nod i grafen. */
+export interface MyContact {
+  id: string
+  /** Om kontakten finns i kandidatregistret - då är det samma person. */
+  person_id: string | null
+  name: string
+  organization: string | null
+  title: string | null
+  /** Hur väl jag känner kontakten (1-10). */
+  strength: number
+  relation_type: string | null
+  note: string | null
+  owner_name: string | null
+  updated_by: string | null
+  updated_at: string | null
+  /** Kandidater som kontakten känner. */
+  links: MyContactLink[]
+}
+
+
 /** En rad i CV:t - en anställning. */
 export interface CvEntry {
   person_id: string

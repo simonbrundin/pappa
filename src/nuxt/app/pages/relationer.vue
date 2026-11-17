@@ -53,6 +53,10 @@ const search = ref('')
 /** Dialogen för att lägga till ett nytt par. */
 const showCreator = ref(false)
 
+/** Vilken vy: relationerna mellan kandidater, eller min kontaktlista. */
+type View = 'relationer' | 'kontakter'
+const view = ref<View>('relationer')
+
 const relations = computed(() => data.value ?? [])
 
 /**
@@ -180,8 +184,26 @@ useHead({ title: 'Pappa – Relationer' })
         </button>
       </div>
 
+      <!-- Vyer -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-white/8 pb-3">
+        <button
+          v-for="option in ([['relationer', 'Relationer'], ['kontakter', 'Personer jag känner']] as [View, string][])"
+          :key="option[0]"
+          type="button"
+          class="rounded-lg px-3 py-1.5 text-xs transition"
+          :class="
+            view === option[0]
+              ? 'bg-brand-500 text-white'
+              : 'border border-white/10 text-ink-300 hover:border-brand-500/50 hover:text-white'
+          "
+          @click="view = option[0]"
+        >
+          {{ option[1] }}
+        </button>
+      </div>
+
       <!-- Filter -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div v-if="view === 'relationer'" class="flex flex-wrap items-center gap-2">
         <button
           v-for="option in (['mina', 'gemensamma', 'alla'] as Filter[])"
           :key="option"
@@ -208,16 +230,19 @@ useHead({ title: 'Pappa – Relationer' })
         />
       </div>
 
-      <p v-if="filter === 'mina' && !actor" class="text-xs text-amber-soft">
+      <p v-if="view === 'relationer' && filter === 'mina' && !actor" class="text-xs text-amber-soft">
         Välj vem du är ovan för att se dina egna relationer. Utan val visas inget.
       </p>
-      <p v-else-if="filter === 'mina' && actor && counts.mine === 0" class="text-xs text-ink-400">
+      <p v-else-if="view === 'relationer' && filter === 'mina' && actor && counts.mine === 0" class="text-xs text-ink-400">
         Du har inga egna relationer ännu. Lägg in en från ett kandidatkort (💞 n kända)
         eller via <NuxtLink to="/personer" class="underline">Personer</NuxtLink>.
       </p>
     </header>
 
-    <ul class="space-y-2">
+    <!-- Min kontaktlista -->
+    <ContactsPanel v-if="view === 'kontakter'" @changed="refresh()" />
+
+    <ul v-else class="space-y-2">
       <li
         v-for="relation in filtered"
         :key="`${relation.person_id}-${relation.related_person_id}`"
@@ -266,7 +291,7 @@ useHead({ title: 'Pappa – Relationer' })
     </ul>
 
     <!-- Ägare -->
-    <section v-if="filter === 'alla' && owners.length" class="mt-8 border-t border-white/8 pt-4">
+    <section v-if="view === 'relationer' && filter === 'alla' && owners.length" class="mt-8 border-t border-white/8 pt-4">
       <h2 class="text-xs uppercase tracking-wide text-ink-500">Ägare</h2>
       <ul class="mt-2 flex flex-wrap gap-2 text-xs">
         <li v-for="owner in owners" :key="owner.id" class="rounded-lg bg-white/5 px-2 py-1 text-ink-200">

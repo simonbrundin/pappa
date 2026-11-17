@@ -1513,7 +1513,7 @@ comment on function fn_purge_expired_personal_data is 'Gallrar personer vars ret
 --   1. EN rad per (person, roll). Samma person kan vara aktuell för flera
 --      roller; boarden grupperar per person, kolumnen är den fördelade stegen.
 --   2. Sourcing (sökväg) är ett attribut, inte ett stadium - "solla" är de
---      filter som redan finns pa /kandidater.
+--      filter som redan finns pa /personer.
 --   3. Varje stage-flytt loggas i pipeline_event, sa att flödet går att
 --      folja i efterhand (vem som tog beslutet, nar, varfor).
 --   4. Granskning (review) kravar TVa roster: en anstalld och en grundare.
@@ -1869,3 +1869,72 @@ comment on column person_relation.owner_name is
   'Vem som lade in relationen. NULL = gemensam (skapad via CLI), da far alla redigera.';
 comment on column person_relation.updated_by is
   'Vem som senast andrade styrkan eller anteckningen.';
+
+-- ============================================================================
+-- Min kontaktlista - personer JAG känner
+--
+-- Relationerna ovan är mellan kandidater. Men det viktigaste nätverket
+-- är det egna: "känner du X?" - och där är jag själv en nod. Utan mig i
+-- grafen kan man inte svara på "vem kan jag nå?".
+--
+-- En kontakt är en person jag känner. Hon kan vara:
+--   - en kandidat i registret (då sätts person_id - samma person, samma nod)
+--   - någon utanför registret (då räcker namn, organisation, titel)
+--
+-- Styrkan är HUR VÄL jag känner kontakten. En länk till en kandidat
+-- (my_contact_relation) betyder "kontakten känner den här kandidaten",
+-- med egen styrka - det är den introduktionen jag kan gå via.
+--
+-- Så här räknas en väg: jag -> kontakt -> kandidat. Vägens styrka är den
+-- svagaste länken, precis som i kandidatgrafen.
+-- ============================================================================
+create table if not exists my_contact (
+  id             uuid primary key default gen_random_uuid(),
+  -- Om kontakten finns i kandidatregistret sätts person_id - då är det
+  -- samma person, samma nod i grafen (och GDPR-cascade gäller).
+  person_id      uuid references person(id) on delete set null,
+  name           text        not null,
+  normalized_name text       not null,
+  organization   text,
+  title          text,
+  -- Hur väl jag känner kontakten (1-10).
+  strength       int         not null check (strength between 1 and 10),
+  relation_type  text,                    -- t.ex. Kollega, Vän, Chef
+  note           text,
+  owner_name     text,                    -- vem som lade in kontakten
+  updated_by     text,                    -- vem som senast ändrade den
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+
+create index if not exists my_contact_person_idx on my_contact(person_id);
+create index if not exists my_contact_name_trgm
+  on my_contact using gin (name gin_trgm_ops);
+
+-- Kontakten känner kandidaten - introduktionen jag kan gå via.
+create table if not exists my_contact_relation (
+  id         uuid primary key default gen_random_uuid(),
+  contact_id uuid not null references my_contact(id) on delete cascade,
+  person_id  uuid not null references person(id) on delete cascade,
+  strength   int  not null check (strength between 1 and 10),
+  note       text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint my_contact_relation_unique unique (contact_id, person_id),
+  constraint my_contact_relation_no_self check (contact_id <> person_id)
+);
+
+drop trigger if exists t_my_contact_touch on my_contact;
+create trigger t_my_contact_touch before update on my_contact
+  for each row execute function fn_touch_updated_at();
+
+drop trigger if exists t_my_contact_relation_touch on my_contact_relation;
+create trigger t_my_contact_relation_touch before update on my_contact_relation
+  for each row execute function fn_touch_updated_at();
+
+comment on table my_contact is
+  'Personer jag känner - min egen nod i grafen. person_id sätts om kontakten finns i kandidatregistret.';
+comment on column my_contact.strength is
+  'Hur väl jag känner kontakten (1-10).';
+comment on table my_contact_relation is
+  'Kontakten känner kandidaten - en introduktion jag kan gå via.';

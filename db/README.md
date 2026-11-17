@@ -511,6 +511,32 @@ skulle "A känner B" och "B känner A" kunna ligga som två rader.
 | `/api/relation-editors` | GET | publik | Redigerarlistan - vem som får ändra vad |
 | `/api/relation-editors` | POST | admin | Lägg till/aktivera/stäng av en redigerare |
 
+### Min kontaktlista - personer jag känner
+
+Kandidatrelationerna svarar på "vem känner vem bland kandidaterna". De
+svarar inte på "vem kan jag nå?" - för det behövs jag själv som nod i
+grafen. Det är `my_contact`.
+
+| Tabell | Betydelse |
+| --- | --- |
+| `my_contact` | En person jag känner. `person_id` sätts om hon finns i kandidatregistret (då är det samma person, samma nod). Annars räcker namn, organisation och titel. `strength` = hur väl jag känner henne (1-10) |
+| `my_contact_relation` | Kontakten känner kandidaten - introduktionen jag kan gå via. Egen styrka per koppling |
+
+Vägar räknas som `jag -> kontakt -> kandidat`, och vägens styrka är den
+svagaste länken - precis som i kandidatgrafen. Är kontakten själv en
+kandidat kan vägen fortsätta via kandidatrelationerna.
+
+| Endpoint | Metod | Skydd | Beskrivning |
+| --- | --- | --- | --- |
+| `/api/my-contacts` | GET | publik | Kontaktlistan med kopplingar |
+| `/api/my-contacts` | POST | admin | Lägg till/ändra en kontakt |
+| `/api/my-contacts` | DELETE | admin | Ta bort en kontakt (kopplingar cascade) |
+| `/api/my-contact-relations` | POST | admin | Länka kontakt -> kandidat |
+| `/api/my-contact-relations` | DELETE | admin | Ta bort en koppling |
+
+Kontakter följer samma ägarregler som relationerna: ägaren eller en chef
+får ändra, kontakter utan ägare är gemensamma.
+
 ### Vem får ändra vad
 
 `relation_editor` är en namnlista i stället för inloggning - samma modell

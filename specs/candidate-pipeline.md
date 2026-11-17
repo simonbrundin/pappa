@@ -24,7 +24,7 @@ Listan är otydlig på tre sätt:
 
 - **Steg 1 är inte ett stadium.** Sökvägarna är *var kandidaten kom ifrån* och
   "solla" (yrke, stad, teknikkompetens) är *filter* - de är redan implementerade
-  på `/kandidater`. Sourcingen fyller listan, den är inte en kolumn.
+  på `/personer`. Sourcingen fyller listan, den är inte en kolumn.
 - **Steg 2–4 är beslut, inte tillstånd.** De är ja/nej-frågor som snabbt avgörs.
 - **Ratterna är inte entydiga** - "försvinner" kan betyda före eller efter steget.
 
@@ -49,7 +49,7 @@ granskning, lunch eller kritat papper.
 
 | Kolumn | Enteringskriterium | Utträffskriterium | Beslutsfattare |
 |---|---|---|---|
-| `sourced` 🔍 Sökt | Kandidat har lagts till från `/kandidater` | — | Den som söker |
+| `sourced` 🔍 Sökt | Kandidat har lagts till från `/personer` | — | Den som söker |
 | `teams_check` 🪪 Teams-koll | Har taggat "finns i Planner-listan?" | Svar: nej (annars bortfall) | Den som söker |
 | `review` 👍 Granskning | Svarat "nej" på Teams-koll | Anställd **och** grundare har röstat ja | Anställd + grundare |
 | `contacted` ✉️ Kontaktad | Granskning godkänd | Svarat (vill vidare / tackar nej) | Den som driver |
@@ -65,7 +65,7 @@ annars fylls boarden med döda kort.
 
 - `pipeline_source`: `linkedin`, `arbetsforrmedlingen`, `boolag`, `myndighet`,
   `it_bolag_sundsvall`, `soulmate_kontakt`, `annat`
-- "Solla" = befintliga filter på `/kandidater` (yrke = titel/senioritet,
+- "Solla" = befintliga filter på `/personer` (yrke = titel/senioritet,
   stad = `location`, kompetens = `competences`)
 
 ### Datamodell
@@ -130,7 +130,7 @@ dem. **Inga tysta felmatchningar** - det är personuppgifter.
    `planner.get.ts`, `planner/import.post.ts`, `planner/link.post.ts`.
 4. UI: `app/pages/pipeline.vue` (board med drag-and-drop), `app/components/PipelineCard.vue`,
    nav-post i `app/layouts/default.vue`.
-5. `/kandidater`: pipeline-chip per person + "Lägg i pipeline".
+5. `/personer`: pipeline-chip per person + "Lägg i pipeline".
 6. Tester: `db/test_pipeline.sql` (matchning) + `src/nuxt/server/tests/pipeline.test.ts`.
 
 ## Status

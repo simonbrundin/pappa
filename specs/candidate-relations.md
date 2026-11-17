@@ -106,7 +106,7 @@ hos båda i paret.
 - **Översikten** (`/relationer`) svarar på "var ser jag alla mina
   relationer?": filtren **Mina** / **Gemensamma** / **Alla** per ägare,
   sökning på person/organisation/typ och en ägarlista. Klick på ett namn
-  öppnar kandidatens detaljvy (`/kandidater?person=<id>`).
+  öppnar kandidatens detaljvy (`/personer?person=<id>`).
 - **Lägg till från översikten**: samma dialog kan öppnas utan en vald
   kandidat - då väljer man båda parterna själv. En relation som redan
   finns upptäcks och spar-knappen låses. Det gör det möjligt att
@@ -146,6 +146,27 @@ något den här lösningen påstår sig lösa.
 Relationer som importerats ur YAML har ingen ägare och är därför
 **gemensamma**. Varje relation visar "ägs av X" och "ändrad av Y" så att
 det går att svara på "varför är styrkan 3?".
+
+### Min kontaktlista - jag som nod
+
+Kandidatrelationerna är symmetriska och gäller mellan kandidater. Men det
+nätverk som betyder något i rekrytering är ditt eget: "känner du X?".
+Utan dig i grafen kan appen inte svara på "vem kan jag nå?".
+
+Därför finns `my_contact` - en person du känner. Hon kan vara en kandidat
+i registret (då sätts `person_id`, och det är samma person - samma nod)
+eller någon utanför det (då räcker namn, organisation och titel).
+
+Varje kontakt har en styrka - hur väl du känner henne - och kan dessutom
+ha kopplingar till kandidater (`my_contact_relation`): "kontakten känner
+den här kandidaten". Det är introduktionen.
+
+Vägar räknas som `jag -> kontakt -> kandidat`, och vägens styrka är den
+svagaste länken. En kontakt som själv är kandidat kan ge en längre väg:
+`jag -> kontakt -> kandidat -> kandidat`.
+
+Ägarreglerna är desamma som för relationerna: ägaren eller en chef får
+ändra, kontakter utan ägare är gemensamma.
 
 ### Var grafen räknas ut
 
@@ -192,3 +213,5 @@ relations:
   kontakter, vägar, sortering, flaskhalsen i vägens styrka.
 - `src/nuxt/server/tests/relations-permissions.test.ts` - behörighet:
   ägaren, chefen, gemensamma relationer, namnmatchning.
+- `src/nuxt/server/tests/my-contacts.test.ts` - vägarna från mig till en
+  kandidat: direkt, via kontakt, via kandidat, och den svagaste länken.
