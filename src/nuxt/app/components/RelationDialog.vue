@@ -188,10 +188,13 @@ async function removeRelation(relation: PersonRelation) {
   }
 }
 
+// Följer PERSONEN, inte objektet. Listan laddas om efter varje sparning,
+// och då byts personobjektet - men dialogen ska inte nollställas då,
+// bara när en helt annan person öppnas.
 watch(
-  () => props.person,
-  person => {
-    if (person) {
+  () => props.person?.id,
+  id => {
+    if (id) {
       refreshAdmin()
       picked.value = null
       search.value = ''
