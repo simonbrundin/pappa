@@ -118,6 +118,9 @@ export default defineEventHandler(async () => {
     strength: number
     relation_type: string | null
     note: string | null
+    owner_name: string | null
+    updated_by: string | null
+    updated_at: string | null
     a_name: string
     a_title: string | null
     a_org: string | null
@@ -134,6 +137,9 @@ export default defineEventHandler(async () => {
              r.strength,
              r.relation_type,
              r.note,
+             r.owner_name,
+             r.updated_by,
+             r.updated_at::text as updated_at,
              pa.full_name as a_name,
              pa.title as a_title,
              oa.name as a_org,
@@ -165,6 +171,9 @@ export default defineEventHandler(async () => {
       strength: row.strength,
       relation_type: row.relation_type,
       note: row.note,
+      owner_name: row.owner_name,
+      updated_by: row.updated_by,
+      updated_at: row.updated_at,
     }
     push(row.person_id, {
       ...base,

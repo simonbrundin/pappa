@@ -113,6 +113,14 @@ redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
 och en anteckning. Samma organisation listas först i väljaren - beslutet är
 alltid människans, ingenting härleds automatiskt ur "samma bolag".
 
+**Vem som får ändra vad.** Appen har ingen användarinloggning (samma
+modell som rörare och grundare i pipen), så man väljer sitt namn ur
+redigerarlistan. Relationen blir då **ägd** av den som lade in den: bara
+ägaren eller en chef får ändra styrkan eller ta bort den, och API:t svarar
+403 med en förklaring ("Relationen ägs av Anna"). Varje relation visar
+"ägs av X" och "ändrad av Y". Relationer utan ägare - de som importerats
+ur YAML - är **gemensamma**, och alla får röra dem.
+
 Relationerna ligger i `person_relation` (ett par per rad, alltid med lägsta
 uuid:en först) och kan också skrivas i YAML:en:
 

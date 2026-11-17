@@ -19,6 +19,9 @@ begin;
 do $$
 declare
   v_org uuid;
+  v_owner text;
+  v_updated text;
+  v_role relation_editor_role;
   v_a uuid;
   v_b uuid;
   v_c uuid;
@@ -129,6 +132,56 @@ begin
   select count(*) into v_count from person_relation where related_person_id = v_c;
   if v_count <> 0 then
     raise exception 'FEL: relationer finns kvar efter att personen raderades (% rader kvar)', v_count;
+  end if;
+
+  -- -------------------------------------------------------------------------
+  -- 8. Ägare och "ändrad av" sparas - och ändras inte av någon annan
+  -- -------------------------------------------------------------------------
+  update person_relation
+     set owner_name = 'Anna', updated_by = 'Anna'
+   where person_id = least(v_a, v_b) and related_person_id = greatest(v_a, v_b);
+  select owner_name, updated_by into v_owner, v_updated
+    from person_relation
+   where person_id = least(v_a, v_b) and related_person_id = greatest(v_a, v_b);
+  if v_owner is distinct from 'Anna' or v_updated is distinct from 'Anna' then
+    raise exception 'FEL: ägaren sparades inte';
+  end if;
+
+  -- En ändring av styrkan behåller ägaren men skriver ny "ändrad av".
+  update person_relation
+     set strength = 7, updated_by = 'Bo'
+   where person_id = least(v_a, v_b) and related_person_id = greatest(v_a, v_b);
+  select owner_name, updated_by into v_owner, v_updated
+    from person_relation
+   where person_id = least(v_a, v_b) and related_person_id = greatest(v_a, v_b);
+  if v_owner is distinct from 'Anna' then
+    raise exception 'FEL: ägaren byttes ut vid ändring';
+  end if;
+  if v_updated is distinct from 'Bo' then
+    raise exception 'FEL: "ändrad av" uppdaterades inte';
+  end if;
+
+  -- -------------------------------------------------------------------------
+  -- 9. Redigerarlistan - unika namn, chef-rollen och avstängning
+  -- -------------------------------------------------------------------------
+  insert into relation_editor (name, role) values ('Anna', 'editor');
+  begin
+    insert into relation_editor (name, role) values ('Anna', 'lead');
+    raise exception 'FEL: dubblettnamn tilläts i redigerarlistan';
+  exception when unique_violation then
+    null;
+  end;
+
+  update relation_editor set role = 'lead' where name = 'Anna';
+  select role into v_role from relation_editor where name = 'Anna';
+  if v_role <> 'lead' then
+    raise exception 'FEL: rollen kunde inte ändras';
+  end if;
+
+  update relation_editor set active = false where name = 'Anna';
+  select count(*) into v_count from relation_editor where name = 'Anna' and active;
+  if v_count <> 0 then
+    raise exception 'FEL: redigeraren kunde inte stängas av';
   end if;
 
   raise notice 'OK: relationer fungerar som dokumenterat';

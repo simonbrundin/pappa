@@ -7,6 +7,9 @@ export interface RelationSummary {
   strength: number
   relation_type: string | null
   note: string | null
+  owner_name: string | null
+  updated_by: string | null
+  updated_at: string | null
   person_full_name: string
   person_organization: string | null
   related_full_name: string
@@ -30,6 +33,9 @@ export default defineEventHandler(async () => {
              r.strength,
              r.relation_type,
              r.note,
+             r.owner_name,
+             r.updated_by,
+             r.updated_at::text as updated_at,
              pa.full_name as person_full_name,
              oa.name as person_organization,
              pb.full_name as related_full_name,

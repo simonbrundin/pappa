@@ -9,7 +9,7 @@
  * ordning som Postgres använder för uuid, så klienten och databasen
  * landar i samma rad.
  */
-import type { PersonRelation } from '#shared/types/people'
+import type { PersonRelation, RelationEditor } from '#shared/types/people'
 
 /** Minimal styrka - "känner igen". */
 export const MIN_STRENGTH = 1
@@ -246,4 +246,79 @@ export function knownBy(
     if (person.id === personId) return false
     return index.get(person.id)?.has(personId)
   })
+}
+
+
+// ---------------------------------------------------------------------------
+// Vem får redigera vilken relation
+//
+// Appen har ingen användarinloggning, så identiteten är ett valt namn
+// (namnlista, samma modell som rörare i pipen). Därför är "vem får göra
+// vad" två regler:
+//   1. Namnet måste finnas i redigerarlistan - annars är det ingen
+//      redigerare.
+//   2. En relation med en ägare får bara ändras av ägaren eller av en
+//      chef ('lead').
+//
+// Relationer utan ägare är gemensamma - de får alla redigera.
+// ---------------------------------------------------------------------------
+
+/** Roll i redigerarlistan. */
+export type RelationEditorRole = 'editor' | 'lead'
+
+/** Svaret på "får jag ändra den här relationen?". */
+export interface RelationPermission {
+  allowed: boolean
+  /** Förklaring - visas i UI:t när det inte är tillåtet. */
+  reason: string | null
+}
+
+/** Jämför namn case- och whitespace-okänsligt. */
+export function sameName(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false
+  return a.trim().toLowerCase() === b.trim().toLowerCase()
+}
+
+/**
+ * Får aktören ändra relationen?
+ *
+ * `actor` är den valda identiteten (null = ingen vald, t.ex. CLI).
+ */
+export function canEditRelation(
+  relation: { owner_name: string | null },
+  actor: { name: string; role: RelationEditorRole } | null,
+): RelationPermission {
+  // Ingen vald identitet - skrivningen sparas utan ägare (CLI-väg).
+  if (!actor) {
+    return { allowed: true, reason: null }
+  }
+
+  const owner = relation.owner_name
+
+  // Gemensam relation - ingen ägare, alla får röra den.
+  if (!owner) {
+    return { allowed: true, reason: null }
+  }
+
+  if (sameName(owner, actor.name)) {
+    return { allowed: true, reason: null }
+  }
+
+  if (actor.role === 'lead') {
+    return { allowed: true, reason: null }
+  }
+
+  return {
+    allowed: false,
+    reason: `Relationen ägs av ${owner}. Fråga ${owner} - eller en chef - om den ska ändras.`,
+  }
+}
+
+/** Finns namnet bland redigerarna? */
+export function findEditor(
+  editors: RelationEditor[],
+  name: string | null | undefined,
+): RelationEditor | undefined {
+  if (!name) return undefined
+  return editors.find(e => sameName(e.name, name))
 }

@@ -72,6 +72,26 @@ export interface PersonRelation {
   relation_type: string | null
   /** Fri text: varför de känner varandra. */
   note: string | null
+  /** Vem som lade in relationen. null = gemensam (skapad via CLI). */
+  owner_name: string | null
+  /** Vem som senast ändrade styrkan eller anteckningen. */
+  updated_by: string | null
+  /** När relationen senast ändrades. */
+  updated_at: string | null
+}
+
+/** En person som får redigera relationer. */
+export interface RelationEditor {
+  id: string
+  name: string
+  /** 'editor' = bara sina egna relationer, 'lead' = alla. */
+  role: 'editor' | 'lead'
+  active: boolean
+}
+
+/** Svaret från /api/relation-editors. */
+export interface RelationEditorsResponse {
+  editors: RelationEditor[]
 }
 
 /** En rad i CV:t - en anställning. */

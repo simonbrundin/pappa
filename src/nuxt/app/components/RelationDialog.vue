@@ -4,6 +4,7 @@ import {
   MAX_STRENGTH,
   MIN_STRENGTH,
   RELATION_TYPES,
+  canEditRelation,
   normalizeRelationPair,
   strengthBand,
 } from '#shared/utils/relations'
@@ -21,6 +22,7 @@ const emit = defineEmits<{ close: []; changed: [] }>()
 
 const { data, refresh } = usePeople()
 const { authenticated: adminAuth, refresh: refreshAdmin } = useAdminSession()
+const { actorName, actor, editors, allEditors, refresh: refreshEditors } = useRelationActor()
 
 const busy = ref(false)
 const message = ref<{ tone: 'ok' | 'error'; text: string } | null>(null)
@@ -82,6 +84,23 @@ function pick(person: Person) {
   message.value = null
 }
 
+/**
+ * Får den valde identiteten ändra relationen?
+ *
+ * En relation med en ägare får bara ändras av ägaren eller av en chef.
+ * Relationer utan ägare (skapade via CLI) är gemensamma.
+ */
+function permissionFor(relation: PersonRelation) {
+  return canEditRelation(relation, actor.value)
+}
+
+/** Ändrad av X, datum. */
+function changedBy(relation: PersonRelation): string | null {
+  if (!relation.updated_by) return null
+  const when = relation.updated_at ? relation.updated_at.slice(0, 10) : null
+  return when ? `${relation.updated_by}, ${when}` : relation.updated_by
+}
+
 /** Styrkan som prickar: "●●●●○○○○○○". */
 function dots(value: number): string {
   return '●'.repeat(value) + '○'.repeat(MAX_STRENGTH - value)
@@ -107,6 +126,7 @@ async function saveRelation() {
         strength: strength.value,
         relation_type: relationType.value.trim() || null,
         note: note.value.trim() || null,
+        actor: actorName.value || null,
       },
     })
     message.value = { tone: 'ok', text: `${person.full_name} och ${other.full_name} känner varandra nu.` }
@@ -147,6 +167,7 @@ async function updateStrength(relation: PersonRelation, value: number) {
         strength: value,
         relation_type: relation.relation_type,
         note: relation.note,
+        actor: actorName.value || null,
       },
     })
     await refresh()
@@ -172,6 +193,7 @@ async function removeRelation(relation: PersonRelation) {
       body: {
         person_id: relation.person_id,
         related_person_id: relation.related_person_id,
+        actor: actorName.value || null,
       },
     })
     message.value = { tone: 'ok', text: 'Relationen borttagen.' }
@@ -185,6 +207,43 @@ async function removeRelation(relation: PersonRelation) {
     }
   } finally {
     busy.value = false
+  }
+}
+
+// --- redigerare ------------------------------------------------------------
+const newEditorName = ref('')
+const newEditorRole = ref<'editor' | 'lead'>('editor')
+const editorMessage = ref<string | null>(null)
+
+async function addEditor() {
+  const name = newEditorName.value.trim()
+  if (!name) return
+  editorMessage.value = null
+  try {
+    await $fetch('/api/relation-editors', {
+      method: 'POST',
+      body: { name, role: newEditorRole.value },
+    })
+    newEditorName.value = ''
+    await refreshEditors()
+    editorMessage.value = `${name} kan nu redigera relationer.`
+  } catch (err: unknown) {
+    const e = err as { data?: { message?: string }; statusMessage?: string }
+    editorMessage.value = e.data?.message ?? e.statusMessage ?? 'Kunde inte lägga till redigeraren.'
+  }
+}
+
+async function toggleEditor(id: string, active: boolean) {
+  editorMessage.value = null
+  try {
+    await $fetch('/api/relation-editors', {
+      method: 'POST',
+      body: { id, op: active ? 'deactivate' : 'activate' },
+    })
+    await refreshEditors()
+  } catch (err: unknown) {
+    const e = err as { data?: { message?: string }; statusMessage?: string }
+    editorMessage.value = e.data?.message ?? e.statusMessage ?? 'Kunde inte ändra redigeraren.'
   }
 }
 
@@ -222,6 +281,30 @@ watch(
           Relationen gäller åt båda hållen - den syns hos båda kandidaterna.
         </p>
       </div>
+
+      <!-- Vem redigerar? Namnlistan ersätter inloggning. -->
+      <label class="flex flex-wrap items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm">
+        <span class="text-xs uppercase tracking-wide text-ink-500">Redigerar som</span>
+        <select
+          v-model="actorName"
+          class="rounded-lg border border-white/10 bg-ink-950/60 px-2 py-1 text-sm text-ink-100 focus:border-brand-500 focus:outline-none"
+        >
+          <option value="">Välj dig…</option>
+          <option v-for="editor in editors" :key="editor.id" :value="editor.name">
+            {{ editor.name }} ({{ editor.role === 'lead' ? 'chef' : 'redigerare' }})
+          </option>
+        </select>
+        <span v-if="actor" class="text-xs text-ink-400">
+          {{
+            actor.role === 'lead'
+              ? 'Du får ändra alla relationer.'
+              : 'Du får ändra dina egna relationer.'
+          }}
+        </span>
+        <span v-else class="text-xs text-amber-soft">
+          Välj vem du är för att spara. Utan val sparas relationen som gemensam.
+        </span>
+      </label>
 
       <p v-if="!adminAuth" class="rounded-lg border border-amber-soft/30 bg-amber-soft/10 px-3 py-2 text-xs text-amber-soft">
         Skrivning kräver adminsession -
@@ -263,6 +346,9 @@ watch(
               <span v-if="relation.relation_type" class="chip text-[11px]">
                 {{ relation.relation_type }}
               </span>
+              <span class="chip text-[11px]" :title="'Ägare av relationen'">
+                {{ relation.owner_name ? `ägs av ${relation.owner_name}` : 'gemensam' }}
+              </span>
             </div>
             <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-400">
               <span :title="`${relation.strength}/${MAX_STRENGTH} - ${band(relation.strength)}`">
@@ -270,8 +356,20 @@ watch(
                 <span class="ml-1 tabular-nums">{{ relation.strength }}/{{ MAX_STRENGTH }}</span>
               </span>
               <span v-if="relation.note" class="text-ink-500">{{ relation.note }}</span>
+              <span v-if="changedBy(relation)" class="text-ink-500">
+                · ändrad av {{ changedBy(relation) }}
+              </span>
             </div>
-            <div v-if="adminAuth" class="mt-2 flex flex-wrap items-center gap-2">
+            <p
+              v-if="adminAuth && !permissionFor(relation).allowed"
+              class="mt-2 rounded-lg bg-amber-soft/10 px-2 py-1 text-[11px] text-amber-soft"
+            >
+              {{ permissionFor(relation).reason }}
+            </p>
+            <div
+              v-else-if="adminAuth"
+              class="mt-2 flex flex-wrap items-center gap-2"
+            >
               <label class="text-[11px] text-ink-400">
                 Styrka
                 <select
@@ -382,12 +480,69 @@ watch(
               type="button"
               class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
               :disabled="busy || !adminAuth"
+              :title="actorName ? '' : 'Välj vem du är först - uppe i dialogen.'"
               @click="saveRelation"
             >
               {{ busy ? 'Sparar...' : 'Spara relation' }}
             </button>
           </div>
         </template>
+      </section>
+
+      <!-- Vem får redigera relationer? -->
+      <section class="space-y-2 border-t border-white/8 pt-3">
+        <h3 class="text-xs uppercase tracking-wide text-ink-500">
+          Redigerare ({{ editors.length }})
+        </h3>
+        <ul class="flex flex-wrap gap-2 text-xs">
+          <li
+            v-for="editor in allEditors"
+            :key="editor.id"
+            class="flex items-center gap-1.5 rounded-lg px-2 py-1"
+            :class="editor.active ? 'bg-white/5 text-ink-200' : 'bg-white/5 text-ink-500 line-through'"
+          >
+            {{ editor.name }}
+            <span class="text-ink-500">{{ editor.role === 'lead' ? 'chef' : 'redigerare' }}</span>
+            <button
+              v-if="adminAuth"
+              type="button"
+              class="text-ink-500 transition hover:text-white"
+              :title="editor.active ? 'Stäng av' : 'Aktivera'"
+              @click="toggleEditor(editor.id, editor.active)"
+            >
+              {{ editor.active ? '✕' : '↺' }}
+            </button>
+          </li>
+          <li v-if="!allEditors.length" class="text-ink-400">Ingen redigerare ännu.</li>
+        </ul>
+
+        <form
+          v-if="adminAuth"
+          class="flex flex-wrap items-center gap-2"
+          @submit.prevent="addEditor"
+        >
+          <input
+            v-model="newEditorName"
+            type="text"
+            placeholder="Namn"
+            class="flex-1 rounded-lg border border-white/10 bg-ink-950/60 px-2 py-1 text-xs text-white placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+          />
+          <select
+            v-model="newEditorRole"
+            class="rounded-lg border border-white/10 bg-ink-950/60 px-2 py-1 text-xs text-ink-100 focus:border-brand-500 focus:outline-none"
+          >
+            <option value="editor">Redigerare</option>
+            <option value="lead">Chef</option>
+          </select>
+          <button
+            type="button"
+            class="rounded-lg border border-white/10 px-2 py-1 text-xs text-ink-300 transition hover:border-brand-500/50 hover:text-white"
+            @click="addEditor"
+          >
+            Lägg till
+          </button>
+        </form>
+        <p v-if="editorMessage" class="text-[11px] text-ink-400">{{ editorMessage }}</p>
       </section>
 
       <div class="flex justify-end border-t border-white/8 pt-3">

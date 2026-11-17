@@ -254,12 +254,19 @@ const person = computed(() => props.person)
               <span v-if="relation.relation_type" class="chip text-[11px]">
                 {{ relation.relation_type }}
               </span>
+              <span class="chip text-[11px]" title="Vem som lade in relationen">
+                {{ relation.owner_name ? `ägs av ${relation.owner_name}` : 'gemensam' }}
+              </span>
               <span class="ml-auto text-xs text-ink-400" :title="`Styrka ${relation.strength}/${MAX_STRENGTH}`">
                 {{ strengthDots(relation.strength) }}
                 <span class="ml-1 tabular-nums">{{ relation.strength }}/{{ MAX_STRENGTH }}</span>
               </span>
             </div>
             <p v-if="relation.note" class="mt-0.5 text-[11px] text-ink-500">{{ relation.note }}</p>
+            <p v-if="relation.updated_by" class="mt-0.5 text-[11px] text-ink-500">
+              ändrad av {{ relation.updated_by
+              }}{{ relation.updated_at ? `, ${relation.updated_at.slice(0, 10)}` : '' }}
+            </p>
 
             <!-- Vem mer känner samma person - det är vägarna som hjälper. -->
             <p

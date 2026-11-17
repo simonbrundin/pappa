@@ -1829,3 +1829,43 @@ comment on column person_relation.strength is
   'Hur väl de känner varandra, 1-10. 1 = känner igen, 10 = nära vän/familj.';
 comment on column person_relation.relation_type is
   'Typ av relation, t.ex. kollega, chef, vän, mentor. Fri text.';
+
+-- ============================================================================
+-- Redigerare av relationer - vem får ändra vad
+--
+-- Appen har ingen användarinloggning (samma modell som rörare och grundare
+-- i pipen): namnlista + vald identitet. Varje relation får en ägare - den
+-- som lade in den - och en "ändrad av". Det gör två saker:
+--
+--   1. Man vet vem man ska fråga: "det här är min relation, ändra inte".
+--   2. Man vet vem som senast ändrade en styrka, så en diskussion om
+--      "varför styrkan är 3?" alltid går att svara på.
+--
+-- Rollen 'lead' (chef) får redigera alla relationer - till exempel när
+-- någon slutat eller relationen är fel.
+--
+-- Relationer utan ägare (skapade via CLI) är gemensamma - alla får röra
+-- dem. Det är skillnaden mellan "min" och "vår".
+-- ============================================================================
+do $$ begin
+  create type relation_editor_role as enum ('editor','lead');
+exception when duplicate_object then null; end $$;
+
+create table if not exists relation_editor (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null unique,
+  role       relation_editor_role not null default 'editor',
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Ägare och sist ändrad av - läggs till på redan skapad tabell.
+alter table person_relation add column if not exists owner_name text;
+alter table person_relation add column if not exists updated_by text;
+
+comment on table relation_editor is
+  'Redigerare av relationer - namnlista i stället for inloggning. lead = far redigera allt.';
+comment on column person_relation.owner_name is
+  'Vem som lade in relationen. NULL = gemensam (skapad via CLI), da far alla redigera.';
+comment on column person_relation.updated_by is
+  'Vem som senast andrade styrkan eller anteckningen.';

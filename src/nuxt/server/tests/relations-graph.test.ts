@@ -23,6 +23,9 @@ function relation(a: string, b: string, strength: number): PersonRelation {
     strength,
     relation_type: null,
     note: null,
+    owner_name: null,
+    updated_by: null,
+    updated_at: null,
   }
 }
 

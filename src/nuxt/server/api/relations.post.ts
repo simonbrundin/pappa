@@ -1,5 +1,6 @@
 import { getDb } from '../utils/db'
 import { requireAdmin } from '../utils/requireAdmin'
+import { assertCanEditRelation, resolveRelationActor } from '../utils/relations'
 import { isValidStrength, normalizeRelationPair } from '#shared/utils/relations'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -11,6 +12,9 @@ interface RelationRow {
   strength: number
   relation_type: string | null
   note: string | null
+  owner_name: string | null
+  updated_by: string | null
+  updated_at: string | null
   person_full_name: string
   person_organization: string | null
   related_full_name: string
@@ -24,6 +28,8 @@ interface RelationBody {
   strength?: number
   relation_type?: string | null
   note?: string | null
+  /** Vem som sparar - hämtas ur redigerarlistan. */
+  actor?: string | null
 }
 
 /**
@@ -82,6 +88,10 @@ export default defineEventHandler(async event => {
 
   const sql = getDb()
 
+  // Vem sparar? Namnet slås upp i redigerarlistan - rollen kommer därifrån,
+  // aldrig från klienten.
+  const actor = await resolveRelationActor(sql, body.actor)
+
   // Finns personerna? Utan kontrollen ger främmande-foreign-key-felet 500.
   const persons = await sql<{ id: string }[]>`
     select id from person where id = any(array[${a}::uuid, ${b}::uuid])
@@ -96,13 +106,20 @@ export default defineEventHandler(async event => {
 
   const [low, high] = normalizeRelationPair(a, b)
 
+  // Ändrar någon som inte äger relationen? Då stoppas det - "min relation,
+  // ändra inte" ska gälla även för styrkan.
+  await assertCanEditRelation(sql, low, high, actor)
+
   await sql`
-    insert into person_relation (person_id, related_person_id, strength, relation_type, note)
-    values (${low}::uuid, ${high}::uuid, ${body.strength}, ${relationType}, ${note})
+    insert into person_relation (person_id, related_person_id, strength, relation_type, note,
+                                 owner_name, updated_by)
+    values (${low}::uuid, ${high}::uuid, ${body.strength}, ${relationType}, ${note},
+            ${actor?.name ?? null}, ${actor?.name ?? null})
     on conflict (person_id, related_person_id) do update
        set strength = excluded.strength,
            relation_type = excluded.relation_type,
-           note = excluded.note
+           note = excluded.note,
+           updated_by = coalesce(excluded.updated_by, person_relation.updated_by)
   `
 
   // Relationen är symmetrisk - därför hämtas båda personerna, så att
@@ -113,6 +130,9 @@ export default defineEventHandler(async event => {
            r.strength,
            r.relation_type,
            r.note,
+           r.owner_name,
+           r.updated_by,
+           r.updated_at::text as updated_at,
            pa.full_name as person_full_name,
            oa.name as person_organization,
            pb.full_name as related_full_name,
@@ -141,6 +161,7 @@ export default defineEventHandler(async event => {
         strength: body.strength,
         relation_type: relationType,
         note,
+        actor: actor?.name ?? null,
       })}
     )
   `

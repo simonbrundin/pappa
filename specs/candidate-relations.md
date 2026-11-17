@@ -34,6 +34,7 @@ ner, och den är inte sökbär.
 | Vem fyller i? | **En människa**, via appen eller YAML-filen. Inget gissas automatiskt. |
 | Ska det gå att skriva utan inloggning? | **Nej** - samma adminmodell som resten av databasen. |
 | Var lagras det? | **En tabell, `person_relation`** - ett par per rad. |
+| Vem får ändra en relation? | **Ägaren eller en chef.** Ägandet är kopplat till vald identitet, inte till inloggning - appen har ingen användarinloggning. |
 
 ## Lösning
 
@@ -47,6 +48,8 @@ create table person_relation (
   strength          int  not null check (strength between 1 and 10),
   relation_type     text,          -- t.ex. Kollega, Styrelsekollega
   note              text,
+  owner_name        text,          -- vem som lade in den (null = gemensam)
+  updated_by        text,          -- vem som senast ändrade den
   ...
   constraint person_relation_pair_unique unique (person_id, related_person_id),
   constraint person_relation_not_self    check (person_id <> related_person_id),
@@ -82,6 +85,8 @@ säger något om båda. Därför:
 | `/api/relations` | GET | Nej | Alla relationer, med båda personernas namn |
 | `/api/relations` | POST | Ja | Spara/uppdatera ett par (upsert) |
 | `/api/relations` | DELETE | Ja | Ta bort ett par |
+| `/api/relation-editors` | GET | Nej | Redigerarlistan |
+| `/api/relation-editors` | POST | Ja | Lägg till/aktivera/stäng av en redigerare |
 
 `GET /api/people` returnerar numera `relations` per person - samma lista
 hos båda i paret.
@@ -103,6 +108,36 @@ hos båda i paret.
   ta bort.
 - Personer från **samma organisation** listas först i väljaren - det är
   oftast där relationen finns, men beslutet är alltid människans.
+
+### Vem får ändra vad
+
+Relationerna är gemensamma arbetsmaterial, men alla redigerar inte allt.
+Appen har ingen användarinloggning, så identiteten är ett **valt namn ur
+redigerarlistan** (`relation_editor`) - samma modell som rörare och grundare
+i pipen.
+
+| Aktör | Får ändra |
+|---|---|
+| Ägaren (`owner_name`) | Sina egna relationer |
+| Chef (`role = 'lead'`) | Alla relationer |
+| Annan redigerare | Bara relationer utan ägare |
+| CLI (ingen `actor`) | Alla - relationen sparas utan ägare |
+
+Servern slår upp rollen ur listan, så klienten inte kan skicka sig till
+`lead`, och ett okänt namn avvisas med 403. En relation med en ägare ger
+403 med en förklaring ("Relationen ägs av Anna") i stället för att bara
+göra något - den som försöker ska veta vem hen ska fråga.
+
+**Ärlighet om modellen:** namnet är ett *påstående*, inte ett bevis -
+det är samma tilltro som rörare i pipen. Modellen är ändå värdefull: den
+flyttar frågan från "vem rörde den här?" till "den här relationen är
+min", och den gör att chefen kan rätta till i strid på kvoten. Vill man
+starkare kontroll krävs riktiga konton - det är en egen uppgift, inte
+något den här lösningen påstår sig lösa.
+
+Relationer som importerats ur YAML har ingen ägare och är därför
+**gemensamma**. Varje relation visar "ägs av X" och "ändrad av Y" så att
+det går att svara på "varför är styrkan 3?".
 
 ### Var grafen räknas ut
 
@@ -147,3 +182,5 @@ relations:
   canonicalisering, styrkevalidering, bandindelning.
 - `src/nuxt/server/tests/relations-graph.test.ts` - grafen: gemensamma
   kontakter, vägar, sortering, flaskhalsen i vägens styrka.
+- `src/nuxt/server/tests/relations-permissions.test.ts` - behörighet:
+  ägaren, chefen, gemensamma relationer, namnmatchning.

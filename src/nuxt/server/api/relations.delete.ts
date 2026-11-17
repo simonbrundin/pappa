@@ -1,5 +1,6 @@
 import { getDb } from '../utils/db'
 import { requireAdmin } from '../utils/requireAdmin'
+import { assertCanEditRelation, resolveRelationActor } from '../utils/relations'
 import { normalizeRelationPair } from '#shared/utils/relations'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -7,6 +8,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 interface RelationBody {
   person_id?: string
   related_person_id?: string
+  /** Vem som tar bort - hämtas ur redigerarlistan. */
+  actor?: string | null
 }
 
 /**
@@ -33,6 +36,12 @@ export default defineEventHandler(async event => {
   const sql = getDb()
   const [low, high] = normalizeRelationPair(a, b)
 
+  // Vem tar bort? Namnet slås upp i redigerarlistan.
+  const actor = await resolveRelationActor(sql, body.actor)
+
+  // Ägaren får ta bort sin egen relation; en chef får ta bort alla.
+  await assertCanEditRelation(sql, low, high, actor)
+
   const rows = await sql<{ id: string }[]>`
     delete from person_relation
      where person_id = ${low}::uuid and related_person_id = ${high}::uuid
@@ -55,7 +64,7 @@ export default defineEventHandler(async event => {
       'relation.deleted',
       'person_relation',
       ${deleted.id}::uuid,
-      ${sql.json({ person_id: low, related_person_id: high })}
+      ${sql.json({ person_id: low, related_person_id: high, actor: actor?.name ?? null })}
     )
   `
 

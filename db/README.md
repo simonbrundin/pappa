@@ -493,6 +493,9 @@ gång per par.
 | `strength` | Hur väl de känner varandra, 1-10 (`check (strength between 1 and 10)`) |
 | `relation_type` | Typ, t.ex. `Kollega`, `Styrelsekollega`. Fri text |
 | `note` | Fri text - t.ex. varför de känner varandra |
+| `owner_name` | Vem som lade in relationen. `NULL` = gemensam (t.ex. importerad) |
+| `updated_by` | Vem som senast ändrade styrkan eller anteckningen |
+| `updated_at` | När den senast ändrades (trigger) |
 
 Tre villkor bär symmetrin: `unique (person_id, related_person_id)`,
 `person_id <> related_person_id` och canonicaliseringen. Utan den sista
@@ -505,6 +508,28 @@ skulle "A känner B" och "B känner A" kunna ligga som två rader.
 | `/api/relations` | GET | publik | Alla relationer, med båda personernas namn |
 | `/api/relations` | POST | admin | Spara/uppdatera ett par (upsert) |
 | `/api/relations` | DELETE | admin | Ta bort ett par |
+| `/api/relation-editors` | GET | publik | Redigerarlistan - vem som får ändra vad |
+| `/api/relation-editors` | POST | admin | Lägg till/aktivera/stäng av en redigerare |
+
+### Vem får ändra vad
+
+`relation_editor` är en namnlista i stället för inloggning - samma modell
+som `pipeline_voter`:
+
+| Fält | Betydelse |
+| --- | --- |
+| `name` | Namnet som visas i väljaren. Unikt |
+| `role` | `editor` = bara sina egna relationer, `lead` (chef) = alla |
+| `active` | Avstängd redigerare kan inte skriva |
+
+Skrivningar skickar `actor` - bara namnet. Servern slår upp rollen i
+namnlistan, så klienten inte kan skicka sig till rollen `lead`, och ett
+okänt namn avvisas med 403.
+
+En relation med en ägare får bara ändras av ägaren eller av en chef; annars
+svarar API:t 403 med förklaringen "Relationen ägs av Anna". En relation
+utan ägare (`owner_name is null`) är gemensam - alla får röra den. Det är
+skillnaden mellan "min" och "vår".
 
 `GET /api/people` returnerar `relations` per person - samma lista hos båda
 i paret.
@@ -514,6 +539,11 @@ i paret.
 Chipen **💞 n kända** på personkortet öppnar dialogen, där relationerna
 redigeras: lägg till person, sätt styrka, typ och anteckning. Samma
 organisation listas först i väljaren - beslutet är alltid människans.
+
+I dialogen väljs "Redigerar som" - ditt namn ur redigerarlistan - och
+relationen blir ägd av dig. Andras relationer visas som "ägs av X" och går
+inte att ändra om du inte är chef. Listan över redigerare visas i samma
+dialog, och admins kan lägga till och stänga av namn där.
 
 ### Import från YAML
 
