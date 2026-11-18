@@ -80,13 +80,13 @@ meta:
     - { org: "Aderian GDM (fd GDM Konsult)", employees: 105, site: Sundsvall }
     - { org: "Knowit Norrland", employees: 80, site: Sundsvall }
     - { org: "Sogeti Sundsvall", employees: 70, site: Sundsvall }
-    - { org: "Visionite Sundsvall", employees: "50+", site: Sundsvall }
+    - { org: "Visionite Sundsvall", employees: 63, site: Sundsvall }
     - { org: "XLENT Sundsvall", employees: 48, site: Sundsvall }
     - { org: "CoreIT", employees: 103, site: Örnsköldsvik }
     - { org: "Telia Cygate Sundsvall", employees: "~10", site: Sundsvall }
     - { org: "Nordlo Sundsvall (fd N62)", employees: 8, site: Sundsvall }
     - { org: "Portalplus", employees: 19, site: Sundsvall }
-    - { org: "Kvadrat (konsultnätverk, kontor Sundsvall)", employees: "~30", site: Sundsvall }
+    - { org: "Kvadrat (konsultnätverk, kontor Sundsvall)", employees: 27, site: Sundsvall }
 
 legal:
   lawful_basis: legitimate_interests
@@ -2877,18 +2877,20 @@ people:
     notes: Ingår i ledarteamet för region Södra Norrland enligt Visionites egen intervju.
   - id: visionite-sebastian-hedblom
     name: Sebastian Hedblom
-    title: "Teamchef"
+    title: "Bid Manager"
     org: Visionite AB
     org_type: privat
     location: Sundsvall
-    location_confidence: medium
+    location_confidence: high
     seniority: lead
-    competence: [team_leadership, hr]
-    contact: {}
+    competence: [team_leadership, business_development, it_leadership]
+    contact: { email: "sebastian.hedblom@visionite.se", phone: "+46 76 777 33 33" }
     sources:
+      - { url: https://visionite.se/kontakt/, type: org_website }
       - { url: https://visionite.se/ledarskap-med-fokus-pa-individens-utveckling-mot-ida-stromgren/, type: org_website }
-    confidence: medium
-    notes: Ingår i ledarteamet för region Södra Norrland enligt Visionites egen intervju.
+      - { url: https://www.allabolag.se/foretag/visionite-sundsvall-ab/sundsvall/konsulter/2KHLH0CI5YF3I, type: public_record }
+    confidence: high
+    notes: Ingår i ledarteamet för region Södra Norrland enligt Visionites egen intervju. Var verkställande direktör för Visionite Sundsvall AB fram till juni 2026 och sitter kvar i styrelsen.
   - id: visionite-mathias-mattsson
     name: Mathias Mattsson
     title: "Arkitekt"
@@ -2968,11 +2970,14 @@ people:
     location: Sundsvall
     location_confidence: high
     seniority: senior
-    competence: [product_ownership, test_leadership, project_management, agile]
+    competence: [product_ownership, test_leadership, project_management, agile, safe]
     contact: {}
     sources:
       - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/susanne-jonsson, type: linkedin_public }
     confidence: high
+    notes: "Även teamledare för applikationsdrift vid Försäkringskassan samt SAFe-certifierad produktägare."
+
   - id: kvadrat-sofie-collini
     name: Sofie Collini
     title: "Projekt- och förvaltningsledare"
@@ -3313,12 +3318,12 @@ relations:
 employers_to_work:
   - {
       org: Visionite AB,
-      employees: 55,
+      employees: 63,
       site: Sundsvall,
-      named_count: 34,
+      named_count: 36,
       named_leadership: true,
       sector: it_consulting,
-      note: "Sundsvallskontoret (fd One Group) - 55 IT-specialister; lagda upp av Visionite själv, LinkedIn-profiler och teamintervjuer",
+      note: "Visionite Sundsvall AB (559244-3484), 63 anställda 2025 - 36 av dem nu namngivna (~57 %). Lagda upp av Visionite själv, LinkedIn-profiler, teamintervjuer och bolagsregister",
     }
   - {
       org: Kvadrat,
@@ -3327,7 +3332,7 @@ employers_to_work:
       named_count: 28,
       named_leadership: true,
       sector: it_consulting,
-      note: "Konsultnätverk med ~600 anslutna konsulenter i riket; anlita.kvadrat.se listar 27 med ort Sundsvall",
+      note: "Konsultnätverk med ~500 anställda och 534 anslutna konsulenter i riket; anlita.kvadrat.se listar 27 med ort Sundsvall, varav 28 nu namngivna",
     }
   - org: Soulmate
     sector: it_consulting
@@ -3992,4 +3997,6 @@ notes:
   - "Anställningshistorik ligger i data/employment-history.yaml - se db/import_from_yaml.py för hur den adopterar och räknar om intervall."
   - "Dubbletter: importen hittar dubbletter med fn_find_duplicates (trigramlikhet). Granska listan som skrivs ut efter varje körning."
   - "Filen är gitignorerad? Nej - data/ versionshålls, men db/backups/ (databasdumpar med personuppgifter) är gitignoreras."
+  - "Visionite-kontoret i Sundsvall drivs av Visionite Sundsvall AB (559244-3484, 63 anställda 2025, omsättning 72,9 mkr). Posten Visionite AB används i den här filen för alla personer på Visionites nätverk i Sundsvall - gruppchefar som Mattias Matsson och Erik Jonsson sitter i moderbolagets ledning och är inte bokförda på Sundsvall-kontoret."
+  - "Kvadrat är ett konsultnätverk, inte en enhetlig arbetsgivare. anlita.kvadrat.se listar 27 konsulter med ort Sundsvall; de flesta är egenföretagare som är anknutna till nätverket (jfr LinkedIn-profiler: 'Ansluten till Kvadrat...' / 'Associated Consultant'). Kvadrat Sundsvall AB (559071-0538) är det lokala bolaget, VD Lars Markström."
   - "Relationer (vem känner vem) ligger i relations:-sektionen. De är symmetriska par med styrka 1-10. Importen lägger bara in nya par - en relation som justerats i appen skrivs inte över, och inga par tas bort av importen (de gallras med personerna)."
