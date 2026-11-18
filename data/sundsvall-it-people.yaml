@@ -16,7 +16,7 @@
 #     - Västernorrlands län: 4 674 anställda i IT-yrken
 #     - Riket: 248 417
 #   Se `data/scb-it-statistik-sundsvall.json` för rådata och tabell-ID.
-#   140 namngivna personer = ~4 % av Sundsvalls IT-arbetsplatser. Webben kan
+#   230 namngivna personer = ~7 % av Sundsvalls IT-arbetsplatser. Webben kan
 #   aldrig ge hela populationen; filen ger de som är offentligt synliga i
 #   ledning, team-sidor, konferensprogram, community-spelningar och bolagsregister.
 #
@@ -72,8 +72,8 @@ meta:
       private_naringsliv: 2112
       region: 9
       staten: 1245
-    named_in_this_file: 140
-    coverage_pct: ~4% av IT-arbetsplatserna i Sundsvall
+    named_in_this_file: 230
+    coverage_pct: ~7% av IT-arbetsplatserna i Sundsvall
     raw_data: data/scb-it-statistik-sundsvall.json
     sundsvall_share_of_county_it_workplaces_pct: 74
   competition_map:
@@ -86,6 +86,7 @@ meta:
     - { org: "Telia Cygate Sundsvall", employees: "~10", site: Sundsvall }
     - { org: "Nordlo Sundsvall (fd N62)", employees: 8, site: Sundsvall }
     - { org: "Portalplus", employees: 19, site: Sundsvall }
+    - { org: "Kvadrat (konsultnätverk, kontor Sundsvall)", employees: "~30", site: Sundsvall }
 
 legal:
   lawful_basis: legitimate_interests
@@ -940,17 +941,19 @@ people:
     confidence: high
   - id: dtt-johannes-linden
     name: Johannes Lindén
-    title: AI-ingenjör
+    title: AI-utvecklare
     org: Kvadrat
     org_type: privat
     location: Sundsvall
-    location_confidence: low
+    location_confidence: high
     seniority: mid
-    competence: [agentic_ai, ai, llm]
+    competence: [agentic_ai, ai, llm, machine_learning]
     contact: {}
     sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
       - { url: https://goodtechconference.se/program-utvecklarsparet, type: conference_program }
-    confidence: low
+    confidence: high
+    notes: Listad av Kvadrat själva som AI-utvecklare med ort Sundsvall.
   - id: golive-johnny-leijding
     name: Johnny Leijding
     title: Styrelseledamot
@@ -2019,6 +2022,1253 @@ people:
 #   - { a: <yaml-id>, b: <yaml-id>, strength: 4, type: Styrelsekollega,
 #       note: "Ledamöter i samma styrelse" }
 # ============================================================================
+  - id: soulmate-shayan-behnami
+    name: Shayan Behnami
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [web_development, backend]
+    contact: { email: "shayan.behnami@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/shayan-behnami-340a9b77/, type: linkedin_public }
+    confidence: high
+    notes: "Shayan är en positiv och utåtriktad senior mjukvaruingenjör med mångårig erfarenhet av fullstackutveckling. Han drivs av problemlösning och har en bred teknisk kompetens."
+  - id: soulmate-simon-bertlin
+    name: Simon Bertlin
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [system_development]
+    contact: { email: "simon.bertlin@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/simon-bertlin/, type: linkedin_public }
+    confidence: high
+    notes: "Simon är en nyfiken och lösningsorienterad systemutvecklare som gärna grottar ner sig i komplexa problem."
+  - id: soulmate-jonas-nordell
+    name: Jonas Nordell
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [system_development]
+    contact: { email: "jonas.nordell@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/jonas-n-694a141/, type: linkedin_public }
+    confidence: high
+    notes: "Jonas är en mycket kunnig och nyfiken problemlösare med en ovanlig förmåga att kombinera tekniskt djup med ett genuint intresse."
+  - id: soulmate-olov-eriksson
+    name: Olov Eriksson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [team_leadership, project_management]
+    contact: { email: "olov.eriksson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/olov-eriksson-2b55653a/, type: linkedin_public }
+    confidence: high
+    notes: "Olov är en mycket erfaren teamledare och uppdragsledare som trivs med att vara spindeln i nätet."
+  - id: soulmate-dan-olsson
+    name: Dan Olsson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [consulting]
+    contact: { email: "dan.olsson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/dan-olsson-91a249203/, type: linkedin_public }
+    confidence: high
+    notes: "Dan är en lugn och trygg person som uppskattas för sitt driv och sin noggrannhet i teamet."
+  - id: soulmate-sebastian-strindlund
+    name: Sebastian Strindlund
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [devops, automation]
+    contact: { email: "sebastian.strindlund@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/sebastian-strindlund/, type: linkedin_public }
+    confidence: high
+    notes: "Sebastian har ett stort teknikintresse och arbetar med DevOps och automatiserade lösningar."
+  - id: soulmate-jonathan-bonde
+    name: Jonathan Bonde
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [devops, kubernetes, containers]
+    contact: { email: "jonathan.bonde@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/jonathan-bonde-328a3a119/, type: linkedin_public }
+    confidence: high
+    notes: "Jonathan är positiv, full av energi och en go-to person inom OpenShift, DevOps och Observability."
+  - id: soulmate-maria-valo-granlund
+    name: Maria Valo Granlund
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [system_development, security, identity, it_operations]
+    contact: { email: "maria.valo.granlund@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/maria-valo-granlund-2ba2346a/, type: linkedin_public }
+    confidence: high
+    notes: "Maria har arbetat i IT-branschen i många år med systemutveckling, förvaltning, säkerhet och PKI/e-legitimation."
+  - id: soulmate-thomas-eriksson
+    name: Thomas Eriksson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [system_development, project_management]
+    contact: { email: "thomas.eriksson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/thomas-eriksson-2132b4b2/, type: linkedin_public }
+    confidence: high
+    notes: "Thomas är en pragmatisk, lösningsorienterad, prestigelös och hjälpsam utvecklare med stort fokus på domänförståelse och kravbild."
+  - id: soulmate-emma-sundelin
+    name: Emma Sundelin
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [analytics, bi, ai, sql]
+    contact: { email: "emma.sundelin@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/emma-sundelin-6762936/, type: linkedin_public }
+    confidence: high
+    notes: "Emma är en kompetent analytiker och statistiker med erfarenhet av datalager, analysplattformar och AI-arbete."
+  - id: soulmate-fredrik-wanglund
+    name: Fredrik Wänglund
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [consulting]
+    contact: { email: "fredrik.wanglund@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/fredrik-wänglund-83b19813/, type: linkedin_public }
+    confidence: high
+    notes: "Fredrik är en mycket duktig och uppskattad tekniker med det lilla extra underfundigt roliga."
+  - id: soulmate-johan-dahlgren
+    name: Johan Dahlgren
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [consulting]
+    contact: { email: "johan.dahlgren@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/johan-dahlgren-182351b/, type: linkedin_public }
+    confidence: high
+    notes: "Johan är en engagerad, självgående, prestigelös, lugn och glad konsult som gärna tar sig an alla uppgifter som behövs."
+  - id: soulmate-benny-nordensson
+    name: Benny Nordensson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [consulting]
+    contact: { email: "benny.nordensson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/benny-nordensson-51494588/, type: linkedin_public }
+    confidence: high
+    notes: "Benny är en mycket omtyckt och erfaren konsult med lång erfarenhet, hög arbetsmoral och en positiv inverkan på arbetsklimatet."
+  - id: soulmate-victor-dahlin
+    name: Victor Dahlin
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [agile, system_development]
+    contact: { email: "victor.dahlin@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/victordahlin/, type: linkedin_public }
+    confidence: high
+    notes: "Victor är en lagspelare som drivs av teknik och hälsa och har som mål att förenkla vardagen med agil systemutveckling."
+  - id: soulmate-tommy-lundemo
+    name: Tommy Lundemo
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [agile, coaching]
+    contact: { email: "tommy.lundemo@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/tommy-lundemo-2784a59/, type: linkedin_public }
+    confidence: high
+    notes: "Tommy är en lagspelare med ödmjuk och pragmatisk personlighet som brinner för att se hela teamet växa."
+  - id: soulmate-jan-niemi
+    name: Jan Niemi
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [system_development]
+    contact: { email: "jan.niemi@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/jan-niemi-2035b717/, type: linkedin_public }
+    confidence: high
+    notes: "Jan är lösningsorienterad och arbetar med noggrannhet, prestanda och långsiktigt hållbar kod."
+  - id: soulmate-mikael-viklund
+    name: Mikael Viklund
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [system_development]
+    contact: { email: "mikael.viklund@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+    confidence: high
+    notes: "Mikael har bred kunskap om allt från hårdvara till programmering och delar gärna med sig av sina kunskaper."
+  - id: soulmate-joel-halvarsson
+    name: Joel Halvarsson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [web_development, backend, azure]
+    contact: { email: "joel.halvarsson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/joel-halvarsson-76b39bb6/, type: linkedin_public }
+    confidence: high
+    notes: "Joel är en engagerad och passionerad fullstack-utvecklare med djup kompetens inom Microsofts utvecklingsstack."
+  - id: soulmate-andreas-kjellberg
+    name: Andreas Kjellberg
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [consulting]
+    contact: { email: "andreas.kjellberg@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/andreas-kjellberg-510a0458/, type: linkedin_public }
+    confidence: high
+    notes: "Andreas är ett socialt geni med glimten i ögat och får snabbt kundernas respekt med sitt lugn och sin kunnighet."
+  - id: soulmate-mikael-sundberg
+    name: Mikael Sundberg
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [automation, infrastructure, it_operations]
+    contact: { email: "mikael.sundberg@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/mikael-sundberg-3912b86a/, type: linkedin_public }
+    confidence: high
+    notes: "Mikael är en fena på automatisering, installationer och leveranser av både infrastruktur och applikationer."
+  - id: soulmate-martin-karlsson
+    name: Martin Karlsson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [dotnet, java, system_development]
+    contact: { email: "martin.karlsson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/martin-karlsson-a4188812b/, type: linkedin_public }
+    confidence: high
+    notes: "Martin är en erfaren systemutvecklare med mångårig bakgrund inom såväl .NET som Java."
+  - id: soulmate-michael-brundin
+    name: Michael Brundin
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [leadership, team_leadership]
+    contact: { email: "michael.brundin@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/michael-brundin-6a46b964/, type: linkedin_public }
+    confidence: high
+    notes: "Michael har bakgrund som fotbollsspelare och är en tävlingsmänniska med stark ödmjukhet och lyssnande ledarskap."
+  - id: soulmate-andre-karlsson
+    name: André Karlsson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [data_engineering, analytics]
+    contact: {}
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+    confidence: high
+    notes: "André är en erfaren och nyfiken konsult som jobbar med data i alla dess former."
+  - id: soulmate-stefan-gisslin
+    name: Stefan Gisslin
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, system_development]
+    contact: { email: "stefan.gisslin@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+    confidence: high
+    notes: "Stefan är en erfaren systemutvecklare som främst rört sig i Java-miljöer och omsätter verksamhetsbehov till krav och lösningar."
+  - id: soulmate-tomas-govenius
+    name: Tomas Govenius
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [bi]
+    contact: {}
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+    confidence: high
+    notes: "Tomas är en lugn, trygg och erfaren konsult med gedigen och bred kompetens inom BI-området."
+  - id: soulmate-patrik-norlander
+    name: Patrik Norlander
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [consulting]
+    contact: { email: "patrik.norlander@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/patriknorlander/, type: linkedin_public }
+    confidence: high
+    notes: "Patrik har en omtalat trevlig personlighet och en stor konsultverktygslåda som skapar verklig kundnytta."
+  - id: soulmate-mikael-goransson
+    name: Mikael Göransson
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    competence: [test_qa, automation]
+    contact: { email: "mikael.goransson@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/mikaelgoeransson/, type: linkedin_public }
+    confidence: high
+    notes: "Mikael är en mycket skicklig testare som trivs i frontend, backend och infrastruktur och brinner för automatisering."
+  - id: soulmate-pa-jallow
+    name: Pa Jallow
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [consulting]
+    contact: { email: "pa.jallow@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/pa-jallow-5aab825b/, type: linkedin_public }
+    confidence: high
+    notes: "Pa är en erfaren konsult med ödmjukt, tålmodigt och positivt sätt som har lätt för att samarbeta."
+  - id: soulmate-mattias-lindahl
+    name: Mattias Lindahl
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [system_development]
+    contact: { email: "mattias.lindahl@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/mattias-lindahl-9b7bb33/, type: linkedin_public }
+    confidence: high
+    notes: "Mattias är en driven och erfaren systemutvecklare med djup teknisk kompetens och problemlösningsförmåga."
+  - id: soulmate-michael-holmstrom
+    name: Michael Holmström
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [bi]
+    contact: { email: "michael.holmstrom@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/michael-holmstrm-538b304/, type: linkedin_public }
+    confidence: high
+    notes: "Michael är en lyhörd och pedagogisk konsult med lång erfarenhet av BI-området."
+  - id: soulmate-lars-soderhall
+    name: Lars Söderhäll
+    title: Konsult
+    org: Soulmate
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [leadership, business_development]
+    contact: { email: "lars.soderhall@soulmate.se" }
+    sources:
+      - { url: https://soulmate.se/soulmates-sundsvall, type: org_website }
+      - { url: https://www.linkedin.com/in/lars-söderhäll-0b69795/, type: linkedin_public }
+    confidence: high
+    notes: "Lars är en erfaren och uppskattad person som brinner för att driva verksamheter framåt."
+
+  - id: visionite-josefin-thorin
+    name: Josefin Thorin
+    title: "IT-konsult, produktägare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: lead
+    competence: [agile, scrum, test_qa, project_management]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/josefin-thorin-6b20a9a6, type: linkedin_public }
+    confidence: high
+  - id: visionite-mattias-sjulander
+    name: Mattias Sjölander
+    title: "Solution Architect"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: senior
+    competence: [solution_architecture, devops, kubernetes, java, cloud]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/mattias-sj%C3%B6lander-1764a76, type: linkedin_public }
+    confidence: high
+    notes: Bostort Härnösand men uppdraget utgår från Visionites Sundsvallkontor (Bolagsverket/Verksamt.se).
+  - id: visionite-hans-johansson
+    name: Hans V Johansson
+    title: "Senior IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [bi, sql, integration, manufacturing, project_management]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/hans-v-johansson-b16b955, type: linkedin_public }
+    confidence: high
+    notes: MES-specialist med bakgrund på CGI i Sundsvall.
+  - id: visionite-daniel-swenn
+    name: Daniel Swenn
+    title: "Senior Software Developer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [system_development, dotnet, api, integration]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/daniel-swenn, type: linkedin_public }
+    confidence: high
+  - id: visionite-viktor-soderholm
+    name: Viktor Söderholm
+    title: "Senior Software Developer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: senior
+    competence: [dotnet, web_development, system_development]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/viktor-soderholm, type: linkedin_public }
+    confidence: high
+    notes: Bostort Kramfors, anställd på Visionite Sundsvall.
+  - id: visionite-hasse-aktionsson
+    name: Hasse Antonsson
+    title: "Senior Consultant"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [system_development, dotnet, azure, kubernetes, scrum, devops]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/hasse-antonsson-b8b9bb4b, type: linkedin_public }
+    confidence: high
+    notes: Scrum master och systemutvecklare i Biometria-projektet VIOL3.
+  - id: visionite-andreas-carlson
+    name: Andreas Carlson
+    title: "Senior IT-konsult, projektledare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, enterprise_architecture, public_sector_it, scrum, test_qa]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/andreas-carlson-b4281540, type: linkedin_public }
+    confidence: high
+    notes: Projektledare för Digg/Ena Anslutningsprojektet.
+  - id: visionite-fredric-dahlqvist
+    name: Fredric Dahlqvist
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, bi, product_ownership]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/fredric-dahlqvist-b55b585b, type: linkedin_public }
+    confidence: high
+  - id: visionite-orjan-stjernstrom
+    name: Örjan Stjernström
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [solution_architecture, sql, bi, integration, operations]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/%C3%B6rjan-stjernstr%C3%B6m-87392b48, type: linkedin_public }
+    confidence: high
+    notes: 43 års erfarenhet, tidigare CGI/Logica/ADP i Sundsvall.
+  - id: visionite-nicklas-eklund
+    name: Nicklas Eklund
+    title: "Software Developer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, java, linux, devops, sql]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/nicklas-eklund-55350298, type: linkedin_public }
+    confidence: high
+  - id: visionite-anders-hoglund
+    name: Anders Höglund
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [it_operations, automation, enterprise_architecture]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/anders-h%C3%B6glund-a9869813, type: linkedin_public }
+    confidence: high
+    notes: 24 års erfarenhet, tidigare Softronic.
+  - id: visionite-anton-flodin
+    name: Anton Flodin
+    title: "Systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, web_development]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/anton-flodin-124815162, type: linkedin_public }
+    confidence: high
+  - id: visionite-daniel-baglien
+    name: Daniel Baglien
+    title: "Systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: mid
+    competence: [system_development, java, web_development]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/daniel-baglien-b36a2ba3, type: linkedin_public }
+    confidence: high
+    notes: Profilen anger inte ort; anställd på Visionite Sundsvall.
+  - id: visionite-martin-gunnarsson
+    name: Martin Gunnarsson
+    title: "IT-konsult, systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, java, kotlin, typescript, devops, openapi]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/martin--gunnarsson, type: linkedin_public }
+    confidence: high
+    notes: Fullstack via Visionite hos Bolagsverket.
+  - id: visionite-mans-enheim
+    name: Måns Enheim
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, java, devops]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/m%C3%A5ns-enheim-7539997a, type: linkedin_public }
+    confidence: high
+  - id: visionite-christoffer-karlsson
+    name: Christoffer Karlsson
+    title: "Konsult, systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: mid
+    competence: [system_development, dotnet, web_development]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/christoffer-karlsson-730926113/sv, type: linkedin_public }
+    confidence: high
+    notes: Bostort Hudiksvall, uppdrag via Visionite i Sundsvall.
+  - id: visionite-marianne-wallin
+    name: Marianne Wallin
+    title: "Software developer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, web_development, enterprise_architecture]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/marianne-wallin, type: linkedin_public }
+    confidence: high
+  - id: visionite-leif-berglund
+    name: Leif Berglund
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: senior
+    competence: [requirements_analysis, integration, public_sector_it]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/leif-berglund-36a36487, type: linkedin_public }
+    confidence: high
+    notes: Bostort Timrå, arbetar i Visionites Biometria-uppdrag i Sundsvall.
+  - id: visionite-catharina-fryxell
+    name: Catharina Fryxell
+    title: "Testare, testledare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [test_qa, test_leadership]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/catharina-fryxell-3340736b, type: linkedin_public }
+    confidence: high
+    notes: 25 års erfarenhet, tidigare Castrix/Softronic/Logica/Sogeti.
+  - id: visionite-maria-bruce
+    name: Maria Bruce
+    title: "Agile Coach"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [coaching, agile, scrum, safe, devops, project_management]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/maria-bruce-00b2a81a, type: linkedin_public }
+    confidence: high
+  - id: visionite-margareta-jansson
+    name: Margareta Jansson
+    title: "Verksamhetsarkitekt"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [enterprise_architecture, public_sector_it, service_design]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/margareta-jansson-699a8921, type: linkedin_public }
+    confidence: high
+    notes: Tidigare SDC ek för/Biometria.
+  - id: visionite-sofia-johansson
+    name: Sofia Johansson
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, project_management]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/sofia-johansson-2638809, type: linkedin_public }
+    confidence: high
+    notes: Tidigare CGI i Sundsvall.
+  - id: visionite-patrik-sedin
+    name: Patrik Sedin
+    title: "Senior Software Developer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [system_development, dotnet, web_development]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/patrik-sedin-92782a111, type: linkedin_public }
+    confidence: high
+  - id: visionite-martin-carlsen
+    name: Martin Carlsén
+    title: "Konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: low
+    seniority: mid
+    competence: [system_development, consulting]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/larsmartincarlsen, type: linkedin_public }
+    confidence: medium
+    notes: Profilen anger inte ort - anställd på Visionite.
+  - id: visionite-pia-sundkvist-de-beau
+    name: Pia Sundkvist de Beau
+    title: "IT-konsult, projektledare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, service_design, digital_transformation, cybersecurity]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/pia-sundkvist-de-beau, type: linkedin_public }
+    confidence: high
+    notes: Projektledare för Digg-projektet Min Myndighet.
+  - id: visionite-linus-ostlund
+    name: Linus Östlund
+    title: "Systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: junior
+    competence: [system_development, web_development, azure]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/linus-%C3%B6stlund, type: linkedin_public }
+    confidence: high
+    notes: Ny i tjänst sedan juni 2026.
+  - id: visionite-kevin-klasson
+    name: Kevin Klasson
+    title: "Systemutvecklare"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [system_development, web_development]
+    contact: {}
+    sources:
+      - { url: https://se.linkedin.com/in/kevin-klasson-b23660171, type: linkedin_public }
+    confidence: high
+  - id: visionite-dan-lehn
+    name: Dan Lehn
+    title: "Senior Software Engineer"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, backend, test_qa, scrum, team_leadership]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/dan-lehn-87956911b, type: linkedin_public }
+    confidence: high
+    notes: Senior engineer via Visionite hos Bolagsverket.
+  - id: visionite-joel-lovgren-nordell
+    name: Joel Lövgren Nordell
+    title: "IT-konsult"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: junior
+    competence: [system_development, java]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/joel-l%C3%B6vgren-nordell-9459b6171, type: linkedin_public }
+    confidence: high
+    notes: Praktikant/trainee, anställd på Visionite Sundsvall.
+  - id: visionite-melinda-ulin
+    name: Melinda Ulin
+    title: "Teamchef"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: lead
+    competence: [team_leadership, hr, recruiting]
+    contact: {}
+    sources:
+      - { url: https://visionite.se/ledarskap-med-fokus-pa-individens-utveckling-mot-ida-stromgren/, type: org_website }
+    confidence: medium
+    notes: Ingår i ledarteamet för region Södra Norrland enligt Visionites egen intervju.
+  - id: visionite-sebastian-hedblom
+    name: Sebastian Hedblom
+    title: "Teamchef"
+    org: Visionite AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: medium
+    seniority: lead
+    competence: [team_leadership, hr]
+    contact: {}
+    sources:
+      - { url: https://visionite.se/ledarskap-med-fokus-pa-individens-utveckling-mot-ida-stromgren/, type: org_website }
+    confidence: medium
+    notes: Ingår i ledarteamet för region Södra Norrland enligt Visionites egen intervju.
+  - id: visionite-mathias-mattsson
+    name: Mathias Mattsson
+    title: "Arkitekt"
+    org: Visionite AB
+    org_type: privat
+    location: (ej angiven)
+    location_confidence: low
+    seniority: senior
+    competence: [architecture, solution_architecture, dotnet, web_development]
+    contact: {}
+    sources:
+      - { url: https://linkedin.com/in/mathiasmattsson, type: linkedin_public }
+    confidence: medium
+    notes: Ny i tjänst hos Visionite sedan september 2026; ort inte angiven i profilen.
+  - id: kvadrat-lars-markstrom
+    name: Lars Markström
+    title: "VD Kvadrat Sundsvall"
+    org: Kvadrat Sundsvall AB
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: cxo
+    competence: [business_development, it_leadership, consulting]
+    contact: {}
+    sources:
+      - { url: https://www.kvadrat.se/kontakt/sundsvall/, type: org_website }
+    confidence: high
+    notes: Extern verkställande direktör och VD för Kvadrat Sundsvall AB (559071-0538).
+  - id: kvadrat-marcus-ekstrom
+    name: Marcus Ekström
+    title: "Fullstack-utvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, kotlin, react, kubernetes, test_qa]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+    notes: Ansluten konsult i Kvadrats nätverk.
+  - id: kvadrat-henrik-bylin
+    name: Henrik Bylin
+    title: "Partner, senior fullstackutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [dotnet, react, typescript, azure, microservices, team_leadership, scrum]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/henrik-bylin-9679594b, type: linkedin_public }
+      - { url: https://www.kvadrat.se/anlita-kvadrat/hitta-konsult/henrik-bylin/, type: org_website }
+    confidence: high
+    notes: Partner i Kvadrat.
+  - id: kvadrat-therese-nordling
+    name: Therese Nordling
+    title: "Projektledning/-styrning, arkitekt, mentor"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, enterprise_architecture, public_sector_it, coaching]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-susanne-jonsson
+    name: Susanne Jonsson
+    title: "Produktägare, testledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [product_ownership, test_leadership, project_management, agile]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-sofie-collini
+    name: Sofie Collini
+    title: "Projekt- och förvaltningsledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, service_management, public_sector_it, ux]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-jenny-dunder
+    name: Jenny Dunder
+    title: "Tjänstedesigner, projektledare, verksamhetsutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [service_design, project_management, digital_transformation, agile]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-reine-palsson
+    name: Reine Pålsson
+    title: "Scrum Master, krav- och verksamhetsanalytiker"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [scrum, requirements_analysis, safe, project_management, test_qa]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/reinepalsson, type: linkedin_public }
+    confidence: high
+    notes: SAFe-teamcoach, tidigare Sogeti.
+  - id: kvadrat-jan-heder
+    name: Jan Heder
+    title: "Uppdragsledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, security, safe, scrum, systems_analysis]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-john-paulsson
+    name: John Paulsson
+    title: "Projektledare, produktägare, kravanalytiker"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, product_ownership, scrum, requirements_analysis, agile]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/johnpaulsson, type: linkedin_public }
+    confidence: high
+  - id: kvadrat-britta-andersson
+    name: Britta Andersson
+    title: "BI-utvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [bi, sql, data_engineering, analytics]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-niclas-jonsson
+    name: Niclas Jonsson
+    title: "Projektledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [project_management, program_management, digital_transformation, integration]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/niclas-jonsson-kvadrat, type: linkedin_public }
+    confidence: high
+    notes: PMP-certifierad projektledare.
+  - id: kvadrat-per-hogberg
+    name: Per Högberg
+    title: "Utvecklare, teknisk testare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [test_qa, web_development, ci_cd, azure, automation]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/per-h%C3%B6gberg-123a80101, type: linkedin_public }
+    confidence: high
+  - id: kvadrat-per-bernhardsson
+    name: Per Bernhardsson
+    title: "Systemdesigner, javautvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, typescript, angular, kubernetes, backend, microservices]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-peter-bruinsma
+    name: Peter Bruinsma
+    title: "Systemanalytiker och arkitekt (prestanda)"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [enterprise_architecture, performance_testing, dotnet, azure, systems_analysis]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-sami-huutoniemi
+    name: Sami Huutoniemi
+    title: "Senior fullstackutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [dotnet, cloud, devops, microservices, blazor, azure]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-fredrik-dahlen
+    name: Fredrik Dahlén
+    title: "Senior systemutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, dotnet, vue, angular, kubernetes, backend]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/fredrik-dahl%C3%A9n-03a177a, type: linkedin_public }
+    confidence: high
+  - id: kvadrat-mikael-thune
+    name: Mikael Thuné
+    title: "Senior systemutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, backend, microservices, containers, web_development]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-mikael-hansson
+    name: Mikael Hansson
+    title: "BI-arkitekt"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [bi, sql, data_engineering, analytics, enterprise_architecture]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-niclas-hellberg
+    name: Niclas Hellberg
+    title: "Systemutvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [java, spring_boot, backend, containers, kubernetes, security]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-mats-danielsson
+    name: Mats Danielsson
+    title: "IT-arkitekt"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [enterprise_architecture, systems_analysis, openshift, cloud, automation]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-mats-funning
+    name: Mats Funning
+    title: "IT-arkitekt"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [enterprise_architecture, automation, sql, data_engineering, public_sector_it]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-sara-westin
+    name: Sara Westin
+    title: "Scrummaster, produktägare, testledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [scrum, product_ownership, test_leadership, test_qa, requirements_analysis]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-pernilla-lindberg
+    name: Pernilla Lindberg
+    title: "Senior leader, digital transformation"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [digital_transformation, ai, governance, it_strategy, product_ownership]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-mikael-akesson
+    name: Mikael Åkesson
+    title: "Systemutvecklare och teamledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [java, spring_boot, test_qa, ci_cd, microservices, kubernetes, team_leadership]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/mikael-akesson, type: linkedin_public }
+    confidence: high
+  - id: kvadrat-mikael-falck
+    name: Mikael Falck
+    title: "Fullstack-utvecklare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: mid
+    competence: [java, backend, microservices, containers, kubernetes, ci_cd, react]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+    confidence: high
+  - id: kvadrat-fredrik-strese
+    name: Fredrik Strese
+    title: "Testledare"
+    org: Kvadrat
+    org_type: privat
+    location: Sundsvall
+    location_confidence: high
+    seniority: senior
+    competence: [test_leadership, test_qa, scrum, quality]
+    contact: {}
+    sources:
+      - { url: "https://anlita.kvadrat.se/?location=Sundsvall", type: org_website }
+      - { url: https://linkedin.com/in/fredrik-strese-2291aa19, type: linkedin_public }
+    confidence: high
+
 relations:
   - { a: arkaden-gert-soderberg, b: arkaden-robert-soderberg, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - Arkaden Konsult AB" }
   - { a: coreit-christian-dempe, b: coreit-markus-spak, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - CoreIT AB" }
@@ -2061,6 +3311,31 @@ relations:
   - { a: xlent-knut-olsson, b: xlent-lina-hed, strength: 4, type: Styrelsekollega, note: "Ledamöter i samma styrelse - XLENT Sundsvall AB" }
 
 employers_to_work:
+  - {
+      org: Visionite AB,
+      employees: 55,
+      site: Sundsvall,
+      named_count: 34,
+      named_leadership: true,
+      sector: it_consulting,
+      note: "Sundsvallskontoret (fd One Group) - 55 IT-specialister; lagda upp av Visionite själv, LinkedIn-profiler och teamintervjuer",
+    }
+  - {
+      org: Kvadrat,
+      employees: 30,
+      site: Sundsvall,
+      named_count: 28,
+      named_leadership: true,
+      sector: it_consulting,
+      note: "Konsultnätverk med ~600 anslutna konsulenter i riket; anlita.kvadrat.se listar 27 med ort Sundsvall",
+    }
+  - org: Soulmate
+    sector: it_consulting
+    site: Sundsvall
+    employees: 0
+    named_count: 31
+    named_leadership: false
+    note: "Konsultbolag - 31 konsulter publicerade på soulmate.se/soulmates-sundsvall (affärsmejl på egen webbplats)"
   - {
       org: Koneo AB,
       employees: 0,
@@ -2375,6 +3650,9 @@ employers_to_work:
     }
 
 sources:
+  - type: org_website
+    url: https://soulmate.se/soulmates-sundsvall
+    used_for: Soulmate Sundsvall - konsultteam
   - {
       url: "https://gdm.se/om-oss/ledning",
       type: org_website,
@@ -2399,6 +3677,21 @@ sources:
       url: "https://visionite.se/vara-kontor/sundsvall/",
       type: org_website,
       used_for: "Visionite Sundsvall kontakt",
+    }
+  - {
+      url: "https://anlita.kvadrat.se/?location=Sundsvall",
+      type: org_website,
+      used_for: "Kvadrat-konsulter i Sundsvall",
+    }
+  - {
+      url: "https://www.kvadrat.se/kontakt/sundsvall/",
+      type: org_website,
+      used_for: "Kvadrat Sundsvall kontakt (VD)",
+    }
+  - {
+      url: "https://visionite.se/ledarskap-med-fokus-pa-individens-utveckling-mot-ida-stromgren/",
+      type: org_website,
+      used_for: "Visionites ledarteam, region Södra Norrland",
     }
   - {
       url: "https://www.sogeti.se/sundsvall/",

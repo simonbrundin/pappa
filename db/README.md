@@ -225,7 +225,7 @@ med äldre pg_restore. Plain SQL går att återställa överallt.)
   ingen klient installeras.
 - **Formulär mot kandidater:** egen liten tjänst mot databasen, eller Supabase
   Edge Functions.
-- **Expanderande populationen:** de 140 namngivna är ~4 % av de 3 469. Resten
+- **Expanderande populationen:** de 230 namngivna är ~7 % av de 3 469. Resten
   måste komma från manuellt källdata, bemanningsföretag, allmänna handlingar eller
   LinkedIn-export - inte från webbskraping.
 
