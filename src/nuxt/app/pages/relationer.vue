@@ -6,13 +6,14 @@ import { MAX_STRENGTH, strengthBand } from '#shared/utils/relations'
  * Översikt över alla relationer - "vem känner vem".
  *
  * Frågan som sidan svarar på är "var ser jag alla mina relationer?".
- * Därför är filtret personen, inte kandidaten: välj vem du är i
- * redigerarlistan och se relationerna DU har lagt in - plus de
- * gemensamma, som ingen äger.
+ * Jag är en nod i grafen (Michael Brundin, fast person-id), så "Mina"
+ * är relationerna där jag är en av parterna - plus de gemensamma, som
+ * ingen äger.
  *
  * Relationerna är symmetriska, så varje par syns en gång.
  */
 interface RelationRow {
+  id: string
   person_id: string
   related_person_id: string
   strength: number
@@ -33,8 +34,8 @@ const { data, status, refresh } = useFetch<RelationRow[]>('/api/relations', {
   default: (): RelationRow[] => [],
 })
 
-/** Vem är jag? - samma val som i relationsdialogen. */
-const { actorName, actor, editors } = useRelationActor()
+/** Vem är jag? - aktören är fast: Michael Brundin. */
+const { actor, editors } = useRelationActor()
 
 /** Vilka relationer visas: mina, gemensamma eller alla. */
 type Filter = 'mina' | 'gemensamma' | 'alla'
@@ -44,20 +45,22 @@ type Filter = 'mina' | 'gemensamma' | 'alla'
 // man nästan alltid är ute efter.
 const filter = ref<Filter>('alla')
 
-watch(actorName, (name, previous) => {
-  if (name && name !== previous) filter.value = 'mina'
-})
-
 const search = ref('')
 
 /** Dialogen för att lägga till ett nytt par. */
 const showCreator = ref(false)
 
-/** Vilken vy: relationerna mellan kandidater, eller min kontaktlista. */
-type View = 'relationer' | 'kontakter'
-const view = ref<View>('relationer')
 
 const relations = computed(() => data.value ?? [])
+
+/**
+ * "Mina" = relationer där jag är en av parterna. Jag är noden
+ * "00000000-0000-4000-8000-000000000001" i grafen, så filtret hittar
+ * mig utan att fråga om vem som sparade relationen.
+ */
+const isMine = (r: RelationRow): boolean =>
+  !!actor.value?.person_id &&
+  (r.person_id === actor.value.person_id || r.related_person_id === actor.value.person_id)
 
 /**
  * Ägandet ligger på PARET, så "mina" är relationer där ägaren är jag.
@@ -69,10 +72,8 @@ const filtered = computed(() => {
 
   return relations.value
     .filter(r => {
-      if (filter.value === 'mina') {
-        return !!actor.value && r.owner_name === actor.value.name
-      }
-      if (filter.value === 'gemensamma') return !r.owner_name
+      if (filter.value === 'mina') return isMine(r)
+      if (filter.value === 'gemensamma') return !r.owner_name && !isMine(r)
       return true
     })
     .filter(r => {
@@ -94,10 +95,8 @@ const filtered = computed(() => {
 
 /** Antal per filter - visar direkt om "Mina" är tomt. */
 const counts = computed(() => {
-  const mine = actor.value
-    ? relations.value.filter(r => r.owner_name === actor.value!.name).length
-    : 0
-  const shared = relations.value.filter(r => !r.owner_name).length
+  const mine = relations.value.filter(isMine).length
+  const shared = relations.value.filter(r => !r.owner_name && !isMine(r)).length
   return { mine, shared, all: relations.value.length }
 })
 
@@ -113,6 +112,7 @@ const owners = computed<RelationEditor[]>(() => {
         name: relation.owner_name,
         role: 'editor',
         active: true,
+        person_id: null,
       })
     }
   }
@@ -154,18 +154,9 @@ useHead({ title: 'Pappa – Relationer' })
           </p>
         </div>
 
-        <label class="ml-auto flex items-center gap-2 text-sm text-ink-300">
-          <span>Redigerar som</span>
-          <select
-            v-model="actorName"
-            class="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2 text-sm text-ink-100 focus:border-brand-500 focus:outline-none"
-          >
-            <option value="">Välj dig…</option>
-            <option v-for="editor in editors" :key="editor.id" :value="editor.name">
-              {{ editor.name }} ({{ editor.role === 'lead' ? 'chef' : 'redigerare' }})
-            </option>
-          </select>
-        </label>
+        <span class="ml-auto rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2 text-sm text-ink-300">
+          Relationer för Michael Brundin
+        </span>
 
         <button
           type="button"
@@ -184,26 +175,8 @@ useHead({ title: 'Pappa – Relationer' })
         </button>
       </div>
 
-      <!-- Vyer -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-white/8 pb-3">
-        <button
-          v-for="option in ([['relationer', 'Relationer'], ['kontakter', 'Personer jag känner']] as [View, string][])"
-          :key="option[0]"
-          type="button"
-          class="rounded-lg px-3 py-1.5 text-xs transition"
-          :class="
-            view === option[0]
-              ? 'bg-brand-500 text-white'
-              : 'border border-white/10 text-ink-300 hover:border-brand-500/50 hover:text-white'
-          "
-          @click="view = option[0]"
-        >
-          {{ option[1] }}
-        </button>
-      </div>
-
       <!-- Filter -->
-      <div v-if="view === 'relationer'" class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           v-for="option in (['mina', 'gemensamma', 'alla'] as Filter[])"
           :key="option"
@@ -230,19 +203,13 @@ useHead({ title: 'Pappa – Relationer' })
         />
       </div>
 
-      <p v-if="view === 'relationer' && filter === 'mina' && !actor" class="text-xs text-amber-soft">
-        Välj vem du är ovan för att se dina egna relationer. Utan val visas inget.
-      </p>
-      <p v-else-if="view === 'relationer' && filter === 'mina' && actor && counts.mine === 0" class="text-xs text-ink-400">
+      <p v-if="filter === 'mina' && counts.mine === 0" class="text-xs text-ink-400">
         Du har inga egna relationer ännu. Lägg in en från ett kandidatkort (💞 n kända)
         eller via <NuxtLink to="/personer" class="underline">Personer</NuxtLink>.
       </p>
     </header>
 
-    <!-- Min kontaktlista -->
-    <ContactsPanel v-if="view === 'kontakter'" @changed="refresh()" />
-
-    <ul v-else class="space-y-2">
+    <ul class="space-y-2">
       <li
         v-for="relation in filtered"
         :key="`${relation.person_id}-${relation.related_person_id}`"
@@ -280,7 +247,7 @@ useHead({ title: 'Pappa – Relationer' })
           <span v-if="relation.person_organization">{{ relation.person_organization }}</span>
           <span v-if="relation.note" class="text-ink-500">{{ relation.note }}</span>
           <span class="chip text-[11px]" title="Vem som lade in relationen">
-            {{ relation.owner_name ? `ägs av ${relation.owner_name}` : 'gemensam' }}
+            {{ isMine(relation) ? 'din' : relation.owner_name ? `ägs av ${relation.owner_name}` : 'gemensam' }}
           </span>
           <span v-if="changedBy(relation)" class="text-ink-500">ändrad av {{ changedBy(relation) }}</span>
         </div>
@@ -291,7 +258,7 @@ useHead({ title: 'Pappa – Relationer' })
     </ul>
 
     <!-- Ägare -->
-    <section v-if="view === 'relationer' && filter === 'alla' && owners.length" class="mt-8 border-t border-white/8 pt-4">
+    <section v-if="filter === 'alla' && owners.length" class="mt-8 border-t border-white/8 pt-4">
       <h2 class="text-xs uppercase tracking-wide text-ink-500">Ägare</h2>
       <ul class="mt-2 flex flex-wrap gap-2 text-xs">
         <li v-for="owner in owners" :key="owner.id" class="rounded-lg bg-white/5 px-2 py-1 text-ink-200">

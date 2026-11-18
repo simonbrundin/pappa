@@ -121,6 +121,7 @@ export default defineEventHandler(async () => {
     owner_name: string | null
     updated_by: string | null
     updated_at: string | null
+    id: string
     a_name: string
     a_title: string | null
     a_org: string | null
@@ -140,6 +141,7 @@ export default defineEventHandler(async () => {
              r.owner_name,
              r.updated_by,
              r.updated_at::text as updated_at,
+             r.id,
              pa.full_name as a_name,
              pa.title as a_title,
              oa.name as a_org,
@@ -166,6 +168,7 @@ export default defineEventHandler(async () => {
       relationsByPerson.set(personId, list)
     }
     const base = {
+      id: row.id,
       person_id: row.person_id,
       related_person_id: row.related_person_id,
       strength: row.strength,

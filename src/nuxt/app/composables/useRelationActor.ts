@@ -1,17 +1,15 @@
 import type { RelationEditorsResponse } from '#shared/types/people'
-import { findEditor } from '#shared/utils/relations'
+import { SELF_ACTOR_NAME, SELF_PERSON_ID, findEditor } from '#shared/utils/relations'
 
 /**
- * Vem är jag? - identiteten för den som redigerar relationer.
+ * Den fasta identiteten för relationer.
  *
- * Appen har ingen användarinloggning (samma modell som rörare och grundare
- * i pipen), så man väljer sitt namn ur redigerarlistan. Namnet sparas som
- * ägare när relationen skapas, och rollen hämtas alltid från servern.
- *
- * Valet ligger i useState, så det följer med mellan sidor i webbläsaren.
+ * Appen har en relationsägare i den här installationen: Michael Brundin.
+ * Det finns därför inget användarval i UI:t. Rollen hämtas fortfarande från
+ * relation_editor på servern, medan person-id:t är stabilt i grafen.
  */
 export function useRelationActor() {
-  const actorName = useState<string>('pappa-relation-actor', () => '')
+  const actorName = computed(() => SELF_ACTOR_NAME)
 
   const { data, refresh } = useFetch<RelationEditorsResponse>('/api/relation-editors', {
     key: 'relation-editors',
@@ -19,12 +17,20 @@ export function useRelationActor() {
   })
 
   const editors = computed(() => data.value?.editors ?? [])
-  /** Bara aktiva kan redigera - en avstängd redigerare ska inte kunna skriva. */
   const activeEditors = computed(() => editors.value.filter(e => e.active))
 
   const actor = computed(() => {
-    const found = findEditor(activeEditors.value, actorName.value)
-    return found ? { name: found.name, role: found.role } : null
+    const found = findEditor(activeEditors.value, SELF_ACTOR_NAME)
+    return {
+      name: SELF_ACTOR_NAME,
+      // Rollen hämtas ur redigerarlistan. Saknas den (t.ex. ett API-fel)
+      // faller vi tillbaka på den lägsta rollen - servern avgör ändå vad
+      // som får skrivas, så en felaktig roll här ger inte mer rättigheter.
+      role: found?.role ?? 'editor',
+      // Person-id:t är fast: jag är noden "00000000-0000-4000-8000-000000000001"
+      // i grafen, oavsett vad redigerarlistan säger.
+      person_id: SELF_PERSON_ID,
+    }
   })
 
   return { actorName, actor, editors: activeEditors, allEditors: editors, refresh }

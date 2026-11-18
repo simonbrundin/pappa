@@ -50,6 +50,22 @@ from pappa_db import connect, retry  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
+# Jag - den fasta noden i grafen
+#
+# Michael Brundin är appens aktör och har ett fast person-id, så att
+# "mina relationer" alltid hittar mig oavsett vilken import eller vilket
+# schema som körs. I frölistan heter han "soulmate-michael-brundin" (han är
+# en av bolagets konsulter) - importen får inte skapa en andra Michael.
+# Den uppdaterar min nod i stället, och låser titeln: titeln säger vilken
+# roll jag har i appen, inte vilken roll jag har på jobbet.
+# ---------------------------------------------------------------------------
+SELF_PERSON_ID = "00000000-0000-4000-8000-000000000001"
+SELF_EXTERNAL_ID = "self-michael-brundin"
+SELF_YAML_IDS = {"soulmate-michael-brundin"}
+SELF_ALIASES = {yaml_id: SELF_EXTERNAL_ID for yaml_id in SELF_YAML_IDS}
+
+
+# ---------------------------------------------------------------------------
 # Normalisering
 # ---------------------------------------------------------------------------
 def _strip_accents(s: str) -> str:
@@ -176,6 +192,70 @@ def parse_date(value) -> date | None:
         except ValueError:
             continue
     raise ValueError(f"okänt datumformat: {value!r}")
+
+
+def _ensure_self_node(cur) -> uuid.UUID:
+    """Min egen nod i grafen - skapas om den saknas.
+
+    Noden har ett fast id. Det gör att "mina relationer" hittar mig även
+    om en import eller ett schema körs på en tom databas.
+    """
+    cur.execute("select id from person where id = %s", (SELF_PERSON_ID,))
+    row = cur.fetchone()
+    if row:
+        return row["id"]
+
+    cur.execute("select id from person where external_id = %s", (SELF_EXTERNAL_ID,))
+    row = cur.fetchone()
+    if row:
+        return row["id"]
+
+    cur.execute(
+        "insert into person (id, external_id, full_name, normalized_name, given_name, "
+        "family_name, title, is_potential, contact_state, data_confidence, notes) "
+        "values (%s,%s,%s,%s,%s,%s,%s,false,'not_relevant','high',%s) "
+        "on conflict (id) do nothing returning id",
+        (SELF_PERSON_ID, SELF_EXTERNAL_ID, "Michael Brundin", norm("Michael Brundin"),
+         "Michael", "Brundin", "Rekryterare", "Jag - min egen nod i grafen."),
+    )
+    row = cur.fetchone()
+    if row:
+        return row["id"]
+
+    cur.execute("select id from person where id = %s", (SELF_PERSON_ID,))
+    return cur.fetchone()["id"]
+
+
+def _update_person(cur, person_id, p: dict, org_id, keep_title: bool = False) -> None:
+    """Uppdatera en befintlig personrad med uppgifterna från YAML.
+
+    Tomma fält i YAML fyller inte luckor - den som redan vet mer vinner.
+    keep_title låser titeln, vilket min egen nod behöver: titeln säger
+    vilken roll jag har i appen, inte vilken roll jag har på jobbet.
+    """
+    exp_years, exp_basis = it_experience(p)
+    cur.execute(
+        "update person set "
+        "title = case when %s then title else coalesce(%s,title) end, "
+        "organization_id = coalesce(%s,organization_id), "
+        "location = coalesce(%s,location), "
+        "location_confidence = coalesce(%s,location_confidence), "
+        "data_confidence = coalesce(%s,data_confidence), "
+        "seniority = coalesce(%s,seniority), "
+        "email = coalesce(%s,email), phone = coalesce(%s,phone), "
+        "it_experience_years = coalesce(%s,it_experience_years), "
+        "it_experience_basis = coalesce(%s,it_experience_basis), "
+        "available_from = coalesce(%s,available_from), "
+        "spoken_languages = coalesce(%s::text[], spoken_languages), "
+        "updated_at = now() where id = %s",
+        (keep_title, p.get("title"), org_id, p.get("location"), p.get("location_confidence"),
+         p.get("confidence"), p.get("seniority"),
+         (p.get("contact") or {}).get("email"),
+         (p.get("contact") or {}).get("phone"),
+         exp_years, exp_basis,
+         parse_date(p.get("available_from")),
+         p.get("spoken_languages") or None, person_id),
+    )
 
 
 def _resolve_org(cur, name: str, org_ids: dict[str, uuid], kind: str | None = None) -> uuid | None:
@@ -477,6 +557,10 @@ def main() -> int:
             )
 
             # --- personer ---------------------------------------------------
+            # Jag - min nod i grafen. Skapas om den saknas, så att appen
+            # alltid har en person att hänga mina relationer på.
+            self_person_id = _ensure_self_node(cur)
+
             new = upd = skipped = 0
             dup_candidates: list[tuple[str, str, str]] = []
 
@@ -489,9 +573,31 @@ def main() -> int:
                 name = p.get("name", "").strip()
                 if not name:
                     continue
-                if p.get("id") and p["id"] in merged:
+                yaml_id = p.get("id")
+
+                # Jag är appens aktör, inte en kandidat i frölistan. Min nod
+                # har ett fast id - importen uppdaterar den i stället för att
+                # skapa en andra Michael. Titeln låses: den säger vilken
+                # roll jag har i appen.
+                if yaml_id in SELF_YAML_IDS:
+                    org_name = p.get("org")
+                    org_id = _resolve_org(cur, org_name, org_ids, p.get("org_type")) if org_name else None
+                    if org_id and p.get("location"):
+                        cur.execute(
+                            "update organization set city = coalesce(city, %s) where id = %s",
+                            (p.get("location"), org_id),
+                        )
+                    person_id = _ensure_self_node(cur)
+                    upd += 1
+                    _update_person(cur, person_id, p, org_id, keep_title=True)
+                    _sync_current_employment(cur, person_id, org_id, p.get("title"), src_ids, p)
+                    _link_sources(cur, person_id, p, src_ids)
+                    _link_competences(cur, person_id, p, src_ids)
+                    continue
+
+                if yaml_id and yaml_id in merged:
                     skipped += 1
-                    print(f"  info: '{p['id']}' är sammanslagen med '{merged[p['id']]}' - hoppas över")
+                    print(f"  info: '{yaml_id}' är sammanslagen med '{merged[yaml_id]}' - hoppas över")
                     continue
                 nn = norm(name)
                 org_name = p.get("org")
@@ -516,28 +622,7 @@ def main() -> int:
                         # samma person -> uppdatera i stället för att duplicera
                         person_id = best["person_id"]
                         upd += 1
-                        exp_years, exp_basis = it_experience(p)
-                        cur.execute(
-                            "update person set title = coalesce(%s,title), "
-                            "organization_id = coalesce(%s,organization_id), "
-                            "location = coalesce(%s,location), "
-                            "location_confidence = coalesce(%s,location_confidence), "
-                            "data_confidence = coalesce(%s,data_confidence), "
-                            "seniority = coalesce(%s,seniority), "
-                            "email = coalesce(%s,email), phone = coalesce(%s,phone), "
-                            "it_experience_years = coalesce(%s,it_experience_years), "
-                            "it_experience_basis = coalesce(%s,it_experience_basis), "
-                            "available_from = coalesce(%s,available_from), "
-                            "spoken_languages = coalesce(%s::text[], spoken_languages), "
-                            "updated_at = now() where id = %s",
-                            (p.get("title"), org_id, p.get("location"), p.get("location_confidence"),
-                             p.get("confidence"), p.get("seniority"),
-                             (p.get("contact") or {}).get("email"),
-                             (p.get("contact") or {}).get("phone"),
-                             exp_years, exp_basis,
-                             parse_date(p.get("available_from")),
-                             p.get("spoken_languages") or None, person_id),
-                        )
+                        _update_person(cur, person_id, p, org_id)
                         _sync_current_employment(cur, person_id, org_id, p.get("title"), src_ids, p)
                         _link_sources(cur, person_id, p, src_ids)
                         _link_competences(cur, person_id, p, src_ids)
@@ -653,6 +738,7 @@ def main() -> int:
                      args.watchlist_owner or None),
                 )
                 wl_id = cur.fetchone()["id"]
+                # Jag står inte på bevakningslistan - jag söker inte mig själv.
                 cur.execute(
                     """
                     insert into watchlist_entry (watchlist_id, person_id, owner_email, state)
@@ -660,9 +746,10 @@ def main() -> int:
                            case when data_confidence = 'high' then 'verified'::contact_state
                                 else 'lead'::contact_state end
                     from person
+                    where id <> %s
                     on conflict (watchlist_id, person_id) do update set state = excluded.state
                     """,
-                    (wl_id, args.watchlist_owner or None),
+                    (wl_id, args.watchlist_owner or None, self_person_id),
                 )
 
             cur.execute(
@@ -722,6 +809,9 @@ def _import_relations(cur, relations: list, merged: dict[str, str]) -> int:
     def resolve(external_id: str) -> str | None:
         # Sammanslagna personer pekar på den som behålls.
         external_id = merged.get(external_id, external_id)
+        # Jag ligger i grafen under mitt eget external_id, inte under
+        # yaml-id:t - annars hittar inte relationerna min nod.
+        external_id = SELF_ALIASES.get(external_id, external_id)
         if external_id in ids:
             return ids[external_id]
         cur.execute("select id from person where external_id = %s", (external_id,))

@@ -1,9 +1,15 @@
-import { canEditRelation, permissionForOwner } from '#shared/utils/relations'
+import {
+  SELF_ACTOR_NAME,
+  SELF_PERSON_ID,
+  canEditRelation,
+  permissionForOwner,
+} from '#shared/utils/relations'
 
 /** Den valda identiteten, hämtad ur redigerarlistan - aldrig från klienten. */
 export interface ResolvedActor {
   name: string
   role: 'editor' | 'lead'
+  person_id: string | null
 }
 
 import type postgres from 'postgres'
@@ -20,15 +26,15 @@ type Sql = ReturnType<typeof postgres>
  */
 export async function resolveRelationActor(
   sql: Sql,
-  actorName: string | null | undefined,
+  _actorName: string | null | undefined,
 ): Promise<ResolvedActor | null> {
-  const name = actorName?.trim()
-  if (!name) return null
+  // Identiteten är fast i denna installation; klienten får inte välja aktör.
+  const name = SELF_ACTOR_NAME
 
   const rows = (await sql`
-    select name, role from relation_editor
+    select name, role, person_id from relation_editor
      where lower(name) = lower(${name}) and active
-  `) as { name: string; role: 'editor' | 'lead' }[]
+  `) as { name: string; role: 'editor' | 'lead'; person_id: string | null }[]
 
   const row = rows[0]
   if (!row) {
@@ -39,7 +45,7 @@ export async function resolveRelationActor(
     })
   }
 
-  return { name: row.name, role: row.role }
+  return { name: row.name, role: row.role, person_id: row.person_id ?? SELF_PERSON_ID }
 }
 
 /**

@@ -52,13 +52,15 @@ export default defineEventHandler(async event => {
 
   const role: 'editor' | 'lead' = body.role === 'lead' ? 'lead' : 'editor'
 
-  const [row] = await sql<{ id: string; name: string; role: 'editor' | 'lead' }[]>`
-    insert into relation_editor (name, role)
-    values (${name}, ${role})
+  const [row] = await sql<{ id: string; name: string; role: 'editor' | 'lead'; person_id: string | null }[]>`
+    insert into relation_editor (name, role, person_id)
+    values (${name}, ${role}, (select id from person where normalized_name = fn_normalize(${name}) limit 1))
     on conflict (name) do update
        set role = excluded.role,
-           active = true
-    returning id, name, role
+           active = true,
+           person_id = coalesce(relation_editor.person_id,
+             (select id from person where normalized_name = fn_normalize(${name}) limit 1))
+    returning id, name, role, person_id
   `
 
   return row

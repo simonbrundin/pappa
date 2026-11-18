@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import type { MyContact, Person } from '#shared/types/people'
+import type { Person } from '#shared/types/people'
 import { formatDate } from '#shared/utils/potential'
 import { formatMonths, formatPeriod } from '#shared/utils/people'
 import {
   MAX_STRENGTH,
   buildRelationIndex,
   findMutualConnections,
-  findMyPaths,
 } from '#shared/utils/relations'
 
 /**
@@ -34,29 +33,6 @@ const mutuals = computed(() => {
   return findMutualConnections(props.person.id, props.people, index.value)
 })
 
-/**
- * Min kontaktlista - personer jag känner.
- *
- * Det är min egen nod i grafen. Utan den svarar relationerna bara på
- * "vem känner vem bland kandidaterna" - inte på "vem kan jag nå?".
- */
-const { data: contactsData } = useFetch<MyContact[]>('/api/my-contacts', {
-  key: 'my-contacts',
-  default: (): MyContact[] => [],
-})
-
-const myContacts = computed(() => contactsData.value ?? [])
-
-/** Namn per person-id - vägarna ska visas i klartext. */
-const personNames = computed(
-  () => new Map(props.people.map(p => [p.id, p.full_name])),
-)
-
-/** Vagar från mig till den här kandidaten. */
-const myPaths = computed(() => {
-  if (!props.person) return []
-  return findMyPaths(myContacts.value, props.person.id, index.value, personNames.value)
-})
 
 /** Initials, samma sätt som på personkortet. */
 const initials = computed(() =>
@@ -303,35 +279,6 @@ const person = computed(() => props.person)
                 <span v-if="i > 0">, </span><span class="text-ink-300">{{ other.full_name }}</span>
               </template>
             </p>          </li>
-        </ul>
-      </section>
-
-      <!-- Mina vägar - från mig till kandidaten -->
-      <section v-if="myPaths.length" class="space-y-2">
-        <h3 class="text-xs uppercase tracking-wide text-ink-500">
-          Nåbar via dig ({{ myPaths.length }})
-        </h3>
-        <p class="text-[11px] text-ink-500">
-          Vagar från dig till {{ person.full_name }} - en kontakt du känner,
-          och vad hon eller han känner.
-        </p>
-        <ul class="space-y-1">
-          <li
-            v-for="path in myPaths"
-            :key="`${path.contact_id}-${path.kind}`"
-            class="flex flex-wrap items-baseline gap-x-2 text-sm text-ink-200"
-          >
-            <span class="text-ink-100">{{ path.contact_name }}</span>
-            <span class="text-ink-500">→</span>
-            <span>{{ person.full_name }}</span>
-            <span class="text-xs text-ink-400" :title="`Styrka ${path.strength}/${MAX_STRENGTH}`">
-              {{ strengthDots(path.strength) }}
-              <span class="ml-1 tabular-nums">{{ path.strength }}/{{ MAX_STRENGTH }}</span>
-            </span>
-            <span class="chip text-[11px]">
-              {{ path.kind === 'direkt' ? 'du känner henne' : path.kind === 'kontakt' ? 'kontakt' : 'via kandidat' }}
-            </span>
-          </li>
         </ul>
       </section>
 

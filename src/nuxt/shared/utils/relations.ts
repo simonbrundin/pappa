@@ -11,6 +11,10 @@
  */
 import type { MyContact, PersonRelation, RelationEditor } from '#shared/types/people'
 
+/** Den enda aktören som skriver relationer i den här installationen. */
+export const SELF_PERSON_ID = '00000000-0000-4000-8000-000000000001'
+export const SELF_ACTOR_NAME = 'Michael Brundin'
+
 /** Minimal styrka - "känner igen". */
 export const MIN_STRENGTH = 1
 /** Maximal styrka - "nära vän/familj". */

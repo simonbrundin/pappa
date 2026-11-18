@@ -384,29 +384,10 @@ watch(
         </p>
       </div>
 
-      <!-- Vem redigerar? Namnlistan ersätter inloggning. -->
-      <label class="flex flex-wrap items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm">
-        <span class="text-xs uppercase tracking-wide text-ink-500">Redigerar som</span>
-        <select
-          v-model="actorName"
-          class="rounded-lg border border-white/10 bg-ink-950/60 px-2 py-1 text-sm text-ink-100 focus:border-brand-500 focus:outline-none"
-        >
-          <option value="">Välj dig…</option>
-          <option v-for="editor in editors" :key="editor.id" :value="editor.name">
-            {{ editor.name }} ({{ editor.role === 'lead' ? 'chef' : 'redigerare' }})
-          </option>
-        </select>
-        <span v-if="actor" class="text-xs text-ink-400">
-          {{
-            actor.role === 'lead'
-              ? 'Du får ändra alla relationer.'
-              : 'Du får ändra dina egna relationer.'
-          }}
-        </span>
-        <span v-else class="text-xs text-amber-soft">
-          Välj vem du är för att spara. Utan val sparas relationen som gemensam.
-        </span>
-      </label>
+      <p class="rounded-lg bg-white/5 px-3 py-2 text-xs text-ink-400">
+        Relationer sparas som Michael Brundin.
+        <span v-if="actor">{{ actor.role === 'lead' ? ' Du får ändra alla relationer.' : ' Du får ändra dina egna relationer.' }}</span>
+      </p>
 
       <p v-if="!adminAuth" class="rounded-lg border border-amber-soft/30 bg-amber-soft/10 px-3 py-2 text-xs text-amber-soft">
         Skrivning kräver adminsession -
@@ -610,7 +591,6 @@ watch(
                 type="button"
                 class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
                 :disabled="busy || !adminAuth || pairExists(pickedA.id, pickedB.id)"
-                :title="actorName ? '' : 'Välj vem du är först - uppe i dialogen.'"
                 @click="saveRelation"
               >
                 {{ busy ? 'Sparar...' : 'Spara relation' }}
@@ -671,7 +651,6 @@ watch(
               type="button"
               class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
               :disabled="busy || !adminAuth"
-              :title="actorName ? '' : 'Välj vem du är först - uppe i dialogen.'"
               @click="saveRelation"
             >
               {{ busy ? 'Sparar...' : 'Spara relation' }}

@@ -56,6 +56,8 @@ export interface Person {
  * har samma lista oavsett om man tittar på "den ena" eller "den andra".
  */
 export interface PersonRelation {
+  /** Relationens id - används vid ändring och borttagning. */
+  id?: string
   /** Den ena personen i paret. */
   person_id: string
   /** Den andra personen i paret. */
@@ -87,6 +89,8 @@ export interface RelationEditor {
   /** 'editor' = bara sina egna relationer, 'lead' = alla. */
   role: 'editor' | 'lead'
   active: boolean
+  /** Person-noden som redigeraren representerar, om den finns. */
+  person_id?: string | null
 }
 
 /** Svaret från /api/relation-editors. */

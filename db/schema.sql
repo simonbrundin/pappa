@@ -937,6 +937,15 @@ $$;
 -- Vyer
 -- ---------------------------------------------------------------------------
 
+-- person_kind användes kortvarigt i en mellanmodell för nätverkskontakter.
+-- Den behövs inte: den fasta relation_editor.person_id-noden räcker.
+-- Städningen gör även schema.sql idempotent efter den mellanmodellen.
+drop view if exists v_coverage;
+drop view if exists v_people_full;
+alter table person drop constraint if exists person_kind_check;
+drop index if exists person_kind_idx;
+alter table person drop column if exists person_kind;
+
 -- Fullständig personvy med organisation, kompetenser, källor
 create or replace view v_people_full as
 select
@@ -1787,7 +1796,7 @@ comment on column kameo_interest_payment.pdf is
   'PDF-underlaget - sparas for att kunna bokforas och bilaggas.';
 
 -- ============================================================================
--- Relationer mellan kandidater - "känner varandra"
+-- Relationer mellan personer - "känner varandra"
 --
 -- En relation är symmetrisk: A och B känner varandra, eller känner de inte.
 -- Styrkan (1-10) anger hur väl de känner varandra - den går att ändra
@@ -1824,7 +1833,7 @@ create trigger t_relation_touch before update on person_relation
   for each row execute function fn_touch_updated_at();
 
 comment on table person_relation is
-  'Relation mellan två kandidater - de känner varandra. Symmetrisk: raden lagras med lägsta uuid först.';
+  'Relation mellan två personer - de känner varandra. Symmetrisk: raden lagras med lägsta uuid först.';
 comment on column person_relation.strength is
   'Hur väl de känner varandra, 1-10. 1 = känner igen, 10 = nära vän/familj.';
 comment on column person_relation.relation_type is
@@ -1859,12 +1868,20 @@ create table if not exists relation_editor (
   created_at timestamptz not null default now()
 );
 
+-- Min nod i grafen. NULL = redigeraren finns inte som person i registret,
+-- så den har ingen "mina relationer"-vy.
+alter table relation_editor add column if not exists person_id uuid references person(id) on delete set null;
+create index if not exists relation_editor_person_idx on relation_editor (person_id);
+
+comment on column relation_editor.person_id is
+  'Person-noden i grafen. NULL = redigeraren finns inte som person i registret.';
+
 -- Ägare och sist ändrad av - läggs till på redan skapad tabell.
 alter table person_relation add column if not exists owner_name text;
 alter table person_relation add column if not exists updated_by text;
 
 comment on table relation_editor is
-  'Redigerare av relationer - namnlista i stället for inloggning. lead = far redigera allt.';
+  'Redigeraridentitet och roll för relationer. Appens aktör är fast och hämtas via Michael Brundins namn.';
 comment on column person_relation.owner_name is
   'Vem som lade in relationen. NULL = gemensam (skapad via CLI), da far alla redigera.';
 comment on column person_relation.updated_by is
@@ -1873,68 +1890,31 @@ comment on column person_relation.updated_by is
 -- ============================================================================
 -- Min kontaktlista - personer JAG känner
 --
--- Relationerna ovan är mellan kandidater. Men det viktigaste nätverket
--- är det egna: "känner du X?" - och där är jag själv en nod. Utan mig i
--- grafen kan man inte svara på "vem kan jag nå?".
---
--- En kontakt är en person jag känner. Hon kan vara:
---   - en kandidat i registret (då sätts person_id - samma person, samma nod)
---   - någon utanför registret (då räcker namn, organisation, titel)
---
--- Styrkan är HUR VÄL jag känner kontakten. En länk till en kandidat
--- (my_contact_relation) betyder "kontakten känner den här kandidaten",
--- med egen styrka - det är den introduktionen jag kan gå via.
+-- Tidigare fanns en egen tabell för detta (my_contact). Nu är modellen
+-- EN: jag är en person i registret, mina kontakter är också personer,
+-- och "jag känner X" är en vanlig person_relation.
 --
 -- Så här räknas en väg: jag -> kontakt -> kandidat. Vägens styrka är den
--- svagaste länken, precis som i kandidatgrafen.
+-- svagaste länken, precis som i kandidatgrafen. Kontakten känner
+-- kandidaten? Det är också en person_relation - introduktionen är
+-- inte en särskild sorts koppling.
 -- ============================================================================
-create table if not exists my_contact (
-  id             uuid primary key default gen_random_uuid(),
-  -- Om kontakten finns i kandidatregistret sätts person_id - då är det
-  -- samma person, samma nod i grafen (och GDPR-cascade gäller).
-  person_id      uuid references person(id) on delete set null,
-  name           text        not null,
-  normalized_name text       not null,
-  organization   text,
-  title          text,
-  -- Hur väl jag känner kontakten (1-10).
-  strength       int         not null check (strength between 1 and 10),
-  relation_type  text,                    -- t.ex. Kollega, Vän, Chef
-  note           text,
-  owner_name     text,                    -- vem som lade in kontakten
-  updated_by     text,                    -- vem som senast ändrade den
-  created_at     timestamptz not null default now(),
-  updated_at     timestamptz not null default now()
-);
 
-create index if not exists my_contact_person_idx on my_contact(person_id);
-create index if not exists my_contact_name_trgm
-  on my_contact using gin (name gin_trgm_ops);
+-- Jag - min egen nod i grafen. Utan mig i grafen kan appen inte svara
+-- på "vem kan jag nå?". Skapas här (idempotent) så att varje miljö har
+-- en nod att hänga relationerna på.
+insert into person (id, external_id, full_name, normalized_name, given_name, family_name,
+                     title, is_potential, contact_state, data_confidence, notes)
+select '00000000-0000-4000-8000-000000000001'::uuid, 'self-michael-brundin',
+       'Michael Brundin', fn_normalize('Michael Brundin'), 'Michael', 'Brundin',
+       'Rekryterare', false, 'not_relevant', 'high',
+       'Jag - min egen nod i grafen.'
+ where not exists (select 1 from person where external_id = 'self-michael-brundin');
 
--- Kontakten känner kandidaten - introduktionen jag kan gå via.
-create table if not exists my_contact_relation (
-  id         uuid primary key default gen_random_uuid(),
-  contact_id uuid not null references my_contact(id) on delete cascade,
-  person_id  uuid not null references person(id) on delete cascade,
-  strength   int  not null check (strength between 1 and 10),
-  note       text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint my_contact_relation_unique unique (contact_id, person_id),
-  constraint my_contact_relation_no_self check (contact_id <> person_id)
-);
-
-drop trigger if exists t_my_contact_touch on my_contact;
-create trigger t_my_contact_touch before update on my_contact
-  for each row execute function fn_touch_updated_at();
-
-drop trigger if exists t_my_contact_relation_touch on my_contact_relation;
-create trigger t_my_contact_relation_touch before update on my_contact_relation
-  for each row execute function fn_touch_updated_at();
-
-comment on table my_contact is
-  'Personer jag känner - min egen nod i grafen. person_id sätts om kontakten finns i kandidatregistret.';
-comment on column my_contact.strength is
-  'Hur väl jag känner kontakten (1-10).';
-comment on table my_contact_relation is
-  'Kontakten känner kandidaten - en introduktion jag kan gå via.';
+-- Länk redigerarlistan till noden: "Michael Brundin" i listan ska vara
+-- samma person som "Michael Brundin" i grafen.
+update relation_editor r
+   set person_id = p.id
+  from person p
+ where p.external_id = 'self-michael-brundin'
+   and lower(r.name) = lower(p.full_name);

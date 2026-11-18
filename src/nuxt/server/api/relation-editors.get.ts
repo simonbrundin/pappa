@@ -11,9 +11,9 @@ export default defineEventHandler(async () => {
   const sql = getDb()
 
   const editors = await sql<
-    { id: string; name: string; role: 'editor' | 'lead'; active: boolean }[]
+    { id: string; name: string; role: 'editor' | 'lead'; active: boolean; person_id: string | null }[]
   >`
-    select id, name, role, active
+    select id, name, role, active, person_id
       from relation_editor
      order by active desc, role desc, name
   `

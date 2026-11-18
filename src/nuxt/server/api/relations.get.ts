@@ -2,6 +2,7 @@ import { getDb } from '../utils/db'
 import { isMissingSchema } from '../utils/schema'
 
 export interface RelationSummary {
+  id: string
   person_id: string
   related_person_id: string
   strength: number
@@ -28,7 +29,8 @@ export default defineEventHandler(async () => {
 
   try {
     return await sql<RelationSummary[]>`
-      select r.person_id,
+      select r.id,
+             r.person_id,
              r.related_person_id,
              r.strength,
              r.relation_type,

@@ -34,7 +34,7 @@ ner, och den är inte sökbär.
 | Vem fyller i? | **En människa**, via appen eller YAML-filen. Inget gissas automatiskt. |
 | Ska det gå att skriva utan inloggning? | **Nej** - samma adminmodell som resten av databasen. |
 | Var lagras det? | **En tabell, `person_relation`** - ett par per rad. |
-| Vem får ändra en relation? | **Ägaren eller en chef.** Ägandet är kopplat till vald identitet, inte till inloggning - appen har ingen användarinloggning. |
+| Vem får ändra en relation? | **Ägaren eller en chef.** Ägandet är kopplat till identiteten i redigerarlistan (i den här installationen: Michael Brundin), inte till inloggning - appen har ingen användarinloggning. |
 
 ## Lösning
 
@@ -106,7 +106,8 @@ hos båda i paret.
 - **Översikten** (`/relationer`) svarar på "var ser jag alla mina
   relationer?": filtren **Mina** / **Gemensamma** / **Alla** per ägare,
   sökning på person/organisation/typ och en ägarlista. Klick på ett namn
-  öppnar kandidatens detaljvy (`/personer?person=<id>`).
+  öppnar kandidatens detaljvy (`/personer?person=<id>`). Aktören är fast
+  (Michael Brundin) - **Mina** visar relationer där han är en part.
 - **Lägg till från översikten**: samma dialog kan öppnas utan en vald
   kandidat - då väljer man båda parterna själv. En relation som redan
   finns upptäcks och spar-knappen låses. Det gör det möjligt att
@@ -120,9 +121,13 @@ hos båda i paret.
 ### Vem får ändra vad
 
 Relationerna är gemensamma arbetsmaterial, men alla redigerar inte allt.
-Appen har ingen användarinloggning, så identiteten är ett **valt namn ur
+Appen har ingen användarinloggning, så identiteten är ett **namn ur
 redigerarlistan** (`relation_editor`) - samma modell som rörare och grundare
 i pipen.
+
+I den här installationen finns **en** aktör: Michael Brundin. Aktören är
+inte användarval - UI:t, klienten och servern använder alltid samma namn,
+och servern hämtar rollen ur `relation_editor` (aldrig från klienten).
 
 | Aktör | Får ändra |
 |---|---|
@@ -147,26 +152,47 @@ Relationer som importerats ur YAML har ingen ägare och är därför
 **gemensamma**. Varje relation visar "ägs av X" och "ändrad av Y" så att
 det går att svara på "varför är styrkan 3?".
 
-### Min kontaktlista - jag som nod
+### Min nod i grafen
 
-Kandidatrelationerna är symmetriska och gäller mellan kandidater. Men det
-nätverk som betyder något i rekrytering är ditt eget: "känner du X?".
-Utan dig i grafen kan appen inte svara på "vem kan jag nå?".
+Alla kopplingar är nu vanliga `person_relation`-rader. Michael Brundin
+är en vanlig `person` med ett fast person-id:
+`00000000-0000-4000-8000-000000000001`
+(`external_id = 'self-michael-brundin'`).
 
-Därför finns `my_contact` - en person du känner. Hon kan vara en kandidat
-i registret (då sätts `person_id`, och det är samma person - samma nod)
-eller någon utanför det (då räcker namn, organisation och titel).
+Det betyder att "Michael känner X" är exakt samma sorts relation som
+"A känner B". En kontakt som inte redan finns får en egen `person`-rad,
+och en kontakt som redan finns återanvänder samma personrad. Därmed finns
+inga parallella kontakt- och kandidatnoder.
 
-Varje kontakt har en styrka - hur väl du känner henne - och kan dessutom
-ha kopplingar till kandidater (`my_contact_relation`): "kontakten känner
-den här kandidaten". Det är introduktionen.
+Relationer mellan kandidater visas i kandidatvyerna. `/relationer` visar
+hela grafen, inklusive Michael och nätverkspersoner, och filtret **Mina**
+visar alla relationer där Michaels person-nod är en part - inte där
+`owner_name` pekar på någon. Eftersom Michael är den enda aktören äger
+han ändå sina egna relationer, så ägandet och "mina" pekar ut samma
+par. Relationer utan ägare som inte rör mig är **gemensamma**.
 
-Vägar räknas som `jag -> kontakt -> kandidat`, och vägens styrka är den
-svagaste länken. En kontakt som själv är kandidat kan ge en längre väg:
-`jag -> kontakt -> kandidat -> kandidat`.
+Migreringen `db/migrate_self_node.sql`:
 
-Ägarreglerna är desamma som för relationerna: ägaren eller en chef får
-ändra, kontakter utan ägare är gemensamma.
+1. skapar min nod om den saknas,
+2. **viktar in** varje annan "Michael Brundin"-rad i min nod - relationer,
+   källor, kompetenser, anställningar, bevakningslista, pipeline och
+   kontaktlogg flyttas, och den gamla raden tas bort först när allt är
+   flyttat. Dubbletter i relationerna slås ihop (den starkaste styrkan
+   vinner) och paren canonicaliseras om - min uuid är den lägsta, så
+   relationen hamnar på rätt sida,
+3. gör om gamla `my_contact` och `my_contact_relation` till personer och
+   vanliga relationer, och tar sedan bort de gamla tabellerna,
+4. knytar redigerarlistan (`relation_editor.person_id`) till min nod,
+5. äger mina relationer, så "mina" och "gemensamma" inte överlappar.
+
+Migreringen är idempotent - den kan köras flera gånger utan att dubblera.
+
+**Importen får inte skapa mig på nytt.** I YAML-filen heter Michael
+`soulmate-michael-brundin` (han är en av bolagets konsulter). Importen
+uppdaterar min nod i stället för att skapa en andra Michael - och låser
+titeln ("Rekryterare"), eftersom titeln säger vilken roll jag har i appen,
+inte vilken roll jag har på jobbet. Jag står inte heller på bevakningslistan
+- jag söker inte mig själv.
 
 ### Var grafen räknas ut
 
