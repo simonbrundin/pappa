@@ -158,6 +158,75 @@ fallback:
 - **AI**: OpenAI-kompatibelt API för GTP-5.6 Luna
 - **Logging**: Standard Go slog med strukturerad JSON-output
 
+## Stegvis granskning: ett mejl i taget
+
+Knappen "Processa mejl" analyserar inte hela brevlådan på en gång. Servern
+tar det första mejlet, visar resultatet av AI-analysen och låter användaren
+acceptera eller neka. Efter beslutet analyseras nästa mejl, och så vidare
+tills kön är slut.
+
+**Status: IMPLEMENTERAD** ✅
+
+### Flöde
+
+1. "Processa mejl" anropar `POST /api/v1/accounts/{konto}/analyze`. Servern
+   bygger en kö av brevlådans UID:n och analyserar **bara det första mejlet**.
+2. Granskningsvyn visar, i ordning: mejlets titel, resonemanget (AI:s
+   motivation), rekommenderade åtgärder och mejlets brödtext. Acceptera och
+   Neka ligger till höger.
+3. Efter ett beslut analyserar frontend nästa mejl i kön via samma endpoint
+   med `uid` satt. Analysen cachas per UID, så "Föregående" kostar inget
+   nytt AI-anrop.
+4. "Nästa" hoppar över ett mejl manuellt - det markeras som hoppat och
+   kommer inte tillbaka i kön.
+5. När alla mejl är genomgångna visas ett "Klart"-läge med antal beslutade
+   och antal hoppade över.
+
+### Tekniska beslut
+
+- **Servern äger kön.** Ett mejl får bara analyseras om dess UID finns i den
+  kö som skapades vid starten - annars avvisas anropet. Det gör att ett mejl
+  aldrig kan godkännas utan att ha granskats.
+- **Analyser sparas per UID** (konto + mapp + UID) så att tidigare analyser
+  överlever när nästa mejl analyseras. En ny körning rensar gamla analyser
+  och regelkonversationer.
+- **Brödtexten hämtas separat** via
+  `GET /api/v1/accounts/{konto}/folders/{mapp}/emails/{uid}` - list-endpointen
+  innehåller bara body för expanderade .eml-mejl.
+- **Markdown rendering** via `markdown-it` med `html: false` och `linkify:
+  true`. Rå HTML körs aldrig och länkar får `target="_blank"` +
+  `rel="noopener noreferrer nofollow"`.
+- **Ämnesrader** avkodas från MIME - Outlook använder windows-1252, som
+  go-imap inte kan avkoda utan en egen `CharsetReader`.
+
+## Feedback-loop: justera reglerna med AI
+
+I stället för att bara godkänna eller avvisa ett mejl kan användaren prata
+med AI:t om vad som inte fungerade. AI:t föreslår nya regler, reglerna sparas
+och mejlet analyseras om med dem.
+
+**Status: IMPLEMENTERAD** ✅
+
+### Flöde
+
+1. Knappen "💬 Justera med AI" öppnar en konversation om det aktuella mejlet.
+2. `POST /api/v1/accounts/{konto}/feedback` skickar användarens synpunkt till
+   AI:t tillsammans med de nuvarande reglerna, analysen och mejlets innehåll.
+3. AI:t svarar med en förklaring och de uppdaterade reglerna i ett
+   markdown-block.
+4. Blocket valideras och sparas - en uppsättning som inte kan tolkas tas inte
+   över.
+5. Mejlet analyseras om med de nya reglerna och den nya rekommendationen visas.
+
+### Tekniska beslut
+
+- **Dialogen** sparas per mejl (konto + mapp + UID) så flera frågor bygger på
+  varandra. En ny körning av "Processa mejl" rensar konversationerna.
+- **AI-anropet** går via `ai.OpenAIProvider.Chat` - samma modell som
+  analysen, men med fri text i stället för det strikta svarformatet.
+- **Säkerhet**: regelförslaget valideras med `rules.ParseMarkdown` innan det
+  sparas. Saknas systeminstruktionen i förslaget behålls den gamla.
+
 ## Kända begränsningar
 
 - Body-parsing är förenklad (ingen HTML-stripping för alla fall)
@@ -167,6 +236,4 @@ fallback:
 ## Framtida utökningar
 
 - Schemaläggning (cron-liknande)
-- Feedback-loop (AI lär sig från manuella korrigeringar)
-- WebUI för att övervaka och godkänna åtgärder
 - Rate limiting för att undvika att överskrida API-kvoter
