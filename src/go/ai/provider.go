@@ -67,8 +67,10 @@ type chatResponse struct {
 }
 
 type responsesRequest struct {
-	Model     string `json:"model"`
-	Input     string `json:"input"`
+	Model string `json:"model"`
+	// Input är antingen en text (vid analys av ett mejl) eller en lista
+	// med meddelanden (vid en konversation).
+	Input     interface{} `json:"input"`
 	Reasoning *struct {
 		Effort string `json:"effort,omitempty"`
 	} `json:"reasoning,omitempty"`

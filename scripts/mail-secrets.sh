@@ -12,6 +12,8 @@
 #   KAMEO_EMAIL            Kameo-inloggning (alternativt 1Password via op-cli)
 #   KAMEO_PASSWORD
 #   KAMEO_TOTP_SECRET
+#   ESOURCE_USERNAME     inloggning till Esource/Clira
+#   ESOURCE_PASSWORD
 #
 # Kommandon:
 #   ./scripts/mail-secrets.sh apply [ns]      skapa/uppdatera Secret i klustret
@@ -24,7 +26,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$REPO_ROOT/environments/dev/mail.env"
 SECRET_NAME="pappa-mail-secrets"
-SECRET_KEYS=(MAIL_PASSWORD_MICHAEL OPENAI_API_KEY KAMEO_EMAIL KAMEO_PASSWORD KAMEO_TOTP_SECRET)
+SECRET_KEYS=(MAIL_PASSWORD_MICHAEL OPENAI_API_KEY KAMEO_EMAIL KAMEO_PASSWORD KAMEO_TOTP_SECRET ESOURCE_USERNAME ESOURCE_PASSWORD)
 
 # Namespaces per miljö. Dev och prod delar namespace i dag - se README.
 DEV_NS="${PAPPA_DEV_NAMESPACE:-repo-template}"

@@ -1,13 +1,19 @@
 package imap
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
+	"mime"
+	"net/textproto"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/emersion/go-imap"
 	imapclient "github.com/emersion/go-imap/client"
+	"golang.org/x/text/encoding/charmap"
 	"golang.org/x/text/unicode/norm"
 
 	"mailagent/config"
@@ -193,6 +199,402 @@ func (c *Client) ListEmails(folder string, limit uint32) ([]*rules.EmailContext,
 	return emails, nil
 }
 
+// ExpandResult är resultatet av att en mapp har expanderats.
+type ExpandResult struct {
+	// Emails är listan med de expanderade mejlen inlagda direkt under
+	// sina moderposter.
+	Emails []*rules.EmailContext
+
+	// Appended är antalet mejl som lades in i mappen.
+	Appended int
+
+	// Failed är true om någon bilaga inte kunde läggas in. Då visas
+	// bilagorna i listan i stället för att bli riktiga mejl.
+	Failed bool
+
+	// Archived är antalet moderposter som arkiverades efter att deras
+	// bilagor har expanderats.
+	Archived int
+
+	// Copies mappar moderpostens UID till UID:er för de kopior av
+	// bilagorna som nu ligger i mappen.
+	Copies map[uint32][]uint32
+}
+
+// ExpandFolder expanderar de .eml-bilagor som ligger i en mapp.
+//
+// Varje bilaga läggs in som ett eget mejl i samma mapp, så att den blir ett
+// riktigt mejl som kan analyseras, arkiveras och flyttas precis som andra
+// mejl. Det är det som gör att "processa mejl" också går igenom de
+// expanderade mejlen.
+//
+// En moderpost som redan har kopior i mappen expanderas inte igen - annars
+// skulle samma bilaga läggas in varje gång listan hämtas. Kopiorna märks med
+// X-Pappa-Expanded-From, som innehåller moderpostens UID.
+//
+// När alla bilagor har lagts in arkiveras moderposten. Den har då gjort sitt
+// jobb - de extraherade mejlen ligger i mappen som vanliga mejl och kan
+// analyseras, arkiveras och flyttas precis som andra mejl.
+//
+// Kan inte servern läggas in i (APPEND stängs av) visas bilagorna i listan
+// i stället, som rader utan egen UID, och moderposten ligger kvar.
+func (c *Client) ExpandFolder(folder string, emails []*rules.EmailContext) (*ExpandResult, error) {
+	result := &ExpandResult{Emails: emails, Copies: make(map[uint32][]uint32)}
+
+	rows := make(map[uint32][]*rules.EmailContext)
+	archived := make(map[uint32]bool)
+
+	for _, email := range emails {
+		if email.FromAttachment || !email.HasEmlAttachment {
+			continue
+		}
+
+		raw, err := c.fetchRaw(folder, email.UID)
+		if err != nil {
+			return result, err
+		}
+		if len(raw) == 0 {
+			continue
+		}
+
+		expanded := ExpandAttached(raw)
+		if len(expanded) == 0 {
+			continue
+		}
+
+		copies, err := c.expandedCopyUIDs(folder, email.UID)
+		if err != nil {
+			return result, err
+		}
+
+		// Vilka av bilagorna finns redan i mappen? Jämför innehållet, så
+		// att samma bilaga inte läggs in två gånger.
+		missing, err := c.missingAttachments(folder, copies, expanded, emails, email.UID)
+		if err != nil {
+			return result, err
+		}
+
+		if len(missing) == 0 {
+			// Alla bilagor är redan uttagna. Moderposten har inget kvar
+			// att göra i mappen och arkiveras.
+			if err := c.ArchiveEmail(folder, email.UID); err != nil {
+				fmt.Printf("[imap] kunde inte arkivera moderposten UID %d: %v\n", email.UID, err)
+				continue
+			}
+			archived[email.UID] = true
+			result.Archived++
+			continue
+		}
+
+		children := make([]*rules.EmailContext, 0, len(missing))
+		failed := false
+		for _, attachment := range missing {
+			if err := c.appendExpanded(folder, email.UID, attachment); err != nil {
+				fmt.Printf("[imap] kunde inte lägga in bilagan %s: %v\n", attachment.Name, err)
+				result.Failed = true
+				failed = true
+				children = append(children, attachment.Email)
+				continue
+			}
+			result.Appended++
+		}
+
+		rows[email.UID] = children
+
+		if failed {
+			// En bilaga kunde inte läggas in - moderposten ligger kvar,
+			// så att bilagan inte försvinner.
+			result.Copies[email.UID] = copies
+			continue
+		}
+
+		// Bilagorna ligger nu i mappen som egna mejl - moderposten
+		// arkiveras, så att listan visar de extraherade mejlen som
+		// vanliga mejl.
+		if err := c.ArchiveEmail(folder, email.UID); err != nil {
+			fmt.Printf("[imap] kunde inte arkivera moderposten UID %d: %v\n", email.UID, err)
+			continue
+		}
+		archived[email.UID] = true
+		result.Archived++
+	}
+
+	result.Emails = withoutArchived(flattenExpanded(emails, rows), archived)
+	return result, nil
+}
+
+// withoutArchived tar bort de mejl som arkiverats ur listan.
+func withoutArchived(emails []*rules.EmailContext, archived map[uint32]bool) []*rules.EmailContext {
+	if len(archived) == 0 {
+		return emails
+	}
+
+	kept := make([]*rules.EmailContext, 0, len(emails))
+	for _, email := range emails {
+		if archived[email.UID] {
+			continue
+		}
+		kept = append(kept, email)
+	}
+	return kept
+}
+
+// expandedCopyUIDs svarar på vilka kopior av ett expanderat mejl som
+// redan ligger i mappen.
+func (c *Client) expandedCopyUIDs(folder string, uid uint32) ([]uint32, error) {
+	actualFolder := c.getFolderName(folder)
+
+	if _, err := c.conn.Select(actualFolder, false); err != nil {
+		return nil, fmt.Errorf("failed to select folder %s: %w", actualFolder, err)
+	}
+
+	criteria := &imap.SearchCriteria{
+		Header: textproto.MIMEHeader{
+			expandedMarkerHeader: []string{fmt.Sprintf("%d", uid)},
+		},
+	}
+
+	uids, err := c.conn.UidSearch(criteria)
+	if err != nil {
+		return nil, fmt.Errorf("search failed: %w", err)
+	}
+
+	return uids, nil
+}
+
+// appendExpanded lägger en bifogad .eml in i mappen som ett eget mejl.
+func (c *Client) appendExpanded(folder string, parentUID uint32, attachment ExpandedMessage) error {
+	actualFolder := c.getFolderName(folder)
+
+	// Kopian märks med moderpostens UID, så att samma bilaga inte läggs in
+	// igen nästa gång mappen hämtas.
+	raw := addHeader(attachment.Raw, expandedMarkerHeader, fmt.Sprintf("%d", parentUID))
+
+	date := attachment.Email.Date
+	if date.IsZero() {
+		date = time.Now()
+	}
+
+	literal := &bytesLiteral{data: raw}
+	if err := c.conn.Append(actualFolder, nil, date, literal); err != nil {
+		return fmt.Errorf("append to %s failed: %w", actualFolder, err)
+	}
+
+	return nil
+}
+
+// fetchRaw hämtar ett helt mejl som byte-array.
+func (c *Client) fetchRaw(folder string, uid uint32) ([]byte, error) {
+	actualFolder := c.getFolderName(folder)
+
+	if _, err := c.conn.Select(actualFolder, false); err != nil {
+		return nil, fmt.Errorf("failed to select folder %s: %w", actualFolder, err)
+	}
+
+	uidSet := new(imap.SeqSet)
+	uidSet.AddNum(uid)
+	seqNums, err := c.conn.UidSearch(&imap.SearchCriteria{Uid: uidSet})
+	if err != nil {
+		return nil, fmt.Errorf("search failed: %w", err)
+	}
+	if len(seqNums) == 0 {
+		return nil, fmt.Errorf("email with UID %d not found", uid)
+	}
+
+	seqSet := new(imap.SeqSet)
+	seqSet.AddNum(seqNums[0])
+
+	items := []imap.FetchItem{imap.FetchItem("BODY.PEEK[]")}
+
+	messages := make(chan *imap.Message)
+	done := make(chan error, 1)
+
+	go func() {
+		done <- c.conn.UidFetch(seqSet, items, messages)
+	}()
+
+	msg := <-messages
+	if err := <-done; err != nil {
+		return nil, fmt.Errorf("fetch failed: %w", err)
+	}
+
+	return literalBytes(msg, imap.FetchItem("BODY.PEEK[]")), nil
+}
+
+// missingAttachments returnerar de bifogade .eml som inte redan ligger i
+// mappen.
+//
+// De kopior som redan finns jämförs med bilagorna på innehållet - en bilaga
+// ska bara läggas in en gång, även om den redan har en kopia i mappen.
+// Finns ingen markerad kopia jämförs bilagorna med övriga mejl i mappen på
+// ämne och datum, så att en moderpost som flyttats inte ger dubbletter.
+func (c *Client) missingAttachments(folder string, copies []uint32, expanded []ExpandedMessage, mailbox []*rules.EmailContext, parentUID uint32) ([]ExpandedMessage, error) {
+	existing := map[string]int{}
+	if len(copies) > 0 {
+		raws, err := c.fetchRaws(folder, copies)
+		if err != nil {
+			return nil, err
+		}
+		for _, raw := range raws {
+			existing[copyKey(raw)]++
+		}
+	}
+
+	// Nycklar för de mejl som redan finns i mappen, som en sista möjlighet
+	// att hitta en kopia.
+	fallback := map[string]int{}
+	for _, email := range mailbox {
+		if email.UID == parentUID {
+			continue
+		}
+		fallback[mailKey(email.Subject, email.Date)]++
+	}
+
+	missing := make([]ExpandedMessage, 0, len(expanded))
+
+	for _, attachment := range expanded {
+		key := copyKey(attachment.Raw)
+		if existing[key] > 0 {
+			existing[key]--
+			continue
+		}
+
+		alt := mailKey(rawSubject(attachment.Raw), attachment.Email.Date)
+		if fallback[alt] > 0 {
+			fallback[alt]--
+			continue
+		}
+
+		missing = append(missing, attachment)
+	}
+
+	return missing, nil
+}
+
+// mailKey ger en nyckel för ett mejl, baserad på ämne och datum.
+//
+// Ämnet avkodas först - servern returnerar ibland rubriken avkodad och
+// ibland som den skrevs, och då ska de räknas som samma mejl.
+func mailKey(subject string, date time.Time) string {
+	return subjectKey(decodeMIMEHeader(subject)) + "|" + strconv.FormatInt(date.Unix(), 10)
+}
+
+// fetchRaws hämtar de råa mejlen för flera UID:er i ett svep.
+func (c *Client) fetchRaws(folder string, uids []uint32) ([][]byte, error) {
+	if len(uids) == 0 {
+		return nil, nil
+	}
+
+	actualFolder := c.getFolderName(folder)
+
+	if _, err := c.conn.Select(actualFolder, false); err != nil {
+		return nil, fmt.Errorf("failed to select folder %s: %w", actualFolder, err)
+	}
+
+	uidSet := new(imap.SeqSet)
+	for _, uid := range uids {
+		uidSet.AddNum(uid)
+	}
+
+	seqNums, err := c.conn.UidSearch(&imap.SearchCriteria{Uid: uidSet})
+	if err != nil {
+		return nil, fmt.Errorf("search failed: %w", err)
+	}
+	if len(seqNums) == 0 {
+		return nil, fmt.Errorf("no emails with UIDs %v found", uids)
+	}
+
+	seqSet := new(imap.SeqSet)
+	for _, seq := range seqNums {
+		seqSet.AddNum(seq)
+	}
+
+	items := []imap.FetchItem{imap.FetchItem("BODY.PEEK[]")}
+
+	messages := make(chan *imap.Message)
+	done := make(chan error, 1)
+
+	go func() {
+		done <- c.conn.UidFetch(seqSet, items, messages)
+	}()
+
+	var raws [][]byte
+	for msg := range messages {
+		raws = append(raws, literalBytes(msg, imap.FetchItem("BODY.PEEK[]")))
+	}
+
+	if err := <-done; err != nil {
+		return nil, fmt.Errorf("fetch failed: %w", err)
+	}
+
+	return raws, nil
+}
+
+// bytesLiteral gör en byte-array till en IMAP-literal.
+type bytesLiteral struct {
+	data []byte
+	read int
+}
+
+func (l *bytesLiteral) Len() int {
+	return len(l.data)
+}
+
+func (l *bytesLiteral) Read(p []byte) (int, error) {
+	if l.read >= len(l.data) {
+		return 0, io.EOF
+	}
+	n := copy(p, l.data[l.read:])
+	l.read += n
+	return n, nil
+}
+
+// flattenExpanded lägger in de expanderade mejlen efter sitt moderpost i
+// listan, så att de syns som egna mejl direkt under mejlet de kom från.
+func flattenExpanded(emails []*rules.EmailContext, expanded map[uint32][]*rules.EmailContext) []*rules.EmailContext {
+	if len(expanded) == 0 {
+		return emails
+	}
+
+	result := make([]*rules.EmailContext, 0, len(emails))
+	for _, email := range emails {
+		result = append(result, email)
+		attached := expanded[email.UID]
+		email.Attached = attached
+		result = appendExpanded(result, email.UID, attached)
+	}
+
+	return result
+}
+
+// appendExpanded lägger in de expanderade mejlen (och deras egna bilagor)
+// i listan.
+func appendExpanded(dst []*rules.EmailContext, parentUID uint32, attached []*rules.EmailContext) []*rules.EmailContext {
+	for _, child := range attached {
+		child.ParentUID = parentUID
+		dst = append(dst, child)
+		dst = appendExpanded(dst, parentUID, child.Attached)
+	}
+	return dst
+}
+
+// literalBytes läser ett hämtat brevpart som byte-array.
+func literalBytes(msg *imap.Message, item imap.FetchItem) []byte {
+	sectionName, err := imap.ParseBodySectionName(item)
+	if err != nil {
+		return nil
+	}
+	literal := msg.GetBody(sectionName)
+	if literal == nil {
+		return nil
+	}
+	buf := make([]byte, literal.Len())
+	if _, err := io.ReadFull(literal, buf); err != nil {
+		return nil
+	}
+	return buf
+}
+
 // ReadEmail retrieves full email content
 func (c *Client) ReadEmail(folder string, uid uint32) (*rules.EmailContext, error) {
 	// Get the actual folder name (handles shared mailboxes)
@@ -247,12 +649,13 @@ func (c *Client) ReadEmail(folder string, uid uint32) (*rules.EmailContext, erro
 
 	// Brödtexten avkodas från hela meddelandet så att quoted-printable och
 	// charset hanteras korrekt.
-	if sectionName, err := imap.ParseBodySectionName(imap.FetchItem("BODY.PEEK[]")); err == nil {
-		if literal := msg.GetBody(sectionName); literal != nil {
-			if text, err := rawMessageText(literal); err == nil {
-				email.Body = text
-			}
+	if raw := literalBytes(msg, imap.FetchItem("BODY.PEEK[]")); len(raw) > 0 {
+		if text, err := rawMessageText(bytes.NewReader(raw)); err == nil {
+			email.Body = text
 		}
+
+		// Bifogade .eml-filer expanderas till egna mejl.
+		email.Attached = ExpandAttachedMessages(raw)
 	}
 
 	return email, nil
@@ -325,19 +728,12 @@ func (c *Client) MarkAsRead(folder string, uid uint32) error {
 		return err
 	}
 
+	// UidStore tolkar mängden som UIDs - Store tolkar den som
+	// sekvensnummer, vilket skulle flagga fel mejl.
 	uidSet := new(imap.SeqSet)
 	uidSet.AddNum(uid)
-	seqNums, err := c.conn.UidSearch(&imap.SearchCriteria{
-		Uid: uidSet,
-	})
-	if err != nil {
-		return err
-	}
 
-	seqSet := new(imap.SeqSet)
-	seqSet.AddNum(seqNums[0])
-
-	return c.conn.Store(seqSet, imap.AddFlags, []interface{}{imap.SeenFlag}, nil)
+	return c.conn.UidStore(uidSet, imap.AddFlags, []interface{}{imap.SeenFlag}, nil)
 }
 
 // MarkAsUnread marks an email as unread
@@ -348,19 +744,12 @@ func (c *Client) MarkAsUnread(folder string, uid uint32) error {
 		return err
 	}
 
+	// UidStore tolkar mängden som UIDs - Store tolkar den som
+	// sekvensnummer, vilket skulle flagga fel mejl.
 	uidSet := new(imap.SeqSet)
 	uidSet.AddNum(uid)
-	seqNums, err := c.conn.UidSearch(&imap.SearchCriteria{
-		Uid: uidSet,
-	})
-	if err != nil {
-		return err
-	}
 
-	seqSet := new(imap.SeqSet)
-	seqSet.AddNum(seqNums[0])
-
-	return c.conn.Store(seqSet, imap.RemoveFlags, []interface{}{imap.SeenFlag}, nil)
+	return c.conn.UidStore(uidSet, imap.RemoveFlags, []interface{}{imap.SeenFlag}, nil)
 }
 
 // WaitForNewEmails waits for new emails using IDLE
@@ -475,6 +864,7 @@ func (c *Client) messageToEmailContext(msg *imap.Message) *rules.EmailContext {
 
 	if msg.BodyStructure != nil {
 		email.HasAttachment = hasAttachments(msg.BodyStructure)
+		email.HasEmlAttachment = hasEmlAttachment(msg.BodyStructure)
 	}
 
 	// Extract body text
@@ -541,7 +931,39 @@ func extractAddress(addrs []*imap.Address) string {
 	return addr.MailboxName
 }
 
+// headerDecoder avkodar MIME-header, t.ex. "=?Windows-1252?Q?Välkommen?=".
+//
+// go-imap avkodar bara UTF-8 och US-ASCII - ämnesrader från Outlook
+// använder ofta Windows-1252, som annars visas rått i granskningsvyn.
+var headerDecoder = mime.WordDecoder{CharsetReader: charsetReader}
+
+// decodeHeader avkodar en header ord för ord.
+//
+// En kodad word får inte innehålla mellanslag, så delningen är säker.
+// Det behövs också för att behålla mellanslag mellan två kodade ord - MIME
+// säger att sådana mellanslag ska ignoreras, vilket gör att
+// "=?UTF-8?Q?Sm=C3=A5lj?= =?UTF-8?Q?v=C3=A4lkommen?=" annars blir
+// "Småljvälkommen".
 func decodeHeader(s string) string {
-	// Simple decoder - for production use go-message package
-	return s
+	parts := strings.Split(s, " ")
+	for i, part := range parts {
+		if decoded, err := headerDecoder.DecodeHeader(part); err == nil {
+			parts[i] = decoded
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+// charsetReader avkodar teckenkodningar som inte stöds av Go standardbibliotek.
+func charsetReader(charset string, input io.Reader) (io.Reader, error) {
+	switch strings.ToLower(strings.TrimSpace(charset)) {
+	case "windows-1252", "cp1252":
+		return charmap.Windows1252.NewDecoder().Reader(input), nil
+	case "iso-8859-1", "latin1":
+		return charmap.ISO8859_1.NewDecoder().Reader(input), nil
+	case "iso-8859-15", "latin9":
+		return charmap.ISO8859_15.NewDecoder().Reader(input), nil
+	default:
+		return nil, fmt.Errorf("okänd teckenkodning %q", charset)
+	}
 }

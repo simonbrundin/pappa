@@ -1,0 +1,17 @@
+# Reglerna som redigeras i webbläsaren (/mail/rules) måste överleva att
+# containern startas om. Utan den här volymen ligger de i containerns
+# filsystem, och varje omstart (t.ex. när Tilt bygger om imagen) resetar dem
+# till den version som bakades in i imagen - det ser ut som att sparningen
+# aldrig fungerade.
+#
+# Storleken är 1Mi: regelfilen är ett par kB.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mailagent-rules
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Mi

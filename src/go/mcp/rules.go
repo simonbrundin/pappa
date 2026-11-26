@@ -14,6 +14,11 @@ import (
 // httpGetRules returns the rules as markdown, so the web UI can show them
 // and let the user edit them.
 func (s *Server) httpGetRules(w http.ResponseWriter, r *http.Request) {
+	// Reglerna ändras i webbläsaren. Utan no-store kan en cache (i webbläsaren
+	// eller mellan proxyer) svara med en gammal version efter att regler
+	// sparats - då ser det ut som att sparningen inte funkade.
+	w.Header().Set("Cache-Control", "no-store")
+
 	content, err := s.currentRulesContent()
 	if err != nil {
 		writeError(w, 500, err.Error())

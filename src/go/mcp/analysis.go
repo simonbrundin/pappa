@@ -1,12 +1,14 @@
 package mcp
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
 
+	"mailagent/links"
 	"mailagent/rules"
 )
 
@@ -31,6 +33,7 @@ type analysisItem struct {
 	Confidence  string            `json:"confidence"`
 	Actions     []suggestedAction `json:"actions"`
 	Error       string            `json:"error,omitempty"`
+	Links       []linkContent     `json:"links,omitempty"`
 
 	// execArgs holds the arguments needed to run the actions (reply text,
 	// forward recipient, destination folder). Kept server side so the client
@@ -38,15 +41,87 @@ type analysisItem struct {
 	execArgs map[string]interface{} `json:"-"`
 }
 
+// linkContent är innehållet agenten hämtade bakom en länk i mejlet.
+type linkContent struct {
+	URL  string `json:"url"`
+	Site string `json:"site"`
+	Text string `json:"text"`
+}
+
+// maxLinkContent begränsar hur mycket text som tas med från en länk -
+// annars kan en lång sida äta upp hela kontextfönstret.
+const maxLinkContent = 8000
+
+// fetchLinkContents hämtar innehållet bakom länkarna i ett mejl.
+//
+// Bara länkar till de webbplatser som är konfigurerade hämtas, och bara så
+// många som konfigurationen tillåter. Ett fel i hämtningen får inte stoppa
+// analysen - mejlet analyseras ändå, bara utan länkinnehållet.
+func (s *Server) fetchLinkContents(ctx context.Context, email *rules.EmailContext) []linkContent {
+	if s.linkFetcher == nil || !s.linkFetcher.Enabled() {
+		return nil
+	}
+
+	found := links.ExtractLinks(email.Body)
+	found = links.FilterLinks(found, s.linkFetcher.Hosts())
+	if len(found) == 0 {
+		return nil
+	}
+
+	limit := s.linkFetcher.MaxLinks()
+	if limit > 0 && len(found) > limit {
+		found = found[:limit]
+	}
+
+	contents := make([]linkContent, 0, len(found))
+	for _, link := range found {
+		content, err := s.linkFetcher.Fetch(ctx, link)
+		if err != nil {
+			fmt.Printf("[mcp] kunde inte hämta länken %s: %v\n", link, err)
+			continue
+		}
+
+		text := content.Text
+		if len(text) > maxLinkContent {
+			text = text[:maxLinkContent] + "\n\n[innehållet är avkortat]"
+		}
+
+		contents = append(contents, linkContent{
+			URL:  content.URL,
+			Site: content.Site,
+			Text: text,
+		})
+	}
+
+	return contents
+}
+
+// formatLinkContents gör om hämtat innehåll till textblock för prompten.
+func formatLinkContents(contents []linkContent) []string {
+	blocks := make([]string, 0, len(contents))
+	for _, content := range contents {
+		blocks = append(blocks, fmt.Sprintf("Länk: %s\n%s", content.URL, content.Text))
+	}
+	return blocks
+}
+
 // httpAnalyzeEmails lets the AI analyse the emails in a folder without
 // executing anything. The result is stored so a later approval can be
 // executed with exactly the proposed arguments.
+//
+// Only one email is analysed per call - the user decides on it before the
+// next one is processed. The queue of emails to work through is returned
+// along with the result so the client knows what comes next.
+//
+// A request with a "uid" analyses that specific email instead of the first
+// one in the queue.
 func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path string) {
 	account := accountFromPath(path)
 
 	var req struct {
 		Folder string `json:"folder"`
 		Limit  int    `json:"limit"`
+		UID    uint32 `json:"uid"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil && err != io.EOF {
 		writeError(w, 400, err.Error())
@@ -77,26 +152,76 @@ func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path 
 		limit = 50
 	}
 
-	emails, err := s.listEmails(session, folder, uint32(limit))
+	// Ett specifikt mejl analyserat - kön hämtas inte om, den finns kvar.
+	if req.UID > 0 {
+		// Endast mejl i kön får analyseras - annars kan godkännande köra
+		// åtgärder på ett mejl som aldrig granskats.
+		if queue := s.queueFor(account, folder); len(queue) > 0 && !containsUID(queue, req.UID) {
+			writeError(w, 400, "det mejlet finns inte i kön")
+			return
+		}
+
+		item := s.analyzeEmail(r, session, folder, &rules.EmailContext{
+			UID:    req.UID,
+			Folder: folder,
+		})
+		s.storeAnalysis(account, folder, item)
+
+		writeJSON(w, 200, map[string]interface{}{
+			"folder":  folder,
+			"results": []analysisItem{item},
+			"queue":   s.queueFor(account, folder),
+		})
+		return
+	}
+
+	listing, err := s.listEmailsWithExpansion(session, folder, uint32(limit))
 	if err != nil {
 		writeAccountError(w, err)
 		return
 	}
 
-	items := make([]analysisItem, 0, len(emails))
-	stored := make(map[uint32]analysisItem, len(emails))
-	for _, e := range emails {
-		item := s.analyzeEmail(r, session, folder, e)
-		items = append(items, item)
-		stored[e.UID] = item
-	}
+	// En ny körning börjar om - gamla analyser ska inte kunna godkännas.
+	s.clearAnalyses(account, folder)
 
-	s.storeAnalyses(account, folder, stored)
+	// Gamla konversationer om analyserna gäller inte längre.
+	s.feedbacks.clear(account, folder)
+
+	// Endast mejl som finns i brevlådan kan analyseras - expanderade .eml
+	// har ingen UID att läsa eller agera på.
+	emails := mailboxEmails(listing.Emails)
+
+	// Kön är ordningen på vilka mejl som ska granskas.
+	queue := make([]uint32, 0, len(emails))
+	for _, e := range emails {
+		queue = append(queue, e.UID)
+	}
+	s.storeQueue(account, folder, queue)
+
+	// Bara det första mejlet analyseras nu - nästa analyseras när
+	// användaren har bestämt sig för det här.
+	items := make([]analysisItem, 0, 1)
+	if len(emails) > 0 {
+		item := s.analyzeEmail(r, session, folder, emails[0])
+		items = append(items, item)
+		s.storeAnalysis(account, folder, item)
+	}
 
 	writeJSON(w, 200, map[string]interface{}{
 		"folder":  folder,
 		"results": items,
+		"queue":   queue,
 	})
+}
+
+// containsUID reports whether a UID is part of a queue.
+func containsUID(queue []uint32, uid uint32) bool {
+	for _, q := range queue {
+		if q == uid {
+			return true
+		}
+	}
+	return false
 }
 
 // analyzeEmail runs the AI on one email and builds the proposal shown in the UI.
@@ -124,6 +249,13 @@ func (s *Server) analyzeEmail(r *http.Request, session *accountSession, folder s
 	}
 	item.Subject = full.Subject
 	item.From = full.From
+
+	// Länkarna i mejlet hämtas innan AI:t analyserar - annars ser AI:t
+	// bara "se länken" och vet inte vad som står där.
+	if contents := s.fetchLinkContents(r.Context(), full); len(contents) > 0 {
+		item.Links = contents
+		full.LinkContents = formatLinkContents(contents)
+	}
 
 	aiResp, err := s.aiProvider.Process(r.Context(), ruleSet.BuildPromptForAI(full))
 	if err != nil {
@@ -289,9 +421,11 @@ func (s *Server) httpDecideEmail(w http.ResponseWriter, r *http.Request, path st
 		return
 	}
 	if len(item.Actions) == 0 {
+		// AI:t föreslog ingen åtgärd - då är "godkänt" samma sak som att
+		// ingenting behöver göras. Beslutet sparas så att kön kan gå vidare.
 		writeJSON(w, 200, map[string]interface{}{
-			"success": false,
-			"message": "Det finns ingen åtgärd att godkänna för det här mailet.",
+			"success": true,
+			"message": "Inga åtgärder behövdes - mejlet lämnades som det var.",
 		})
 		return
 	}

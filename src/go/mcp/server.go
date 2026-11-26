@@ -15,6 +15,7 @@ import (
 	"mailagent/ai"
 	"mailagent/config"
 	"mailagent/imap"
+	"mailagent/links"
 	"mailagent/rules"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -25,7 +26,6 @@ import (
 type Server struct {
 	cfg        *config.Config
 	aiProvider *ai.OpenAIProvider
-	executor   *actions.Executor
 	imapClient *imap.Client
 	account    *config.MailAccount
 	httpServer *http.Server
@@ -45,6 +45,19 @@ type Server struct {
 	// so that an approval can be executed with the exact proposed arguments.
 	analysesMu sync.Mutex
 	analyses   map[string]map[uint32]analysisItem
+
+	// queues holds the emails waiting to be processed, per account and
+	// folder. The user works through them one at a time.
+	queuesMu sync.Mutex
+	queues   map[string][]uint32
+
+	// feedbacks holds the conversations the user has had with the AI
+	// about the analysis of an email.
+	feedbacks *feedbackStore
+
+	// linkFetcher hämtar innehållet bakom länkar i mejl. Kan vara nil om
+	// länk-hämtning är avstängd.
+	linkFetcher *links.Fetcher
 
 	// rulesMu protects the rules, which can be replaced at runtime when
 	// someone edits them in the web UI.
@@ -73,6 +86,8 @@ func NewServer(cfg *config.Config, aiProv *ai.OpenAIProvider, ruleSet *rules.Rul
 		sessions:     newSessionStore(),
 		logins:       make(map[string]*pendingLogin),
 		analyses:     make(map[string]map[uint32]analysisItem),
+		queues:       make(map[string][]uint32),
+		feedbacks:    newFeedbackStore(),
 	}
 }
 
@@ -81,6 +96,12 @@ func (s *Server) currentRuleSet() *rules.RuleSet {
 	s.rulesMu.RLock()
 	defer s.rulesMu.RUnlock()
 	return s.ruleSet
+}
+
+// SetLinkFetcher sätter den hämtare som läser innehållet bakom länkar i
+// mejl. Utan den hämtas inga länkar.
+func (s *Server) SetLinkFetcher(fetcher *links.Fetcher) {
+	s.linkFetcher = fetcher
 }
 
 // analysisKey identifies the analyses for one account and folder.
@@ -93,6 +114,47 @@ func (s *Server) storeAnalyses(account, folder string, items map[uint32]analysis
 	s.analysesMu.Lock()
 	defer s.analysesMu.Unlock()
 	s.analyses[analysisKey(account, folder)] = items
+}
+
+// storeAnalysis saves one analysis, keeping the ones already stored.
+//
+// Mejl processas ett i taget, så varje analys sparas separat - annars
+// skulle de tidigare analyserna försvinna när nästa mejl analyseras.
+func (s *Server) storeAnalysis(account, folder string, item analysisItem) {
+	s.analysesMu.Lock()
+	defer s.analysesMu.Unlock()
+	key := analysisKey(account, folder)
+	items := s.analyses[key]
+	if items == nil {
+		items = make(map[uint32]analysisItem)
+	}
+	items[item.UID] = item
+	s.analyses[key] = items
+}
+
+// clearAnalyses forgets the analyses for an account and folder.
+//
+// När en ny körning startas ska de gamla analyserna bort - annars kan ett
+// mejl godkännas med argument från en tidigare analys.
+func (s *Server) clearAnalyses(account, folder string) {
+	s.analysesMu.Lock()
+	defer s.analysesMu.Unlock()
+	delete(s.analyses, analysisKey(account, folder))
+}
+
+// storeQueue saves the order in which the emails should be processed.
+func (s *Server) storeQueue(account, folder string, queue []uint32) {
+	s.queuesMu.Lock()
+	defer s.queuesMu.Unlock()
+	s.queues[analysisKey(account, folder)] = queue
+}
+
+// queueFor returns the emails waiting to be processed for an account and
+// folder.
+func (s *Server) queueFor(account, folder string) []uint32 {
+	s.queuesMu.Lock()
+	defer s.queuesMu.Unlock()
+	return s.queues[analysisKey(account, folder)]
 }
 
 // analysisFor returns a previously stored analysis.
@@ -193,14 +255,35 @@ func (s *Server) ensureConnectionFor(accountName string) (*accountSession, error
 		return nil, fmt.Errorf("failed to connect to account %q: %w", account.Name, err)
 	}
 
-	session := &accountSession{
-		account:    account,
-		imapClient: client,
-		credential: credential,
-	}
+	session := s.newSession(account, client, credential)
 	s.sessions.put(account.Name, session)
 
 	return session, nil
+}
+
+// newSession creates a session for a connected IMAP client.
+//
+// Sessionen får sin egen executor - utan den skulle varje åtgärd (arkivera,
+// flytta, svara) krascha med en nollpekare.
+func (s *Server) newSession(account *config.MailAccount, client *imap.Client, credential string) *accountSession {
+	return &accountSession{
+		account:    account,
+		imapClient: client,
+		credential: credential,
+		executor:   s.newExecutor(client, credential),
+	}
+}
+
+// newExecutor creates the action executor for a session. Every session gets
+// its own, since the executor acts through that session's IMAP connection.
+func (s *Server) newExecutor(client *imap.Client, credential string) *actions.Executor {
+	var fallback *config.FallbackConfig
+	if s.cfg != nil {
+		fallback = &s.cfg.Fallback
+	}
+	executor := actions.NewExecutor(client, fallback)
+	executor.SetSMTPCredentials(credential)
+	return executor
 }
 
 // activeSession returns the session used when no account is specified.
@@ -410,7 +493,7 @@ func (s *Server) toolListEmails(ctx context.Context, req *mcp.CallToolRequest, a
 		limit = 10
 	}
 
-	emails, err := session.imapClient.ListEmails(folder, uint32(limit))
+	listing, err := s.listEmailsWithExpansion(session, folder, uint32(limit))
 	if err != nil {
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{&mcp.TextContent{Text: "Error: " + err.Error()}},
@@ -418,8 +501,15 @@ func (s *Server) toolListEmails(ctx context.Context, req *mcp.CallToolRequest, a
 		}, nil, nil
 	}
 
+	emails := listing.Emails
+
 	var result string
 	for _, email := range emails {
+		if email.FromAttachment {
+			result += fmt.Sprintf("- #%d.%d (utdrag ur %s): %s (from: %s)\n",
+				email.ParentUID, email.Depth, email.AttachmentName, email.Subject, email.From)
+			continue
+		}
 		result += fmt.Sprintf("- #%d: %s (from: %s)\n", email.UID, email.Subject, email.From)
 	}
 
@@ -688,7 +778,7 @@ func (s *Server) toolProcessEmailsWithAI(ctx context.Context, req *mcp.CallToolR
 		limit = 10
 	}
 
-	emails, err := session.imapClient.ListEmails(folder, uint32(limit))
+	listing, err := s.listEmailsWithExpansion(session, folder, uint32(limit))
 	if err != nil {
 		return &mcp.CallToolResult{
 			Content: []mcp.Content{&mcp.TextContent{Text: "Error: " + err.Error()}},
@@ -696,8 +786,10 @@ func (s *Server) toolProcessEmailsWithAI(ctx context.Context, req *mcp.CallToolR
 		}, nil, nil
 	}
 
+	emails := listing.Emails
+
 	var results string
-	for _, email := range emails {
+	for _, email := range mailboxEmails(emails) {
 		fullEmail, err := session.imapClient.ReadEmail(folder, email.UID)
 		if err != nil {
 			results += fmt.Sprintf("❌ #%d: Error reading - %v\n", email.UID, err)

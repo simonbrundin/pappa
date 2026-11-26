@@ -260,6 +260,17 @@ func (rs *RuleSet) BuildPromptForAI(email *EmailContext) string {
 	sb.WriteString(email.Body)
 	sb.WriteString("\n")
 
+	// Innehållet bakom länkarna i mejlet - utan det kan AI:t inte veta
+	// vad som står i ett uppdragsrum eller en portal.
+	if len(email.LinkContents) > 0 {
+		sb.WriteString("\n## INNEHÅLL FRÅN LÄNKAR I MEJLET\n\n")
+		sb.WriteString("Följande innehåll har hämtats från länkarna i mejlet:\n\n")
+		for _, content := range email.LinkContents {
+			sb.WriteString(content)
+			sb.WriteString("\n\n")
+		}
+	}
+
 	sb.WriteString("\n## SVAR\n\n")
 	sb.WriteString("Analysera mailet mot reglerna och bestäm åtgärd(er).\n")
 	sb.WriteString("Svara ENBART i följande format (varje del på egen rad, utan extra text):\n")
@@ -314,4 +325,36 @@ type EmailContext struct {
 	HasAttachment bool
 	UID           uint32
 	Folder        string
+
+	// FromAttachment is true for an email that was expanded out of an
+	// attached .eml file. Such an email has no UID of its own - it does not
+	// exist in the mailbox.
+	FromAttachment bool
+
+	// HasEmlAttachment is true for a mailbox email that carries a .eml file
+	// (or a message/rfc822 package) as an attachment. Such an email can be
+	// expanded into real emails in the folder.
+	HasEmlAttachment bool
+
+	// ParentUID is the UID of the mailbox email the .eml attachment was
+	// found in.
+	ParentUID uint32
+
+	// AttachmentName is the file name of the .eml attachment the email was
+	// expanded from.
+	AttachmentName string
+
+	// Depth is 0 for a mailbox email and 1 or more for emails expanded out
+	// of .eml attachments. It says how deep in the attachment chain the
+	// email sits.
+	Depth int
+
+	// Attached holds the emails expanded from this email's own .eml
+	// attachments.
+	Attached []*EmailContext
+
+	// LinkContents is the content fetched from the links in the email.
+	// Each entry is a formatted block with the URL and the readable text
+	// behind it.
+	LinkContents []string
 }

@@ -1,6 +1,9 @@
 package mcp
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestDescribeMatchReportsRuleAndCondition(t *testing.T) {
 	item := analysisItem{
@@ -81,5 +84,87 @@ func TestAccountFromPath(t *testing.T) {
 	got := accountFromPath("/api/v1/accounts/Michael%20Brundins/analyze")
 	if got != "Michael%20Brundins" {
 		t.Errorf("Expected account name, got %q", got)
+	}
+}
+
+func TestContainsUID(t *testing.T) {
+	queue := []uint32{10, 20, 30}
+
+	if !containsUID(queue, 20) {
+		t.Error("Expected 20 to be part of the queue")
+	}
+	if containsUID(queue, 40) {
+		t.Error("Expected 40 not to be part of the queue")
+	}
+	if containsUID(nil, 10) {
+		t.Error("Expected an empty queue to contain nothing")
+	}
+}
+
+func TestStoreAnalysisKeepsEarlierAnalyses(t *testing.T) {
+	s := &Server{
+		analyses: make(map[string]map[uint32]analysisItem),
+		queues:   make(map[string][]uint32),
+	}
+
+	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1, Rule: "A"})
+	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 2, Rule: "B"})
+
+	first, ok := s.analysisFor("Konto", "INBOX", 1)
+	if !ok || first.Rule != "A" {
+		t.Errorf("Expected the first analysis to be kept, got %#v (found=%v)", first, ok)
+	}
+	second, ok := s.analysisFor("Konto", "INBOX", 2)
+	if !ok || second.Rule != "B" {
+		t.Errorf("Expected the second analysis to be stored, got %#v (found=%v)", second, ok)
+	}
+}
+
+func TestClearAnalysesForgetsEverything(t *testing.T) {
+	s := &Server{
+		analyses: make(map[string]map[uint32]analysisItem),
+		queues:   make(map[string][]uint32),
+	}
+
+	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1})
+	s.clearAnalyses("Konto", "INBOX")
+
+	if _, ok := s.analysisFor("Konto", "INBOX", 1); ok {
+		t.Error("Expected the analyses to be cleared")
+	}
+}
+
+func TestQueueFor(t *testing.T) {
+	s := &Server{
+		analyses: make(map[string]map[uint32]analysisItem),
+		queues:   make(map[string][]uint32),
+	}
+
+	s.storeQueue("Konto", "INBOX", []uint32{3, 5, 7})
+
+	got := s.queueFor("Konto", "INBOX")
+	if len(got) != 3 || got[0] != 3 || got[2] != 7 {
+		t.Errorf("Unexpected queue: %#v", got)
+	}
+	if len(s.queueFor("Konto", "Annan")) != 0 {
+		t.Error("Expected an empty queue for another folder")
+	}
+}
+
+func TestFormatLinkContents(t *testing.T) {
+	blocks := formatLinkContents([]linkContent{
+		{URL: "https://esource.clira.io/upphandling/abc", Site: "clira", Text: "Hej!"},
+	})
+
+	if len(blocks) != 1 {
+		t.Fatalf("fick %d block, ville ha 1", len(blocks))
+	}
+
+	if !strings.Contains(blocks[0], "https://esource.clira.io/upphandling/abc") {
+		t.Errorf("blocket ska innehålla länken: %s", blocks[0])
+	}
+
+	if !strings.Contains(blocks[0], "Hej!") {
+		t.Errorf("blocket ska innehålla texten: %s", blocks[0])
 	}
 }

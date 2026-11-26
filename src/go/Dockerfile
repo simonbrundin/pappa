@@ -28,17 +28,23 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o mailagent .
 # =============================================================================
 FROM alpine:3.19
 
-RUN apk add --no-cache ca-certificates tzdata
+# Chromium behövs för att logga in på webbplatser som ligger bakom en
+# bot-skydd (t.ex. Clira) - en ren HTTP-klient släpps inte igenom.
+RUN apk add --no-cache ca-certificates tzdata chromium nss freetype harfbuzz ttf-freefont
 
 WORKDIR /app
 COPY --from=builder /build/mailagent /app/mailagent
 COPY --from=builder /build/config/config.yaml /app/config/config.yaml
-COPY --from=builder /build/rules.md /app/rules.md
+# Reglerna ligger normalt på en volym (se environments/base). Den här filen
+# är reserven som används för att fylla en tom volym första gången.
+COPY --from=builder /build/rules.md /app/rules.default.md
 
 # OAuth-token cachas här. Monteras som emptyDir i klustret så att
 # inloggningen inte måste göras om efter varje pod-omstart.
 ENV XDG_CACHE_HOME=/cache
 ENV HOME=/root
+# Chromium behöver en egen hemkatalog för profilen (cookies, session).
+ENV CHROME_HOME=/root/.config
 
 EXPOSE 8401 8402
 

@@ -41,3 +41,33 @@ logging:
 fallback:
   enabled: false
   notify_email: "michael.brundin@soulmate.se"
+
+# Hämtning av innehållet bakom länkar i mejl.
+#
+# Vissa mejl pekar bara ut till ett uppdragsrum - "se meddelandet i Clira".
+# Då hämtar agenten innehållet, loggar in på webbplatsen med uppgifter från
+# miljövariablerna och tar med texten i analysen.
+#
+# Inloggningen kräver en riktig browser (AWS WAF släpper inte igenom en
+# ren HTTP-klient), så agenten kör en headless Chromium.
+links:
+  enabled: true
+  # Sökväg till Chromium. Tomt = vanliga ställen (/usr/bin/chromium m.fl.).
+  chrome_path: ""
+  # Hur länge en hämtning får ta.
+  timeout: "120s"
+  # Hur många länkar som hämtas per mejl.
+  max_links: 3
+  sites:
+    - name: "clira"
+      hosts:
+        - "esource.clira.io"
+      login_url: "https://api.clira.io/login"
+      # Inloggningen sker i två steg (först e-post, sedan lösenord) och
+      # uppgifterna kommer från miljövariablerna - inte från den här filen.
+      username_env: "ESOURCE_USERNAME"
+      password_env: "ESOURCE_PASSWORD"
+      username_selector: "input[name=\"loginName\"]"
+      password_selector: "input[name=\"password\"]"
+      submit_selector: "button[type=\"submit\"]"
+      success_url_contains: "esource.clira.io"

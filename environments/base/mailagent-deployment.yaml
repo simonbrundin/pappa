@@ -18,7 +18,11 @@ spec:
           args:
             - -addr=:8401
             - -config=/app/config/config.yaml
-            - -rules=/app/rules.md
+            # Reglerna ligger på en volym så att de överlever omstarter.
+            # rules.default.md är den version som bakades in i imagen och
+            # används för att fylla volymen första gången.
+            - -rules=/app/rules/rules.md
+            - -rules-default=/app/rules.default.md
           ports:
             - containerPort: 8401
           env:
@@ -37,6 +41,20 @@ spec:
                   name: pappa-mail-secrets
                   key: OPENAI_API_KEY
                   optional: true
+            # Inloggningen till Esource/Clira. Utan uppgifterna hämtas
+            # inte innehållet bakom länkarna i mejlen.
+            - name: ESOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: pappa-mail-secrets
+                  key: ESOURCE_USERNAME
+                  optional: true
+            - name: ESOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pappa-mail-secrets
+                  key: ESOURCE_PASSWORD
+                  optional: true
             # OAuth-token cachas här - monteras som emptyDir, se nedan.
             - name: XDG_CACHE_HOME
               value: /cache
@@ -45,13 +63,17 @@ spec:
           volumeMounts:
             - name: cache
               mountPath: /cache
+            # Sparade regler - överlever omstarter av containern.
+            - name: rules
+              mountPath: /app/rules
           resources:
             requests:
-              memory: "64Mi"
-              cpu: "50m"
-            limits:
+              # Chromium (för länk-hämtningen) behöver minst ~200Mi.
               memory: "256Mi"
-              cpu: "500m"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"
           livenessProbe:
             httpGet:
               path: /health
@@ -72,3 +94,7 @@ spec:
         # även det.
         - name: cache
           emptyDir: {}
+        # Reglerna som redigeras i webbläsaren.
+        - name: rules
+          persistentVolumeClaim:
+            claimName: mailagent-rules

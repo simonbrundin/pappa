@@ -56,6 +56,9 @@ func TestGetRulesReturnsTheRulesFile(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), "Regeln: Viktigt") {
 		t.Errorf("svaret saknar regeltexten: %s", rec.Body.String())
 	}
+	if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+		t.Errorf("Cache-Control är %q, vill ha no-store", got)
+	}
 }
 
 func TestUpdateRulesWritesTheFileAndSwapsInTheNewRules(t *testing.T) {

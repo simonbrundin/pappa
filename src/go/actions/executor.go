@@ -170,7 +170,10 @@ func (e *Executor) executeSingleAction(email *rules.EmailContext, response *rule
 // --- Read ---
 
 func (e *Executor) markRead(email *rules.EmailContext) error {
-	if email.UID == 0 || email.Folder == "" {
+	if email == nil || email.UID == 0 || email.Folder == "" {
+		return nil
+	}
+	if e.imapClient == nil {
 		return nil
 	}
 	return e.imapClient.MarkAsRead(email.Folder, email.UID)
@@ -179,8 +182,11 @@ func (e *Executor) markRead(email *rules.EmailContext) error {
 // --- Archive ---
 
 func (e *Executor) archive(email *rules.EmailContext) error {
-	if email.UID == 0 || email.Folder == "" {
+	if email == nil || email.UID == 0 || email.Folder == "" {
 		return fmt.Errorf("no UID available for archive action")
+	}
+	if e.imapClient == nil {
+		return fmt.Errorf("no IMAP connection available for archive action")
 	}
 	return e.imapClient.ArchiveEmail(email.Folder, email.UID)
 }
@@ -188,13 +194,19 @@ func (e *Executor) archive(email *rules.EmailContext) error {
 // --- Move ---
 
 func (e *Executor) move(email *rules.EmailContext, folder string) error {
-	if email.UID == 0 || email.Folder == "" {
+	if email == nil || email.UID == 0 || email.Folder == "" {
 		return fmt.Errorf("no UID available for move action")
+	}
+	if e.imapClient == nil {
+		return fmt.Errorf("no IMAP connection available for move action")
 	}
 	return e.imapClient.MoveEmail(email.Folder, folder, email.UID)
 }
 
 func (e *Executor) defaultArchiveFolder() string {
+	if e.imapClient == nil {
+		return "Archive"
+	}
 	if acc := e.imapClient.GetAccount(); acc != nil && acc.Server == "imap.one.com" {
 		return "INBOX.Archive"
 	}
@@ -296,7 +308,7 @@ func (e *Executor) forward(email *rules.EmailContext, to, note string) error {
 // --- Uncertain / Fallback ---
 
 func (e *Executor) handleUncertain(email *rules.EmailContext, response *rules.Response) error {
-	if !e.cfg.Enabled || e.cfg.NotifyEmail == "" {
+	if e.cfg == nil || !e.cfg.Enabled || e.cfg.NotifyEmail == "" {
 		return nil // Silently skip when fallback is disabled
 	}
 

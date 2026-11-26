@@ -12,6 +12,7 @@ import (
 
 	"mailagent/ai"
 	"mailagent/config"
+	"mailagent/links"
 	"mailagent/mcp"
 	"mailagent/rules"
 )
@@ -20,6 +21,10 @@ var (
 	addr       = flag.String("addr", ":8401", "HTTP address")
 	configPath = flag.String("config", "config/config.yaml", "Path to configuration file")
 	rulesPath  = flag.String("rules", "rules.md", "Path to rules markdown file")
+	// rulesDefault är den regelfil som bakades in i imagen. Den används
+	// för att fylla en tom volym första gången containern startar, så att
+	// en redigerad regel inte försvinner när containern startas om.
+	rulesDefault = flag.String("rules-default", "", "Path to a default rules file, used when the rules file does not exist yet")
 )
 
 func main() {
@@ -39,6 +44,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	if *rulesDefault != "" {
+		if err := rules.SeedFile(*rulesPath, *rulesDefault); err != nil {
+			fmt.Fprintf(os.Stderr, "Failed to seed rules file: %v\n", err)
+		}
+	}
+
 	ruleContent, err := os.ReadFile(*rulesPath)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Failed to read rules: %v\n", err)
@@ -54,9 +65,14 @@ func main() {
 	apiKey, _ := cfg.GetAPIKey()
 	aiProvider := ai.NewOpenAIProvider(&cfg.AI, apiKey)
 
+	// Länkhämtaren startar en headless-browser först när den behövs.
+	linkFetcher := links.New(cfg.Links)
+	defer linkFetcher.Close()
+
 	log.Printf("Starting mailagent on %s", *addr)
 
 	server := mcp.NewServer(cfg, aiProvider, ruleSet, *rulesPath, string(ruleContent))
+	server.SetLinkFetcher(linkFetcher)
 	if err := server.StartHTTP(ctx, *addr); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Server error: %v", err)
 	}

@@ -112,6 +112,83 @@ func (s *Server) listEmails(session *accountSession, folder string, limit uint32
 	return emails, s.markIfBroken(fresh, err)
 }
 
+// folderListing är resultatet av att en mapp hämtats och expanderats.
+type folderListing struct {
+	// Emails är listan av mejl i mappen.
+	Emails []*rules.EmailContext
+
+	// Copies mappar moderpostens UID till UID:er för de kopior av
+	// bifogade .eml-filer som nu ligger i mappen.
+	Copies map[uint32][]uint32
+}
+
+// listEmailsWithExpansion hämtar mejlen i en mapp och expanderar de
+// bifogade .eml-filerna.
+//
+// Varje bifogad .eml läggs in som ett eget mejl i samma mapp, så att det
+// blir ett riktigt mejl - det kan analyseras, arkiveras och flyttas precis
+// som andra mejl. När listan hämtas igen syns de som vanliga mejl i mappen.
+// Moderposten arkiveras när bilagorna har lagts in, så att korgen bara
+// visar de extraherade mejlen.
+//
+// Kan inte servern läggas in i (APPEND stängs av) visas bilagorna i listan i
+// stället, som rader utan egen UID.
+func (s *Server) listEmailsWithExpansion(session *accountSession, folder string, limit uint32) (*folderListing, error) {
+	emails, err := s.listEmails(session, folder, limit)
+	if err != nil {
+		return nil, err
+	}
+
+	listing := &folderListing{Emails: emails}
+
+	result, err := session.imapClient.ExpandFolder(folder, emails)
+	if err != nil {
+		// Expansionen får inte stoppa listan - bilagorna syns då inte,
+		// men resten av mappen fungerar.
+		fmt.Printf("[mcp] kunde inte expandera mappen %s: %v\n", folder, err)
+		return listing, nil
+	}
+
+	listing.Copies = result.Copies
+
+	if result.Failed {
+		// Någon bilaga kunde inte läggas in - bilagorna visas under
+		// sina moderposter i stället för att bli riktiga mejl.
+		listing.Emails = result.Emails
+		return listing, nil
+	}
+
+	if result.Appended > 0 || result.Archived > 0 {
+		// De nya mejlen är nu riktiga mejl i mappen och moderposterna
+		// är arkiverade - hämta listan igen så att det syns.
+		refreshed, err := s.listEmails(session, folder, limit)
+		if err != nil {
+			return nil, err
+		}
+		listing.Emails = refreshed
+		return listing, nil
+	}
+
+	listing.Emails = result.Emails
+	return listing, nil
+}
+
+// mailboxEmails returns only the emails that exist in the mailbox.
+//
+// A list can contain emails that were expanded out of an attached .eml file.
+// Such emails have no UID of their own and can therefore not be archived,
+// moved or read from the server - they are only shown to the user.
+func mailboxEmails(emails []*rules.EmailContext) []*rules.EmailContext {
+	filtered := make([]*rules.EmailContext, 0, len(emails))
+	for _, email := range emails {
+		if email.FromAttachment {
+			continue
+		}
+		filtered = append(filtered, email)
+	}
+	return filtered
+}
+
 // isConnectionError reports whether an error came from a dead connection
 // rather than from the mail server rejecting the request.
 func isConnectionError(err error) bool {

@@ -11,5 +11,7 @@ resources:
   # Mailagenten - AI-tjänsten som läser och sorterar mail.
   - mailagent-deployment.yaml
   - mailagent-service.yaml
+  # Volymen som håller de redigerade reglerna mellan omstarter.
+  - mailagent-rules-pvc.yaml
   # Databasen är Neon (Lakebase Postgres) - ingen databas i klustret.
   # Miljöerna levererar anslutningssträngarna i en Secret (pappa-neon-db).

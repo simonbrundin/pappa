@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"runtime/debug"
 	"strconv"
 	"strings"
 
@@ -34,9 +35,27 @@ func withCORS(next http.Handler) http.Handler {
 	})
 }
 
+// withRecovery turns a panic in a handler into a 500 with a JSON body,
+// instead of a dropped connection that the proxy reports as 502.
+func withRecovery(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				fmt.Printf("[MCP HTTP] panic i %s %s: %v\n%s\n", r.Method, r.URL.Path, rec, debug.Stack())
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusInternalServerError)
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"error": fmt.Sprintf("internt fel: %v", rec),
+				})
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
 // HTTPHandler creates an HTTP handler for the MCP server
 func (s *Server) HTTPHandler() http.Handler {
-	return withCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	return withRecovery(withCORS(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Printf("[MCP HTTP] %s %s\n", r.Method, r.URL.Path)
 		w.Header().Set("Content-Type", "application/json")
 		path := r.URL.Path
@@ -93,6 +112,11 @@ func (s *Server) HTTPHandler() http.Handler {
 		case r.Method == "POST" && strings.Contains(path, "/accounts/") && strings.HasSuffix(path, "/decision"):
 			s.httpDecideEmail(w, r, path)
 
+		// Talk to the AI about the analysis of one email:
+		// POST /api/v1/accounts/{account}/feedback
+		case r.Method == "POST" && strings.Contains(path, "/accounts/") && strings.HasSuffix(path, "/feedback"):
+			s.httpFeedbackEmail(w, r, path)
+
 		// Rules: GET/PUT /api/v1/rules
 		case r.Method == "GET" && (path == "/api/v1/rules" || path == "/rules"):
 			s.httpGetRules(w, r)
@@ -107,7 +131,7 @@ func (s *Server) HTTPHandler() http.Handler {
 			fmt.Printf("[MCP HTTP] No handler for %s %s\n", r.Method, path)
 			http.Error(w, `{"error": "Not found"}`, http.StatusNotFound)
 		}
-	}))
+	})))
 }
 
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {
@@ -192,26 +216,64 @@ func (s *Server) httpListEmails(w http.ResponseWriter, r *http.Request, path str
 		fmt.Sscanf(l, "%d", &limit)
 	}
 
-	emails, err := s.listEmails(session, folder, limit)
+	listing, err := s.listEmailsWithExpansion(session, folder, limit)
 	if err != nil {
 		writeAccountError(w, err)
 		return
 	}
 
+	emails := listing.Emails
+
 	result := make([]map[string]interface{}, 0, len(emails))
+	// Räknare per moderpost så att varje expanderat mejl får ett eget id.
+	expandedCount := make(map[uint32]int)
+
+	// Kopior av bifogade .eml markeras, så att listan kan visa att de
+	// kommer från en bilaga.
+	copyParent := make(map[uint32]uint32)
+	for parentUID, uids := range listing.Copies {
+		for _, uid := range uids {
+			copyParent[uid] = parentUID
+		}
+	}
+
 	for _, e := range emails {
 		mailFolder := e.Folder
 		if mailFolder == "" {
 			mailFolder = folder
 		}
-		result = append(result, map[string]interface{}{
+
+		entry := map[string]interface{}{
 			"uid":            e.UID,
 			"subject":        e.Subject,
 			"from":           e.From,
 			"date":           e.Date,
 			"folder":         mailFolder,
 			"has_attachment": e.HasAttachment,
-		})
+		}
+
+		if parentUID, ok := copyParent[e.UID]; ok {
+			entry["expanded_copy"] = true
+			entry["parent_uid"] = parentUID
+		}
+
+		if e.FromAttachment {
+			// Mejl som expanderats ur en .eml-bilaga har ingen egen UID i
+			// brevlådan - de får ett eget id i stället.
+			number := expandedCount[e.ParentUID]
+			expandedCount[e.ParentUID] = number + 1
+
+			entry["id"] = fmt.Sprintf("x%d-%d-%d", e.ParentUID, e.Depth, number)
+			entry["expanded"] = true
+			entry["parent_uid"] = e.ParentUID
+			entry["attachment"] = e.AttachmentName
+			entry["depth"] = e.Depth
+			entry["body"] = e.Body
+		} else {
+			entry["id"] = fmt.Sprintf("u%d", e.UID)
+		}
+
+		result = append(result, entry)
 	}
 
 	writeJSON(w, 200, map[string]interface{}{"emails": result})
@@ -273,7 +335,28 @@ func (s *Server) httpReadEmail(w http.ResponseWriter, r *http.Request, path stri
 		"folder":         folder,
 		"body":           email.Body,
 		"has_attachment": email.HasAttachment,
+		"expanded":       expandedEmails(email),
 	})
+}
+
+// expandedEmails beskriver de mejl som expanderats ur .eml-bilagor på ett
+// mejl.
+func expandedEmails(email *rules.EmailContext) []map[string]interface{} {
+	expanded := make([]map[string]interface{}, 0, len(email.Attached))
+
+	for _, child := range email.Attached {
+		expanded = append(expanded, map[string]interface{}{
+			"subject":    child.Subject,
+			"from":       child.From,
+			"to":         child.To,
+			"date":       child.Date,
+			"body":       child.Body,
+			"attachment": child.AttachmentName,
+			"depth":      child.Depth,
+		})
+	}
+
+	return expanded
 }
 
 // httpArchiveEmail moves one email to the archive folder.
@@ -393,11 +476,15 @@ func (s *Server) httpProcessEmails(w http.ResponseWriter, r *http.Request, path 
 		return
 	}
 
-	emails, err := s.listEmails(session, folder, uint32(limit))
+	listing, err := s.listEmailsWithExpansion(session, folder, uint32(limit))
 	if err != nil {
 		writeAccountError(w, err)
 		return
 	}
+
+	// Endast mejl som finns i brevlådan kan behandlas - expanderade .eml
+	// har ingen UID att läsa eller agera på.
+	emails := mailboxEmails(listing.Emails)
 
 	results := make([]map[string]interface{}, 0, len(emails))
 	for _, e := range emails {

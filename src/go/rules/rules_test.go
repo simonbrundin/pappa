@@ -135,6 +135,38 @@ Villkor: subject contains "test"
 	}
 }
 
+func TestBuildPromptForAILinkContents(t *testing.T) {
+	content := `# AI Mail Agent - Regler
+Du är en assistent.
+
+## Regel: Test
+Villkor: subject contains "test"
+Åtgärd: read
+`
+
+	rs, _ := ParseMarkdown(content)
+
+	email := &EmailContext{
+		Subject: "Test mail",
+		From:    "test@example.com",
+		Date:    time.Now(),
+		Body:    "Se meddelandet här: https://esource.clira.io/upphandling/abc",
+		LinkContents: []string{
+			"Länk: https://esource.clira.io/upphandling/abc\nHej, er ansökan är godkänd.",
+		},
+	}
+
+	prompt := rs.BuildPromptForAI(email)
+
+	if !strings.Contains(prompt, "INNEHÅLL FRÅN LÄNKAR I MEJLET") {
+		t.Error("Prompten ska ha en sektion för länkinnehållet")
+	}
+
+	if !strings.Contains(prompt, "er ansökan är godkänd") {
+		t.Error("Prompten ska innehålla innehållet bakom länken")
+	}
+}
+
 func TestLoadFromFile(t *testing.T) {
 	content := `# AI Mail Agent - Regler
 Test prompt.

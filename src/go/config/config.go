@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"mailagent/links"
 	"mailagent/oauth"
 
 	"gopkg.in/yaml.v3"
@@ -17,6 +18,8 @@ type Config struct {
 	Rules    RulesConfig    `yaml:"rules"`
 	Logging  LoggingConfig  `yaml:"logging"`
 	Fallback FallbackConfig `yaml:"fallback"`
+	// Links styrer hämtning av innehållet bakom länkar i mejl.
+	Links links.Config `yaml:"links"`
 }
 
 // MailAccount holds settings for a single mail account.
@@ -41,11 +44,11 @@ type MailAccount struct {
 
 // AIConfig holds AI model settings
 type AIConfig struct {
-	Provider       string `yaml:"provider"`        // "openai-compatible" for Luna
-	Endpoint      string `yaml:"endpoint"`       // e.g., "http://localhost:11434/v1"
-	Model         string `yaml:"model"`          // e.g., "gpt-5.6-luna"
+	Provider        string `yaml:"provider"`         // "openai-compatible" for Luna
+	Endpoint        string `yaml:"endpoint"`         // e.g., "http://localhost:11434/v1"
+	Model           string `yaml:"model"`            // e.g., "gpt-5.6-luna"
 	ReasoningEffort string `yaml:"reasoning_effort"` // "low", "medium", "high" (GPT-5.6 Luna)
-	APIKeyEnv     string `yaml:"api_key_env"`
+	APIKeyEnv       string `yaml:"api_key_env"`
 }
 
 // RulesConfig holds rule file settings
