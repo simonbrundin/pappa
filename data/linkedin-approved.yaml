@@ -1,0 +1,383 @@
+# LinkedIn-profiler som är RÄTTA men inte klarar den automatiska
+# kontrollen i db/rescore_linkedin_profiles.py.
+#
+# Varje post är granskad för hand mot profilens egen text. Skälet står
+# i "reason" - det är själva beviset.
+#
+# Bakgrund: den automatiska kontrollen kräver att organisationen syns i
+# profilens headline eller i en roll markerad (Current). Det missar
+# fall där personen har slutat eller där profilen är gles:
+#
+#   - Styrelseposter syns inte i en profils headline.
+#   - En profil kan vara kort (bara rekommendationer och poster).
+#   - Titeln kan vara på svenska i frölistan och på engelska i profilen
+#     ("Affärsområdeschef" vs "Business Area Manager").
+#   - Arbetsgivaren kan ha bytt namn ("Mid Sweden University" mot
+#     "Mittuniversitetet").
+#
+# Formatet är samma som i data/linkedin-slugs.yaml, så att
+# db/apply_linkedin_slugs.py kan slå ihop dem.
+approved_at: "2026-11-19"
+profiles:
+  Anders Strömsten:
+    slug: astromsten
+    score: 90
+    match: organisationen som tidigare roll (Business Area Manager, Nordlo Group 2020-2024)
+    origin: manuell
+    reason: >-
+      Profilen har "Business Area Manager - Nordlo Group" som roll
+      2020-2024, vilket är frölistans "Affärsområdeschef Nordlo".
+  Daniel Stegeby:
+    slug: daniel-stegeby-4ba2068
+    score: 90
+    match: organisationen som tidigare roll, ort och titel stämmer
+    origin: manuell
+    reason: >-
+      Profilen har "Kontorsansvarig & Senior projektledare - Telia Cygate"
+      i Sundsvall - exakt frölistans "Kontorsansvarig & projektledare,
+      Cygate Sundsvall".
+  Edwin Dellkrans:
+    slug: edwin-dellkrans
+    score: 90
+    match: organisationen som tidigare roll (Rådgivare, Fostira x AI)
+    origin: manuell
+    reason: >-
+      Profilen har "Rådgivare - Fostira x AI" i Sundsvall 2025, och
+      Fostira x AI är Fostira Webb & Consultings AI-verksamhet.
+  Håkan Silfvernagel:
+    slug: hakansilfvernagel
+    score: 80
+    match: organisationen som arrangör av Azure User Group Sweden
+    origin: manuell
+    reason: >-
+      Profilen bjuder in till "our upcoming Azure User Group Sweden
+      session" - han arrangerar den gruppen, som i frölistan.
+  Jan Heder:
+    slug: jan-heder-8095989
+    score: 90
+    match: organisationen i profilens beskrivning (Consultant and Associate, Kvadrat AB)
+    origin: manuell
+    reason: >-
+      Profilens "Engagement" lista anger "Consultant and Associate,
+      Kvadrat AB" och "Cofounder, Partner and Board Member, Kvadrat
+      Sundsvall AB".
+  Lars Markström:
+    slug: larsmarkstrom
+    score: 90
+    match: organisationen som profilens hela vinkel (Kvadrats egen rekryteringstext)
+    origin: manuell
+    reason: >-
+      Profilens "About" är Kvadrats egen text, och han poster om
+      "Kvadrat Sundsvall". Kvadrats egen sida anger Lars Markström som
+      Saras kontaktperson på Kvadrat.
+  Maja Sigfeldt:
+    slug: maja-sigfeldt-26a511301
+    score: 90
+    match: universitetet i utbildningshistoriken
+    origin: manuell
+    reason: >-
+      Frölistan har redan hennes egen post om Dragon Tech Talk
+      (se.linkedin.com/posts/maja-sigfeldt_...), vilket bekräftar
+      profilen oberoende av organisationen.
+  Patrik Jonasson:
+    slug: patrikjonasson
+    score: 80
+    match: organisationen i poster om rekrytering, och yrkesrollen i certifikat
+    origin: manuell
+    reason: >-
+      Profilen sprider Syndis rekrytering ("Nu söker vi pentestare på
+      Syndis") och har SANS-certifikat i penetrationstestning - Syndis
+      gör cybersäkerhet.
+  Sara Westin:
+    slug: sarawestin
+    score: 90
+    match: rekommendation på profilen nämner "UF i Västmanland" - samma person som Kvadrats Sara Westin
+    origin: manuell
+    reason: >-
+      Rekommendationen på profilen lyder "...som regionansvarig för UF i
+      Västmanland", vilket är exakt Kvadrats publicerade CV för Sara
+      Westin (Ung Företagsamhet 2003-2007).
+  Thomas Åslin:
+    slug: thomas-åslin-240360126
+    score: 80
+    match: styrelsepost syns inte i profilen - ordlagret namn och orten stämmer
+    origin: manuell
+    reason: >-
+      Frölistans uppgift kommer från bolagsregistret (styrelseledamot i
+      Fostira Webb & Consulting AB sedan 2026-01-29). Styrelseposter står
+      inte i en LinkedIn-headline; profilen visar "Egen Företagare" i
+      Sundsvall sedan 2024, vilket passar en serieentreprenör med 13
+      styrelseposter. Efternamnet Åslin är sällsynt.
+  Andreas Öhman:
+    slug: andreas-öhman-3572b822b
+    score: 90
+    match: organisationen i profilens headline
+    origin: manuell
+    reason: >-
+      LinkedIn-profilen har "Crestit IT AB" som headline, vilket är
+      frölistans organisation. Profilen gick inte att hämta via
+      Exa /contents vid kontrollen, men sökresultatet visar headlinet.
+  Christian Dempe:
+    slug: christian-dempe-38742b8a
+    score: 80
+    match: moderbolaget i profilens headline
+    origin: manuell
+    reason: >-
+      Profilen har "Group CEO/Koncernchef Aderian Group" som headline.
+      CoreIT AB ägs av Aderian Group AB, och bolagsregistret anger
+      Christian Mikael Dempe (f. 1990) som både styrelseordförande i
+      CoreIT AB och verkställande direktör för Aderian Group AB - det
+      är samma person.
+  Johannes Lindén:
+    slug: jolin1337
+    score: 90
+    match: organisationen i Kvadrats egen publicerade material
+    origin: manuell
+    reason: >-
+      Kvadrats egen sida anger "Lars är Johannes kontaktperson på
+      Kvadrat" och deras eget LinkedIn-inlägg firar "5 år sedan
+      Johannes Lindén blev kvadratare". Profilen visar "Senior Machine
+      Learning Engineer - Bolagsverket" i Sundsvall och bolagsverket
+      nämner "Johannes Per Lindén" - det är samma person.
+  Jonah Andersson:
+    slug: jonahandersson
+    score: 90
+    match: organisationen som grundare av Azure User Group Sweden
+    origin: manuell
+    reason: >-
+      Profilen är "Jonah Anderssons" - författare till boken Learning
+      Microsoft Azure (O'Reilly), Microsoft MVP och grundare av Azure
+      User Group Sweden. Microsofts egen MVP-profil och Azure User
+      Group Sweden:s About-sida bekräftar grundarskapet. Frölistans
+      arbetsgivare Eficode står inte i profilen, men identiteten är
+      entydig.
+  Viktor Döhlen:
+    slug: viktor-döhlen-75003644
+    score: 80
+    match: universitetet som arbetsgivare i profilens poster
+    origin: manuell
+    reason: >-
+      Mittuniversitetets programsida för Good Tech Conference anger
+      "Viktor Döhlen, Mid Sweden University and Sollefteåforsen" som
+      talare för "Framtidens elnät" - exakt frölistans titel. Profilen
+      visar "Industrial PhD Student - Sollefteåforsen AB" i
+      Västernorrland och ett eget inlägg om presentationen.
+  Tilde Granrud:
+    slug: tilde-granrud-b4a7aa24a
+    score: 90
+    match: organisationen i personens eget inlägg
+    origin: manuell
+    reason: >-
+      Bron Innovation:s eget inlägg välkomnar "Tilde Granrud som ny
+      kommunikatör på Bron Innovation", och hennes eget inlägg säger
+      att hon "klivit in i rollen som kommunikatör på Bron Innovation".
+      Profilen gick inte att hämta via Exa /contents, men sluggen är
+      från hennes egen /in/-URL i sökresultatet.
+  Klas Danerlöv:
+    slug: danerlöv-klas-6771b317
+    score: 80
+    match: organisationen i profilens aktuella roll (SKR driver Sustaingov)
+    origin: manuell
+    reason: >-
+      Profilen har "Samordnare innovationsfrågor - Sveriges Kommuner
+      och Regioner" som aktuell roll och headline "innovation manager
+      at SKR". Sustaingov programkontor drivs av SKR, vilket är
+      frölistans organisation, och Good Tech Conferences deltagarlista
+      innehåller "Danerlöv Klas".
+  Per Fahlén:
+    slug: per-fahlén-19b5753
+    score: 80
+    match: organisationen i personens egna inlägg och poster
+    origin: manuell
+    reason: >-
+      Profilens eget inlägg lyder "Efter 20 plus år inom SDC/Biometria",
+      och profilen delar Biometrias rekryteringsinlägg. Det stämmer
+      med frölistans "Utvecklare, Biometria AB" och "över 20 år i
+      mjukvarubranschen" samt med goodtechconference.se/per-fahlen.
+  Kyi Thar:
+    slug: kyi-thar-3a522420
+    score: 90
+    match: universitetet i profilens headline
+    origin: manuell
+    reason: >-
+      Profilens headline är "Senior Lecturer at Mid Sweden
+      University", och Mittuniversitetets programsida för Good Tech
+      Conference anger Kyi Thar som talare för "Cybersäkerhet inom
+      industriell IoT" - exakt frölistans titel.
+  Jakob Ehn:
+    slug: jakobehn
+    score: 80
+    match: konferensprogrammet och profilens Azure-specialisering
+    origin: manuell
+    reason: >-
+      Good Tech Conferences utvecklarspår anger Jakob Ehn som talare om
+      "säkra och smarta LLM-assistenter" (Azure OpenAI, RAG), och
+      profilen visar "Principal Consultant at Evidi Sweden" med
+      tidigare Active Solution, Azure MVP sedan 2012 och
+      "specializing in DevOps and cloud architecture mainly on the
+      Microsoft Stack".
+  Markus Spak:
+    slug: markus-spak-a8262624
+    score: 80
+    match: moderbolaget i profilens headline och styrelseposten i registret
+    origin: manuell
+    reason: >-
+      Profilen har "Group CFO at Aderian Group" som aktuell roll sedan
+      februari 2023, och alltombolags styrelselista för CoreIT AB
+      anger "Markus Spak (f. 1990) sedan 2023-02-15 Styrelseledamot".
+      CoreIT AB ingår i Aderian Group-koncernen, och båda uppgifterna
+      pekar på samma startdatum.
+  Magdalena Bonde:
+    slug: magdalenabonde
+    score: 80
+    match: koncernmoderbolaget i profilens headline och styrelseposten
+    origin: manuell
+    reason: >-
+      Profilen har "Group CEO at EcoMobility Group". Portalplus AB, där
+      frölistan anger henne som styrelseordförande sedan 2026-09-07,
+      har ECOMOBILITY GROUP AS som moderbolag - samma koncern.
+  Petter Quinsgaard:
+    slug: petterquinsgaard
+    score: 80
+    match: koncernmoderbolaget i profilens headline och styrelseposten
+    origin: manuell
+    reason: >-
+      Profilen har "Chairman EcoMobility Group". Portalplus AB, där
+      frölistan anger honom som styrelseledamot sedan 2025-02-07, har
+      ECOMOBILITY GROUP AS som moderbolag, och bolagsfakta anger honom
+      som ordförande i en äldre katalogversion.
+  Tom Pripp:
+    slug: tom-pripp-8491b3b3
+    score: 80
+    match: styrelseposten i registret och profilens egen bolagsroll
+    origin: manuell
+    reason: >-
+      Profilen har "Advokat - Pripplaw Advokat AB" med "Företagsjuridik
+      och styrelseuppdrag". Starkabolag anger samma Tom Pripp (f. 1963)
+      som styrelseledamot i både Fostira Webb & Consulting AB (frö
+      listans organisation) och Pripplaw Advokat AB.
+  Emelie Holmlund:
+    slug: emelie-blomkvist-8498a917
+    score: 90
+    match: titel och organisation i profilens headline
+    origin: manuell
+    reason: >-
+      Profilens headline är "Sektionschef strategi och styrning på
+      världens bästa Sundsvalls kommun" - exakt frölistans titel
+      "Sektionschef strategi och styrning" och organisation "Sundsvalls
+      kommun". Efternamnet bytts Holmlund till Blomkvist, vilket
+      bekräftas av hennes eget äldre LinkedIn-inlägg där hon skriver
+      under namnet "Emelie Holmlund" om Sundsvalls kommun.
+  Guðjón Ingi Ágústsson:
+    slug: igudjon
+    score: 80
+    match: koncernen i profilens headline och styrelseposten i registret
+    origin: manuell
+    reason: >-
+      Profilen anger "Chief Operating Officer at Syndis" (islandska
+      moderbolaget SYNDIS EHF). Syndis AB:s styrelselista anger
+      "Guðjón Ingi Ágústsson (f. 1982) sedan 2025-12-01
+      Styrelseledamot", vilket är samma person som profilens "Gudjon
+      Agustsson".
+  Johan Engvall:
+    slug: johan-engwall-b108b6a2
+    score: 80
+    match: bolaget i profilens aktuella roll och VD-posten i registret
+    origin: manuell
+    reason: >-
+      Profilen har headline "VD" och aktuell roll "Aderian CoreIT"
+      sedan augusti 2025, efter "Affärsansvarig, vice VD - Aderian
+      CoreIT" 2018-2023. Allabolags katalog anger "Johan Andreas
+      Engvall (f. 1980) sedan 2025-09-01 Verkställande direktör" för
+      CoreIT AB i Domsjö. Observera att profilen stavar efternamnet
+      "Engwall" medan registret anger "Engvall".
+  Johan Wängdahl:
+    slug: barxth
+    score: 80
+    match: organisationen i kollegornas kommentarer och ledningssidan
+    origin: manuell
+    reason: >-
+      Profilens headline är "Head of IT Infrastructure & Operations".
+      I hans eget avskedsinlägg från Binero (2022) skriver en
+      GDM-kollega "Stort välkommen till oss på GDM" och en annan "Tror
+      inte att GDM förstått ännu vilken guldgruva dom ramlat över!".
+      GDM:s egen ledningssida anger "Johan Wängdahl, IT-Produktion" med
+      e-post johan.wangdahl@gdm.se.
+  Henrik Carlsson:
+    slug: henrik-carlsson-0045091
+    score: 80
+    match: organisationens egen sida med direkt länk till profilen
+    origin: manuell
+    reason: >-
+      Sogetis egen Sundsvall-sida listar "Henrik Carlsson - Team
+      Manager, Sundsvall" med e-post henrik.carlsson@sogeti.se och
+      länkar direkt till linkedin.com/in/henrik-carlsson-0045091.
+      Detta är samma organisation och titel som frölistan anger.
+      Observera att profilens nuvarande headline visar "Sundsvalls
+      kommun", vilket kan betyda att han lämnat Sogeti sedan sidan
+      skrevs.
+  Sofie Collini:
+    slug: sofiecollini
+    score: 90
+    match: Kvadrats egen sida med direkt sameAs-länk till profilen
+    origin: manuell
+    reason: >-
+      Kvadrats egen konsultsida anlita.kvadrat.se/sofie-collini anger
+      Sofie Collini som Projekt- och förvaltningsledare och har
+      "sameAs": ["https://www.linkedin.com/in/sofiecollini/", ...].
+      Profilen stämmer i namn, ort (Sundsvall) och kompetens.
+  Mikael Thuné:
+    slug: mikael-thune
+    score: 90
+    match: Kvadrats egen sida med direkt sameAs-länk till profilen
+    origin: manuell
+    reason: >-
+      Kvadrats egen konsultsida anlita.kvadrat.se/mikael-thune anger
+      Mikael Thuné som Senior systemutvecklare och har
+      "sameAs": ["https://www.linkedin.com/in/mikael-thune/"]. Profilen
+      visar samma namn, ort (Östersund) och Java/Spring/C#-stack.
+  Sami Huutoniemi:
+    slug: sami-huutoniemi-41878324
+    score: 80
+    match: teknisk profil som matchar Kvadrats egen kompetenslista
+    origin: manuell
+    reason: >-
+      Profilens headline är "Freelance Fullstack .NET Developer | C# -
+      Azure - Blazor" och profilen listar erfarenhet av C#, .NET,
+      Blazor, Azure, WPF, VB6 och mikrotjänster. Kvadrats egen sida
+      anger samma person som Senior fullstackutvecklare med nästan
+      identisk kompetenslista. LinkedIn anger orten Östersund medan
+      Kvadrat anger Sundsvall.
+  Britta Andersson:
+    slug: britta-andersson-64b57913
+    score: 80
+    match: teknisk profil som matchar Kvadrats egen kompetenslista
+    origin: manuell
+    reason: >-
+      Profilen är BI-konsult med QlikView, Cognos, OBIEE, SSIS och SSAS
+      och har en post om "BI Consultant - Astrada", vilket matchar
+      Kvadrats egen sida (BI-utvecklare, knowsAbout inklusive
+      QlikView/Cognos/OBIEE/SSIS/SSAS/Astrada4). Båda anger
+      Linköpings tekniska högskola. LinkedIn anger orten Hudiksvall
+      medan frölistan anger Sundsvall.
+  Mats Danielsson:
+    slug: mats-g-danielsson-71780131
+    score: 90
+    match: organisationen i profilens headline
+    origin: manuell
+    reason: >-
+      Profilens headline är "IT Architect, Senior Developer at Kvadrat
+      AB" med aktuell roll sedan 2017, vilket är exakt frölistans
+      organisation och titel (IT-arkitekt).
+  Marcus Ekström:
+    slug: marcusekstroem
+    score: 90
+    match: organisationen i profilens headline och aktuella roller
+    origin: manuell
+    reason: >-
+      Profilens headline är "VD på DvGroup AB - Utvecklare på
+      Lantmäteriet, Partner@Kvadrat" och profilen har aktuella roller
+      "Kvadratkonsult" (Sundsvall) samt "Fullstackutvecklare -
+      Lantmäteriet". Det stämmer med frölistans "Fullstack-utvecklare,
+      Kvadrat, Sundsvall" och Kvadrats egen uppdragslista för
+      Lantmäteriet.

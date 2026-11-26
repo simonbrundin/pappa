@@ -9,6 +9,8 @@ riktig Postgres 16-container.
 |---|---|
 | `schema.sql` | Tabeller, index, enumar, vyer, GDPR-funktioner |
 | `import_from_yaml.py` | Importerar frölistan YAML -> DB, med fuzzy dubblettkoll |
+| `scrape_linkedin_profiles.py` | Läser LinkedIn-profiler ur en inloggad session (CDP) -> `data/linkedin-profiles.yaml` |
+| `build_linkedin_relations.py` | Bygger `data/linkedin-relations.yaml` ur profilerna |
 | `regenerate_people_yaml.py` | Skriver om `people:`-sektionen i YAML ur databasen (återställning) |
 | `extract_employment_candidates.py` | Halvautomatiska anställningskandidater ur `notes` |
 | `migrate.sh` | Applicerar `schema.sql` mot databasen (direkt anslutning) |
@@ -600,4 +602,71 @@ av parterna raderas (cascade delete), skrivning kräver adminsession, och
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/test_relations.sql
+```
+
+## 12. Relationer från LinkedIn
+
+Utöver de manuella relationerna kan man härleda **svaga struktursamband**
+ur LinkedIn-profiler: två personer som arbetar hos samma bolag, eller som
+studerat vid samma universitet.
+
+### Flödet
+
+```bash
+# 1. Hämta profilerna (kräver inloggad LinkedIn-session i en Chromium
+#    som körs med --remote-debugging-port=9333)
+chromium --headless=new --user-data-dir=/tmp/chli --remote-debugging-port=9333 about:blank &
+npm run db:linkedin:scrape
+
+# 2. Bygg relationerna ur profilerna
+npm run db:linkedin:build
+
+# 3. Importera dem (samma importör som frölistan)
+npm run db:import:linkedin
+```
+
+Filerna:
+
+| Fil | Innehåll |
+| --- | --- |
+| `data/linkedin-profiles.yaml` | Råa fakta per person: arbetsgivare, skola, headline, antal kontakter, nätverksgrad |
+| `data/linkedin-relations.yaml` | Relationerna, i samma format som `relations:` i frölistan |
+
+### Vad LinkedIn faktiskt ger
+
+För en 3:e-gradens profil (vilket nästan alla kandidater är) visar
+LinkedIn bara **"contact info"**: aktuell arbetsgivare och utbildning.
+Anställningshistorik med datum syns bara för 1:a grads kontakter, så
+relationerna bygger på *struktursamband*, inte på tidsöverlapp.
+
+Därför:
+
+| Typ | Underlag | Styrka |
+| --- | --- | --- |
+| `Arbetskamrat` | Samma aktuell arbetsgivare | 2 |
+| `Studiekamrat` | Samma universitet/högskola | 1 |
+
+Detta är **inte** "känner varandra"-kontakter. I konsultmarknaden är många
+"kollegor" egenförsökare som är anknutna till samma konsultbolag - de
+känner inte nödvändigtvis varandra. Styrkan är därför låg och justeras när
+någon vet mer.
+
+### Begränsningar
+
+- **LinkedIn upptäcker massläsning.** Kör med ~5 s mellan profilerna. Svarar
+  LinkedIn med "Security Verification" ska körningen stoppas - kontot
+  spärras annars tillfälligt.
+- En profil vars headline och "contact info" pekar på olika arbetsgivare
+  används inte för arbetsgivargruppering (uppgiften är då oklar).
+- Arbetsgivare och skolor canonicaliseras mot organisationerna i databasen
+  ("One Group Sverige" -> "Visionite AB", "Mid Sweden University" ->
+  "Mittuniversitetet").
+
+### Återställning
+
+Alla relationer från den här importen har `updated_by = 'linkedin-import'`
+och kan därför hittas och tas bort:
+
+```sql
+delete from person_relation where updated_by = 'linkedin-import';
 ```

@@ -1,0 +1,23 @@
+# LinkedIn-profiler som hittats manuellt (utan Exa-sökningen).
+#
+# Varje post är verifierad: profilens eget headline bär personens namn.
+# Formatet är detsamma som i data/linkedin-slugs.yaml, så att
+# db/apply_linkedin_slugs.py kan slå ihop dem.
+#
+# Exempel:
+#   Mattias Thorsell:
+#     slug: mattias-thorsell-84797969
+#     url: https://www.linkedin.com/in/mattias-thorsell-84797969/
+#     score: 100
+#     match: namn, titel (manuellt verifierad)
+fetched_at: "2026-11-18"
+profiles:
+  Mattias Thorsell:
+    slug: mattias-thorsell-84797969
+    url: https://www.linkedin.com/in/mattias-thorsell-84797969/
+    score: 100
+    match: namn, titel, ort (manuellt verifierad)
+    origin: manual
+    org: null
+    title: Utvecklare
+    found_at: "2026-11-18"

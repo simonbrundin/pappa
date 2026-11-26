@@ -8,9 +8,11 @@
       "AM0208D/YREG56BAS - Anställda ... efter region, yrke, näringsgren SNI 2007 (grov nivå) och kön (BAS)",
       "AM0208M/YREG60BAS - Anställda med arbetsplats i regionen (dagbef) efter län, yrke (4-siffrig SSYK 2012) och kön (BAS)",
       "AM0208C/YREG55BAS - Anställda med bostad i regionen (nattbef) efter län, yrke, ålder och kön (BAS)",
+      "AM0208S/YREG02EGF12BAS - Egna företagare 16+ (dagbef) efter region (NUTS2), yrke, ålder och kön (BAS)",
       "BE0101A/FolkmangdDecCKM - Folkmängden per region (2025)"
     ],
     "retrieved": "2026-10-27",
+    "retrieved_egna_foretagare": "2026-11-18",
     "note": "Dagbefolkning = personen är folkbokförd på ett annat ställe än arbetsplatsen. 4-siffrig yrkesstatistik finns bara på länsnivå."
   },
   "definitions": {
@@ -531,5 +533,14 @@
     "22": 4156,
     "24": 4481,
     "01": 89402
+  },
+  "egna_foretagare_it_2024": {
+    "region": "SE32 - Mellerstra Norrland (Västernorrlands + Jämtlands län)",
+    "region_note": "NUTS2-nivå - SCB har ingen kommunnivå för egenföretagare. Västernorrlands andel är därför mindre än totalsiffran.",
+    "it_chefer_131": 3,
+    "it_specialists_251": 88,
+    "drift_support_351": 16,
+    "total_it": 107,
+    "note": "Egenföretagare räknas INTE in i 'anställda' och ingår alltså inte i headcount_3digit_by_region. De är de som driver eget bolag - de klassiska konsulterna."
   }
 }

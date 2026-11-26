@@ -1,0 +1,236 @@
+# Personer i data/sundsvall-it-people.yaml utan säker LinkedIn-länk.
+#
+# Varje post här betyder: organisationen och rollen är bekräftade, men ingen
+# entydig LinkedIn-profil har kunnat beläggas med profilens egen headline.
+# Rätt att lämna platsen tom hellre än att gissa - en felaktig länk är värre
+# än ingen länk.
+#
+# Namn: kontrollerade kandidater är de /in/-profiler som matchade namnet men
+# visade en annan organisation, ort eller yrkesroll.
+reviewed_at: 2026-11-19
+people:
+  - name: David Jonsson
+    org: Portalplus AB
+    title: VD
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://www.largestcompanies.se/foretag/Portalplus-AB-455743/beslutsfattare
+    notes: >-
+      Registret anger David Rune Jonsson (född 1966, Sörberge) som VD.
+      Registerkatalogen visar samtidigt VD-roller i WIBA Automation AB,
+      Fila Group AB och Sandudden Holding AB - det är en annan David Jonsson
+      än Portalplus VD, så den kopplingen är inte ett LinkedIn-bevis.
+    checked:
+      - david-jonsson-4b798b104 (VD/Partner, Trähem, Stockholm)
+      - david-jonsson-8ab1431a0 (VD, WIBA Automation AB, Gnosjö)
+      - david-jonsson-sweden (AI-driven IT Project Manager)
+      - davidjonsson (Information services development, Stockholm)
+      - davidjonsson-tsql (Stockholm)
+      - davidjonssonvg (Capgemini, Malmö)
+
+  - name: Janet Ståhl
+    org: Aderian GDM (fd GDM Konsult AB)
+    title: Kvalitet & Hållbarhet
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://gdm.se/om-oss/ledning
+    notes: >-
+      GDM:s egen ledningssida anger Janet Ståhl med e-post janet.stahl@gdm.se,
+      men sidan har ingen LinkedIn-länk. En LinkedIn-profil med namnet
+      "Janet Stahl" finns, men med amerikansk farmaci-/bankverksamhet.
+    checked:
+      - janetstahl (pharmaceutical sales, Johnson City TN)
+      - janet-stahl-398495175 (SIL International)
+      - janet-stahl-27ba868 (NYC Department of Education)
+      - janet-stahl-7a133314 (Sturgis Bank & Trust)
+      - janet-stahl-092192117 (Creek Kids Preschool)
+      - janet-stahl-4028b1115 (CSS Ltd)
+      - janet-stahl-394b287a (Shaklee)
+
+  - name: Jens Eriksson
+    org: IT-Entreprenörerna Sverige AB
+    title: VD
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://www.alltombolag.se/foretag/it-entreprenorerna-sverige-ab-556840-1086
+    notes: >-
+      VD sedan 2011 enligt registret. LinkedIn-profiler med samma namn visar
+      Eitech, TeamNorr/Piteå, Sigma Solutions AB eller Sigma IT Group.
+      Företagets LinkedIn-nätverk har bekräftats via kollegor (se nedan), men
+      ingen av dem är Jens Eriksson.
+    checked:
+      - jens-eriksson-2b12b891 (projektledare, Eitech)
+      - jens-eriksson-73a1bb15b (Digital Coach, TeamNorr, Piteå)
+      - jens-eriksson-06302b6 (IT Consultant, Sigma Solutions AB, Sundsvall)
+      - jens-eriksson-69114461 (pensionerad systemutvecklare, Stockholm)
+      - jens-eriksson-874b0886 (entreprenör, Luleå)
+    confirmed_organisation_network:
+      - mats-egland-91860559 (konsultchef, IT-Entreprenörerna)
+      - mårten-holm / martenholm (Solutions Architect)
+      - ulrik-arnstrom (systemutvecklare)
+      - per-erskjäns-61923552
+      - emil-palmqvist-b97568149
+
+  - name: Jörgen Berglund
+    org: Crestit IT AB
+    title: Styrelseordförande
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://www.allabolag.se/foretag/crestit-it-ab/sundsvall/konsulter/2KHS4KLI5YF3I
+    notes: >-
+      Registret anger Ulf Jörgen Berglund (f. 1967) som ordförande i Crestit IT
+      AB. Han är serieentreprenör och advokat, inte IT-konsult, och har ingen
+      LinkedIn-profil med Crestit-koppling. Crestits VD Ola Holmgren har
+      däremot en LinkedIn-profil, vilket bekräftar organisationens nätverk.
+    checked:
+      - jörgen-berglund-7339086 (pensionerad datacenterchef, CSA, Microsoft)
+      - jörgen-berglund-574140228 (verksamhetsutvecklare, Skandia, Piteå)
+      - jörgen-berglund-1614145 (riksdagsledamot)
+      - jörgen-berglund-4b03a0208 (Folksam, Kramfors)
+      - jörgen-berglund-4032668b (Atlas Copco)
+      - jörgen-berglund-a986553a (säkerhetsbranschen, Göteborg)
+    confirmed_organisation_network:
+      - oholmgren (VD, Crestit IT AB)
+
+  - name: Kristin Åberg
+    org: Mittuniversitetet
+    title: Talare GTC 2025
+    status: ogodkänd - namnkollision
+    verified_org_source: https://se.linkedin.com/posts/good-tech-conference_gtc2025-goodtechconference-ai-activity-7381641462955974656-7Eyf
+    notes: >-
+      Good Tech Conference 2025:s egen inlägg listar "Kristin Åberg" som talare,
+      men utan organisation. Det finns minst tre personer med namnet:
+      profilen "kristin-aberg" är Sektionschef Digital utveckling på
+      Sundsvalls kommun, en annan Kristin Åberg är Sektionschef på Ånge
+      kommun (Kvalitetsmässan 2025), och frölistan anger Mittuniversitetet.
+      Utan entydig organisationskoppling kan ingen av dem godkännas.
+    checked:
+      - kristin-aberg (Sektionschef Digital utveckling, Sundsvalls kommun)
+      - kvalitetsmassan.se/speaker/kristinaberg (Sektionschef, Ånge Kommun)
+
+  - name: Mikael Falck
+    org: Kvadrat
+    title: Fullstack-utvecklare
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://anlita.kvadrat.se/mikael-falck
+    notes: >-
+      Kvadrats egen konsultsida bekräftar identiteten (Fullstack-utvecklare,
+      Sundsvall, Java/C#/.NET/WSO2/Kafka/DevOps/Rancher/SAFe) men saknar
+      sameAs-fält. Sidans slug /mikael-falck är inte en LinkedIn-URL.
+      LinkedIn-profilen med sluggen "mikael-falck" tillhör DEKRA Danmark.
+    checked:
+      - mikael-falck-b1716a1 (Consultant Manager Data/AI, Tieto/Avega, Storstockholm)
+      - mikaelfalck (Senior Manager, EY, Helsingfors)
+      - mikael-falck-8975293b (CFO, Lapoint Travels)
+      - mikael-falck-47a025137 (CEO, Plug & Drive)
+      - mikael-falck-911ab049 (Ekonomikonsult, Trifolia Consulting)
+      - mikael-falck (DEKRA Danmark)
+
+  - name: Mikael Gustavsson
+    org: Aderian GDM (fd GDM Konsult AB)
+    title: Kundteamschef
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://gdm.se/om-oss/ledning
+    notes: >-
+      GDM:s ledningssida anger Mikael Gustavsson med e-post
+      mikael.gustavsson@gdm.se, men utan LinkedIn-länk. Sökningar ger
+      en handfull Mikael Gustavsson-profiler, alla med andra organisationer.
+    checked:
+      - mikael-gustavsson-8b360243 (MaintMaster Systems, Göteborg)
+      - mikael-gustavsson-6b5a5955 (ITAB group, Jönköping)
+      - mikael-gustavsson-b62365a4 (Telenor, Sundbyberg)
+
+  - name: Mikael Hansson
+    org: Kvadrat
+    title: BI-arkitekt
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://anlita.kvadrat.se/mikael-hansson
+    notes: >-
+      Kvadrats JSON-LD bekräftar identiteten (BI-arkitekt, Sundsvall,
+      SSAS/SSIS/Power BI/MQSeries/BizTalk/VB6) men innehåller inget
+      sameAs-fält. Många Mikael Hansson-profiler finns, ingen med Kvadrat.
+    checked:
+      - mikael-hansson-711365136 (Enterprise arkitekt, Borlänge)
+      - mikael-hansson-a31465106 (Lösningsarkitekt, Trafikverket)
+      - mikael-hansson-6502b824 (Industry 4.0 Architect, Intelligent Bridge)
+      - mikael-hansson-5859a8b (MandX Consulting, Stockholm)
+      - mikael-hansson-2222108 (Onsala IT AB)
+      - mikael-hansson-063110a (Fidelity Systems)
+      - mikael-hansson-7a5a344 (statistiker, Malmö)
+      - mikaelhansson (CIBC, Toronto)
+
+  - name: Mikael Viklund
+    org: Soulmate
+    title: Konsult
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://soulmate.se/soulmates-sundsvall
+    notes: >-
+      Soulmates eget API (/api/site) bekräftar Mikael Viklund som Konsult med
+      e-post mikael.viklund@soulmate.se, men linkedInUrl är tom för honom.
+      GitHub-profilen github.com/mickevi heter Mikael Viklund, anger
+      "Soulmate Sundsvall AB" och Timrå - samma ortuppgift som Soulmates
+      egen bio - men saknar LinkedIn-länk. GitHub-spåret är lovande men
+      räcker inte ensamt för att ange en slug.
+    checked:
+      - mikael-viklund-6bb292 (utan användbar Experience/About-text, Stockholm)
+      - mikael-viklund-929652130 (Avdelningschef Norconsult, Skellefteå)
+      - mikael-viklund-31097764 (Tieto)
+      - mikael-viklund-2433a8224 (Fortifikationsverket)
+      - mikael-viklund-628627160 (Räddningstjänsten i Boden)
+      - mikael-viklund-8a9117153 (Fasadentreprenör)
+      - mikaelboviklund (Softronic, Uppsala)
+
+  - name: Niclas Hellberg
+    org: Kvadrat
+    title: Systemutvecklare
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://anlita.kvadrat.se/niclas-hellberg
+    notes: >-
+      Kvadrats sida bekräftar identiteten (Java/Spring, backend till frontend,
+      uppdrag hos Bolagsverket sedan juni 2022, Java/Spring/Docker/Kubernetes/
+      Jenkins/GitLab/Vue3/WCAG 2.1) men saknar sameAs-fält. Sidans slug
+      /niclas-hellberg är inte en LinkedIn-URL.
+    checked:
+      - niclas-hellberg-b266a72b (Key Account Manager, GigantPrint AB)
+      - niclas-hellberg-537a0034 (Container xChange, Hamburg)
+      - niclas-hellberg-63b6418a (avfärdad - se granskningslogg)
+
+  - name: Robert Söderberg
+    org: Arkaden Konsult AB
+    title: Styrelseledamot
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://www.alltombolag.se/foretag/arkaden-konsult-ab-556563-1404
+    notes: >-
+      Registret anger Robert Söderberg som styrelseledamot i Arkaden Konsult
+      AB (Gert Söderberg är ordförande, Per Söderberg extern VD). De
+      kontrollerade LinkedIn-profilerna med namnet visar Hifab, Infrakraft
+      Sverige respektive Atea - ingen av dem visar Arkaden.
+    checked:
+      - robert-söderberg-730492143 (Affärschef, Hifab)
+      - robert-söderberg-92171265 (Projektchef, Infrakraft Sverige)
+      - robert-söderberg-343b31a (Senior Business Executive, Atea Sverige)
+      - robert-söderberg (Filmskapare, Next State)
+
+  - name: Stefan Gisslin
+    org: Soulmate
+    title: Konsult
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://soulmate.se/soulmates-sundsvall
+    notes: >-
+      Soulmates eget API bekräftar Stefan Gisslin som Konsult med e-post
+      stefan.gisslin@soulmate.se och beskriver en erfaren Java-utvecklare, men
+      linkedInUrl är tom. Sökning på LinkedIn ger bara andra Gisslin/Soulmate.
+    checked:
+      - stefanberonius850 (Soulmate Gefle - annan person)
+      - inga LinkedIn-profiler med namnet Stefan Gisslin hittades
+
+  - name: Åsa Österberg
+    org: Sundsvalls Datakonsulter SDK AB
+    title: VD
+    status: ingen entydig LinkedIn-profil
+    verified_org_source: https://www.sdkab.se/
+    notes: >-
+      SDK:s egen webbplats anger "Christine Österberg, VD, Projektledare/
+      kravfångare" med e-post christine@sdkab.se. Registret visar Åsa Christine
+      Österberg (f. 1967) som verkställande direktör - alltså samma person,
+      men profiler med namnet Åsa Österberg visar andra roller (Valvet Tech)
+      eller saknar koppling helt.
+    checked:
+      - asa-widerstrand (Åsa Österberg Widerstrand, Valvet Tech)
+      - inga profiler hittades med kombinationen SDK/Sundsvalls Datakonsulter

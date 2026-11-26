@@ -1,0 +1,1232 @@
+fetched_at: '2026-11-19'
+profiles:
+  Alexander Möllersen:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Fostira Webb & Consulting AB
+    origin: profil
+    score: 80
+    slug: alexander-möllersen-58712b172
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/alexander-m%C3%B6llersen-58712b172/
+    yaml_id: fostira-alexander-mollersen
+  Amanda Åhlin:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Visionite AB
+    origin: profil
+    score: 100
+    slug: amanda-åhlin-25209a10a
+    title: Affärschef
+    url: https://www.linkedin.com/in/amanda-%C3%A5hlin-25209a10a/
+    yaml_id: visionite-amanda-ahlin
+  Anders Abel:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Sustainsys AB
+    origin: profil
+    score: 70
+    slug: andersabel
+    title: Senior .NET-utvecklare och grundare
+    url: https://www.linkedin.com/in/andersabel/
+    yaml_id: dtt-anders-abel
+  Anders Franzén:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: XLENT Sundsvall AB
+    origin: profil
+    score: 90
+    slug: andersfranzen
+    title: Styrelseordförande XLENT Sundsvall AB
+    url: https://www.linkedin.com/in/andersfranzen/
+    yaml_id: xlent-anders-franzen
+  Anders Niklas Lord:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Swedish Connection AB
+    origin: profil
+    score: 90
+    slug: niklas-lord-9b872684
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/niklas-lord-9b872684/
+    yaml_id: swconn-anders-niklas-lord
+  Anders Sjöberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Agilis IT Konsult AB
+    origin: profil
+    score: 90
+    slug: anders-sjöberg-14264a12
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/anders-sj%C3%B6berg-14264a12/
+    yaml_id: agilis-anders-sjoberg
+  Anders Strömsten:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Nordlo Group AB
+    origin: profil
+    score: 70
+    slug: astromsten
+    title: Affärsområdeschef Nordlo
+    url: https://www.linkedin.com/in/astromsten/
+    yaml_id: nordlo-anders-stromsten
+  Andreas Linnsén:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Retail Data Sundsvall AB
+    origin: profil
+    score: 90
+    slug: andreas-linnsén-a37b76181
+    title: VD
+    url: https://www.linkedin.com/in/andreas-linns%C3%A9n-a37b76181/
+    yaml_id: retaildata-andreas-linnsen
+  Andreas Pousette:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Software Dynamics IT-Konsult AB
+    origin: profil
+    score: 90
+    slug: andreaslpousette
+    title: VD
+    url: https://www.linkedin.com/in/andreaslpousette/
+    yaml_id: sdyn-andreas-pousette
+  Andreas Öhman:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Crestit IT AB
+    origin: profil
+    score: 80
+    slug: andreas-öhman-3572b822b
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/andreas-%C3%B6hman-3572b822b/
+    yaml_id: crestit-andreas-ohman
+  André Karlsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Soulmate
+    origin: profil
+    score: 90
+    slug: andré-karlsson-9270b760
+    title: Konsult
+    url: https://www.linkedin.com/in/andr%C3%A9-karlsson-9270b760/
+    yaml_id: soulmate-andre-karlsson
+  Angelica Lindqvist:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Bron Innovation AB
+    origin: profil
+    score: 110
+    slug: angelica-lindqvist-66029414
+    title: Kommunikatör & projektledare
+    url: https://www.linkedin.com/in/angelica-lindqvist-66029414/
+    yaml_id: bron-angelica-lindqvist
+  Anna Maria (Mia) Axelsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Knowit Norrland / Knowit Solutions Mitt
+    origin: profil
+    score: 100
+    slug: miaaxelsson
+    title: VD Knowit Norrland AB
+    url: https://www.linkedin.com/in/miaaxelsson/
+    yaml_id: knowit-mia-axelsson
+  Anna Sundström:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 110
+    slug: anna-sundström
+    title: Teamchef Drift
+    url: https://www.linkedin.com/in/anna-sundstr%C3%B6m/
+    yaml_id: gdm-anna-sundstrom
+  Anne Temin:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Övik Energi AB
+    origin: profil
+    score: 80
+    slug: anne-temin-a4349416
+    title: Talare GTC 2025 (Framtidens elnät)
+    url: https://www.linkedin.com/in/anne-temin-a4349416/
+    yaml_id: gtc-anne-temin
+  Anton Már Egilsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte, verifierad mot profil
+    org: Syndis AB
+    origin: post
+    score: 70
+    slug: anton-már-egilsson-948a3927
+    title: VD och styrelseordförande
+    url: https://www.linkedin.com/in/anton-m%C3%A1r-egilsson-948a3927/
+    yaml_id: syndis-anton-egilsson
+  Bengt Berglund:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: XLENT Sundsvall AB
+    origin: profil
+    score: 90
+    slug: berglundbengt
+    title: Kontaktperson Sundsvall
+    url: https://www.linkedin.com/in/berglundbengt/
+    yaml_id: xlent-bengt-berglund
+  Bobo Häggström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Not Not Consulting AB
+    origin: profil
+    score: 90
+    slug: bobo-häggström-51b32311
+    title: Utvecklare / styrelseledamot
+    url: https://www.linkedin.com/in/bobo-h%C3%A4ggstr%C3%B6m-51b32311/
+    yaml_id: dtt-bobo-haggstrom
+  Christer Abrahamsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Crestit IT AB
+    origin: profil
+    score: 90
+    slug: christer-abrahamsson-80466357
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/christer-abrahamsson-80466357/
+    yaml_id: crestit-christer-abrahamsson
+  Christian Dempe:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort stämmer inte
+    org: CoreIT AB
+    origin: profil
+    score: 70
+    slug: christian-dempe-38742b8a
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/christian-dempe-38742b8a/
+    yaml_id: coreit-christian-dempe
+  Christian Holmstedt:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Telia Cygate AB
+    origin: profil
+    score: 90
+    slug: christian-holmstedt-5a6768184
+    title: Cybersäkerhetsspecialist
+    url: https://www.linkedin.com/in/christian-holmstedt-5a6768184/
+    yaml_id: cygate-christian-holmstedt
+  Christopher Sundström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 90
+    slug: christopher-sundström-17235157
+    title: Kundteamschef
+    url: https://www.linkedin.com/in/christopher-sundstr%C3%B6m-17235157/
+    yaml_id: gdm-christopher-sundstrom
+  Daniel Kjellqvist:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Milsvida AB
+    origin: profil
+    score: 90
+    slug: danielkjellqvist
+    title: Styrelseordförande och vice VD
+    url: https://www.linkedin.com/in/danielkjellqvist/
+    yaml_id: milsvida-daniel-kjellqvist
+  Daniel Stegeby:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Telia Cygate AB
+    origin: profil
+    score: 90
+    slug: daniel-stegeby-4ba2068
+    title: Kontorsansvarig & projektledare, Cygate Sundsvall
+    url: https://www.linkedin.com/in/daniel-stegeby-4ba2068/
+    yaml_id: cygate-daniel-stegeby
+  David Sandgren:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Nordlo Sundsvall AB
+    origin: profil
+    score: 80
+    slug: david-sandgren-5b665618
+    title: Medgrundare N62 IT Solutions / extern vice VD Nordlo Sundsvall AB
+    url: https://www.linkedin.com/in/david-sandgren-5b665618/
+    yaml_id: nordlo-david-sandgren
+  David Wiklund:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Synetics Consulting AB
+    origin: profil
+    score: 90
+    slug: david-wiklund-770ab4b0
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/david-wiklund-770ab4b0/
+    yaml_id: synetics-david-wiklund
+  Edwin Dellkrans:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Fostira Webb & Consulting AB
+    origin: profil
+    score: 80
+    slug: edwin-dellkrans
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/edwin-dellkrans/
+    yaml_id: fostira-edwin-dellkrans
+  Ellen Engström:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Visionite AB
+    origin: profil
+    score: 110
+    slug: ellen-engström-bbb29115a
+    title: Affärschef
+    url: https://www.linkedin.com/in/ellen-engstr%C3%B6m-bbb29115a/
+    yaml_id: visionite-ellen-engstrom
+  Emmeli Gustafsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Region Västernorrland
+    origin: profil
+    score: 100
+    slug: emmeli-gustafsson-82b16541
+    title: Tf. Enhetschef IT Gemensamma funktioner
+    url: https://www.linkedin.com/in/emmeli-gustafsson-82b16541/
+    yaml_id: rvn-emmeli-gustafsson
+  Erika Hällström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Bron Innovation AB
+    origin: profil
+    score: 70
+    slug: erikahallstrom
+    title: Projektledare
+    url: https://www.linkedin.com/in/erikahallstrom/
+    yaml_id: bron-erika-hallstrom
+  Felicia Östlund:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Sogeti Sverige AB
+    origin: profil
+    score: 80
+    slug: felicia-östlund-80601892
+    title: Team Manager & Talent Acquisition, Sundsvall
+    url: https://www.linkedin.com/in/felicia-%C3%B6stlund-80601892/
+    yaml_id: sogeti-felicia-ostlund
+  Fredrik Ahlmark:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Bron Innovation AB
+    origin: profil
+    score: 110
+    slug: fredrikahlmark
+    title: Projektledare
+    url: https://www.linkedin.com/in/fredrikahlmark/
+    yaml_id: bron-fredrik-ahlmark
+  Fredrik Almén:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Nordlo Group AB
+    origin: profil
+    score: 70
+    slug: fredrik-almén-ab883a
+    title: Koncernchef Nordlo / styrelseordförande Nordlo Sundsvall
+    url: https://www.linkedin.com/in/fredrik-alm%C3%A9n-ab883a/
+    yaml_id: nordlo-fredrik-almen
+  Fredrik Linde:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Advanced Cognitive Systems AB
+    origin: profil
+    score: 90
+    slug: fredrik-linde-ab809383
+    title: Grundare Dragon Tech Talk / IT-arkitekt
+    url: https://www.linkedin.com/in/fredrik-linde-ab809383/
+    yaml_id: dtt-fredrik-linde
+  Fredrik Möllerstrand:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Knowit Solutions
+    origin: profil
+    score: 90
+    slug: fredrikmollerstrand
+    title: (ej angiven på LinkedIn-post) - medverkade i webinar om AI-agenter
+    url: https://www.linkedin.com/in/fredrikmollerstrand/
+    yaml_id: knowit-fredrik-mollerstrand
+  Gert Söderberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Arkaden Konsult AB
+    origin: profil
+    score: 90
+    slug: gert-söderberg-91201720
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/gert-s%C3%B6derberg-91201720/
+    yaml_id: arkaden-gert-soderberg
+  Hampus Fröjdholm:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Knowit Norrland / Knowit Solutions Mitt
+    origin: profil
+    score: 90
+    slug: hampus-fröjdholm-98b1a313a
+    title: AI Tech Lead
+    url: https://www.linkedin.com/in/hampus-fr%C3%B6jdholm-98b1a313a/
+    yaml_id: knowit-hampus-frojholm
+  Hanna Jonzon:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Sundsvalls kommun
+    origin: profil
+    score: 110
+    slug: hannajonzon
+    title: Digital strateg
+    url: https://www.linkedin.com/in/hannajonzon/
+    yaml_id: kommun-hanna-jonzon
+  Hanna Linderstål:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: EARHART Business Protection Agency
+    origin: profil
+    score: 90
+    slug: hanna-linderstal
+    title: Senior cybersecurity advisor, keynotetalare GTC 2025
+    url: https://www.linkedin.com/in/hanna-linderstal/
+    yaml_id: gtc-hanna-linderstal
+  Hanna Wallin:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Bron Innovation AB
+    origin: profil
+    score: 110
+    slug: hannawallinskan
+    title: Innovationsledare
+    url: https://www.linkedin.com/in/hannawallinskan/
+    yaml_id: bron-hanna-wallin
+  Helena Carell:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: SSG (SecureLink Group)
+    origin: profil
+    score: 90
+    slug: helena-carell-b7691a12a
+    title: Head of Internationalisation & Compliance
+    url: https://www.linkedin.com/in/helena-carell-b7691a12a/
+    yaml_id: dtt-helena-carell
+  Håkan Silfvernagel:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Azure User Group Sweden
+    origin: profil
+    score: 70
+    slug: hakansilfvernagel
+    title: Grundare Azure User Group Sweden / Microsoft MVP (AI)
+    url: https://www.linkedin.com/in/hakansilfvernagel/
+    yaml_id: azureug-hakan-silfvernagel
+  Ida Strömgren:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Visionite AB
+    origin: profil
+    score: 110
+    slug: ida-strömgren-36457b4a
+    title: VD Visionite AB
+    url: https://www.linkedin.com/in/ida-str%C3%B6mgren-36457b4a/
+    yaml_id: visionite-ida-stromgren
+  Jan Heder:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Kvadrat
+    origin: profil
+    score: 80
+    slug: jan-heder-8095989
+    title: Uppdragsledare
+    url: https://www.linkedin.com/in/jan-heder-8095989/
+    yaml_id: kvadrat-jan-heder
+  Jan Henrik Berggren:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Not Not Consulting AB
+    origin: profil
+    score: 90
+    slug: henrikberggren
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/henrikberggren/
+    yaml_id: notnot-jan-henrik-berggren
+  Jan Jutbo:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 80
+    slug: jan-jutbo-bb083643
+    title: Försäljning & Marknad
+    url: https://www.linkedin.com/in/jan-jutbo-bb083643/
+    yaml_id: gdm-jan-jutbo
+  Jan Lundgren:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Mittuniversitetet
+    origin: profil
+    score: 90
+    slug: jan-lundgren-656b196
+    title: 'Talare GTC 2025 (Workshop: Fortsätt din AI-resa)'
+    url: https://www.linkedin.com/in/jan-lundgren-656b196/
+    yaml_id: miu-jan-lundgren
+  Jari Koponen:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Sundsvalls kommun
+    origin: profil
+    score: 100
+    slug: jari-koponen-23891829
+    title: IT-strateg och programansvarig
+    url: https://www.linkedin.com/in/jari-koponen-23891829/
+    yaml_id: kommun-jari-koponen
+  Jenny Dunder:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Kvadrat
+    origin: profil
+    score: 80
+    slug: jenny-dunder
+    title: Tjänstedesigner, projektledare, verksamhetsutvecklare
+    url: https://www.linkedin.com/in/jenny-dunder/
+    yaml_id: kvadrat-jenny-dunder
+  Jenny Sofie Koch:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: XLENT Sundsvall AB
+    origin: profil
+    score: 110
+    slug: jenny-koch-b61529140
+    title: Styrelsesuppleant XLENT Sundsvall AB
+    url: https://www.linkedin.com/in/jenny-koch-b61529140/
+    yaml_id: xlent-jenny-koch
+  Jens Altbäck:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Milsvida AB
+    origin: profil
+    score: 90
+    slug: jensaltback
+    title: VD
+    url: https://www.linkedin.com/in/jensaltback/
+    yaml_id: milsvida-jens-altback
+  Joakim Jardenberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Volvo Group
+    origin: profil
+    score: 90
+    slug: jardenberg
+    title: Keynotetalare GTC 2025 ("Adopt a Hacker's Mindset")
+    url: https://www.linkedin.com/in/jardenberg/
+    yaml_id: gtc-joakim-jardenberg
+  Joakim Jormelin:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Knowit Experience Norrland AB
+    origin: profil
+    score: 80
+    slug: joakimjormelin
+    title: VD Knowit Experience Norrland AB
+    url: https://www.linkedin.com/in/joakimjormelin/
+    yaml_id: knowit-joakim-jormelin
+  Johan Stenborg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Bron Innovation AB
+    origin: profil
+    score: 110
+    slug: johan-stenborg-683b196
+    title: Projektledare
+    url: https://www.linkedin.com/in/johan-stenborg-683b196/
+    yaml_id: bron-johan-stenborg
+  Johannes Lindén:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort
+    org: Kvadrat
+    origin: profil
+    score: 90
+    slug: jolin1337
+    title: AI-utvecklare
+    url: https://www.linkedin.com/in/jolin1337/
+    yaml_id: dtt-johannes-linden
+  Johnny Leijding:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: GoLive Consulting AB
+    origin: profil
+    score: 90
+    slug: johnny-leijding-46060aa8
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/johnny-leijding-46060aa8/
+    yaml_id: golive-johnny-leijding
+  Jonah Andersson:
+    found_at: '2026-11-19'
+    match: namn, organisation, titel
+    org: Eficode
+    origin: profil
+    score: 100
+    slug: jonahandersson
+    title: Grundare Azure User Group Sweden / Microsoft MVP (AI)
+    url: https://www.linkedin.com/in/jonahandersson/
+    yaml_id: azureug-jonah-andersson
+  Jonas Bylund:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Region Västernorrland
+    origin: profil
+    score: 90
+    slug: jonas-bylund-77756a27
+    title: Digitaliseringsdirektör
+    url: https://www.linkedin.com/in/jonas-bylund-77756a27/
+    yaml_id: rvn-jonas-bylund
+  Jonas Jerfsten:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Synetics Consulting AB
+    origin: profil
+    score: 90
+    slug: jerfsten
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/jerfsten/
+    yaml_id: synetics-jonas-jerfsten
+  Jonas Petersson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Not Not Consulting AB
+    origin: profil
+    score: 90
+    slug: jonas-petersson-97212926
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/jonas-petersson-97212926/
+    yaml_id: notnot-jonas-petersson
+  Jonatan Stenmark:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte, verifierad mot profil
+    org: Orange Cyberdefense Sweden AB
+    origin: post
+    score: 90
+    slug: jonatan-stenmark-70a3b499
+    title: Cyber Security Architect
+    url: https://www.linkedin.com/in/jonatan-stenmark-70a3b499/
+    yaml_id: dtt-jonatan-stenmark
+  Josefin Johansson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Visionite AB
+    origin: profil
+    score: 110
+    slug: josefinjohansson
+    title: Affärschef
+    url: https://www.linkedin.com/in/josefinjohansson/
+    yaml_id: visionite-josefin-johansson
+  Jörgen Terner:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: IT-Entreprenörerna Sverige AB
+    origin: profil
+    score: 70
+    slug: jörgen-terner-7007a61
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/j%C3%B6rgen-terner-7007a61/
+    yaml_id: itentre-jorgen-terner
+  Karin Ljusner:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 110
+    slug: karin-ljusner-59577769
+    title: HR-chef
+    url: https://www.linkedin.com/in/karin-ljusner-59577769/
+    yaml_id: gdm-karin-ljusner
+  Katarina Lindblad Gidlund:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Mittuniversitetet
+    origin: profil
+    score: 90
+    slug: katarina-l-gidlund-72888b27
+    title: Talare GTC 2025 ("Vad är good tech?")
+    url: https://www.linkedin.com/in/katarina-l-gidlund-72888b27/
+    yaml_id: miu-katarina-gidlund
+  Kent Bertilsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Mittuniversitetet
+    origin: profil
+    score: 90
+    slug: kentbertilsson
+    title: Talare GTC 2025 (Framtidens elnät)
+    url: https://www.linkedin.com/in/kentbertilsson/
+    yaml_id: miu-kent-bertilsson
+  Kent Lundin:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Synetics Consulting AB
+    origin: profil
+    score: 80
+    slug: kent-lundin-23541422
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/kent-lundin-23541422/
+    yaml_id: synetics-kent-lundin
+  Ketil Sletbakk:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 90
+    slug: ketilsletbakk
+    title: Ekonomi & HR
+    url: https://www.linkedin.com/in/ketilsletbakk/
+    yaml_id: gdm-ketil-sletbakk
+  Knut Anders Fredrik Olsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: XLENT Sundsvall AB
+    origin: profil
+    score: 100
+    slug: fredrik-olsson-7a976094
+    title: Styrelseordförande (Bolagsverket-registrering) XLENT Sundsvall AB
+    url: https://www.linkedin.com/in/fredrik-olsson-7a976094/
+    yaml_id: xlent-knut-olsson
+  Kåre Nordström:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte, verifierad mot profil
+    org: Orange Cyberdefense Sweden AB
+    origin: post
+    score: 90
+    slug: kåre-nordström-0526529
+    title: VD Orange Cyberdefense Sweden
+    url: https://www.linkedin.com/in/k%C3%A5re-nordstr%C3%B6m-0526529/
+    yaml_id: ocd-kare-nordstrom
+  Lars Markström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Kvadrat Sundsvall AB
+    origin: profil
+    score: 70
+    slug: larsmarkstrom
+    title: VD Kvadrat Sundsvall
+    url: https://www.linkedin.com/in/larsmarkstrom/
+    yaml_id: kvadrat-lars-markstrom
+  Lars Persson Skandevall:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Bron Innovation AB
+    origin: profil
+    score: 110
+    slug: lars-persson-skandevall
+    title: VD/CEO Bron Innovation
+    url: https://www.linkedin.com/in/lars-persson-skandevall/
+    yaml_id: bron-lars-skandevall
+  Lina Johanna Hed:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: XLENT Sundsvall AB
+    origin: profil
+    score: 110
+    slug: lina-hed-26003b6
+    title: Styrelseledamot XLENT Sundsvall AB
+    url: https://www.linkedin.com/in/lina-hed-26003b6/
+    yaml_id: xlent-lina-hed
+  Magnus Krantz:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Swedish Connection AB
+    origin: profil
+    score: 80
+    slug: magnus-krantz-a0b6508
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/magnus-krantz-a0b6508/
+    yaml_id: swconn-magnus-krantz
+  Maja Sigfeldt:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte, verifierad mot profil
+    org: Mittuniversitetet
+    origin: post
+    score: 70
+    slug: maja-sigfeldt-26a511301
+    title: Student/praktikant, medarrangör Dragon Tech Talk
+    url: https://www.linkedin.com/in/maja-sigfeldt-26a511301/
+    yaml_id: dtt-maja-sigfeldt
+  Malin Thelin:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Bron Innovation AB
+    origin: profil
+    score: 100
+    slug: malin-thelin-88a388b2
+    title: Kommunikatör
+    url: https://www.linkedin.com/in/malin-thelin-88a388b2/
+    yaml_id: bron-malin-thelin
+  Marcus Matteby:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Sundsvalls kommun
+    origin: profil
+    score: 100
+    slug: marcus-matteby
+    title: Avdelningschef Digitalisering och IT / IT-direktör / CDO-CIO
+    url: https://www.linkedin.com/in/marcus-matteby/
+    yaml_id: kommun-marcus-matteby
+  Marcus Molin:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 90
+    slug: marcus-molin-2b7564235
+    title: Kundteamschef
+    url: https://www.linkedin.com/in/marcus-molin-2b7564235/
+    yaml_id: gdm-marcus-molin
+  Marielle Hagström:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Region Västernorrland
+    origin: profil
+    score: 100
+    slug: marielle-hagström-0b861541
+    title: Enhetschef IT Användarstöd
+    url: https://www.linkedin.com/in/marielle-hagstr%C3%B6m-0b861541/
+    yaml_id: rvn-marielle-hagstrom
+  Markus Flyborg:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Sundsvalls kommun
+    origin: profil
+    score: 80
+    slug: markus-flyborg
+    title: Lösningsarkitekt
+    url: https://www.linkedin.com/in/markus-flyborg/
+    yaml_id: kommun-markus-flyborg
+  Mats Egland:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: IT-Entreprenörerna Sverige AB
+    origin: profil
+    score: 90
+    slug: mats-egland-91860559
+    title: Styrelseledamot och vice VD
+    url: https://www.linkedin.com/in/mats-egland-91860559/
+    yaml_id: itentre-mats-egland
+  Mats Funning:
+    found_at: '2026-11-19'
+    match: namn, organisation, titel, ort, verifierad mot profil
+    org: Kvadrat
+    origin: post
+    score: 110
+    slug: mats-funning-509b4985
+    title: IT-arkitekt
+    url: https://www.linkedin.com/in/mats-funning-509b4985/
+    yaml_id: kvadrat-mats-funning
+  Mattias Larsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Swedish Connection AB
+    origin: profil
+    score: 90
+    slug: mattias-larsson-2324797a
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/mattias-larsson-2324797a/
+    yaml_id: swconn-mattias-larsson
+  Mattias O’Nils:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: STC Forskningscenter (Mittuniversitetet)
+    origin: profil
+    score: 110
+    slug: mattias-o-nils-2b93a82
+    title: Professor och institutionschef
+    url: https://www.linkedin.com/in/mattias-o-nils-2b93a82/
+    yaml_id: stc-mattias-onils
+  Melinda Ulin:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Visionite AB
+    origin: profil
+    score: 80
+    slug: melinda-ulin
+    title: Teamchef
+    url: https://www.linkedin.com/in/melinda-ulin/
+    yaml_id: visionite-melinda-ulin
+  Mikael Gidlund:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort
+    org: Mittuniversitetet
+    origin: profil
+    score: 90
+    slug: mikael-gidlund-1134955
+    title: Forskare, talare GTC 2025 (Cybersäkerhet inom industriell IoT)
+    url: https://www.linkedin.com/in/mikael-gidlund-1134955/
+    yaml_id: miu-mikael-gidlund
+  Mikael Nordlund:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Yrkesmästaren - IT-teknik i Sundsvall AB
+    origin: profil
+    score: 90
+    slug: mikael-nordlund-95a02338
+    title: Kontaktperson / IT-konsult
+    url: https://www.linkedin.com/in/mikael-nordlund-95a02338/
+    yaml_id: yrkesmastaren-mikael-nordlund
+  Niclas Norberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: N62 IT Solutions (fd)
+    origin: profil
+    score: 110
+    slug: niclas-norberg-27a9623
+    title: Delägare N62 IT Solutions
+    url: https://www.linkedin.com/in/niclas-norberg-27a9623/
+    yaml_id: nordlo-niclas-norberg
+  Niklas Hagberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 110
+    slug: niklas-hagberg-1b66a121
+    title: AI & Innovation
+    url: https://www.linkedin.com/in/niklas-hagberg-1b66a121/
+    yaml_id: gdm-niklas-hagberg
+  Ola Holmgren:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Crestit IT AB
+    origin: profil
+    score: 110
+    slug: oholmgren
+    title: VD
+    url: https://www.linkedin.com/in/oholmgren/
+    yaml_id: crestit-ola-holmgren
+  Olov Lövbom:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, verifierad mot profil
+    org: Hockeyfy
+    origin: post
+    score: 100
+    slug: olov-lövbom-b6ba24204
+    title: Grundare
+    url: https://www.linkedin.com/in/olov-l%C3%B6vbom-b6ba24204/
+    yaml_id: hockeyfy-olov-lovbom
+  Patrik Jonasson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte, verifierad mot profil
+    org: Syndis AB
+    origin: post
+    score: 70
+    slug: patrikjonasson
+    title: Extern vice VD
+    url: https://www.linkedin.com/in/patrikjonasson/
+    yaml_id: syndis-patrik-jonasson
+  Per Bernhardsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Kvadrat
+    origin: profil
+    score: 90
+    slug: perbernhardsson
+    title: Systemdesigner, javautvecklare
+    url: https://www.linkedin.com/in/perbernhardsson/
+    yaml_id: kvadrat-per-bernhardsson
+  Per Söderberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort, verifierad mot profil
+    org: Arkaden Konsult AB
+    origin: post
+    score: 110
+    slug: persöderberg
+    title: Extern VD
+    url: https://www.linkedin.com/in/pers%C3%B6derberg/
+    yaml_id: arkaden-per-soderberg
+  Pernilla Lindberg:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort stämmer inte
+    org: Kvadrat
+    origin: profil
+    score: 70
+    slug: pernilla-lindberg-6514881
+    title: Senior leader, digital transformation
+    url: https://www.linkedin.com/in/pernilla-lindberg-6514881/
+    yaml_id: kvadrat-pernilla-lindberg
+  Peter Bruinsma:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Kvadrat
+    origin: profil
+    score: 90
+    slug: peterbruinsma
+    title: Systemanalytiker och arkitekt (prestanda)
+    url: https://www.linkedin.com/in/peterbruinsma/
+    yaml_id: kvadrat-peter-bruinsma
+  Peter Larsson:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Orange Cyberdefense Sweden AB
+    origin: profil
+    score: 80
+    slug: peterlarsson2
+    title: Talare GTC 2025 (Cybersäkerhet inom industriell IoT)
+    url: https://www.linkedin.com/in/peterlarsson2/
+    yaml_id: miu-peter-larsson
+  Petra Söderberg:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Bron Innovation AB
+    origin: profil
+    score: 80
+    slug: petra-soderberg
+    title: Projektledare
+    url: https://www.linkedin.com/in/petra-soderberg/
+    yaml_id: bron-petra-soderberg
+  Pontus Johansson:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Swedish Connection AB
+    origin: profil
+    score: 90
+    slug: pontus-johansson-a883552a
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/pontus-johansson-a883552a/
+    yaml_id: swconn-pontus-johansson
+  Sandra Abremark:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Knowit Norrland / Knowit Solutions Mitt
+    origin: profil
+    score: 100
+    slug: sandraabremark
+    title: Konsultchef
+    url: https://www.linkedin.com/in/sandraabremark/
+    yaml_id: knowit-sandra-abremark
+  Sanna Grannas:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Avoki
+    origin: profil
+    score: 70
+    slug: sannagrannas
+    title: Moderator GTC 2025
+    url: https://www.linkedin.com/in/sannagrannas/
+    yaml_id: gtc-sanna-grannas
+  Sara Ingvarsson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Knowit Solutions
+    origin: profil
+    score: 90
+    slug: sara-ingvarsson-9572b72
+    title: (ej angiven på LinkedIn-post) - medverkade i webinar om AI-agenter
+    url: https://www.linkedin.com/in/sara-ingvarsson-9572b72/
+    yaml_id: knowit-sara-ingvarsson
+  Sara Westin:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort stämmer inte
+    org: Kvadrat
+    origin: profil
+    score: 70
+    slug: sarawestin
+    title: Scrummaster, produktägare, testledare
+    url: https://www.linkedin.com/in/sarawestin/
+    yaml_id: kvadrat-sara-westin
+  Sebastian Bader:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: STC Forskningscenter (Mittuniversitetet)
+    origin: profil
+    score: 90
+    slug: sebastian-bader-909771113
+    title: Forskare
+    url: https://www.linkedin.com/in/sebastian-bader-909771113/
+    yaml_id: stc-sebastian-bader
+  Sebastian Hedblom:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Visionite AB
+    origin: profil
+    score: 80
+    slug: sebastian-hedblom-934750104
+    title: Bid Manager
+    url: https://www.linkedin.com/in/sebastian-hedblom-934750104/
+    yaml_id: visionite-sebastian-hedblom
+  Sofia Näslund:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Region Västernorrland
+    origin: profil
+    score: 110
+    slug: sofia-näslund-9614641a3
+    title: IT Teamledare Test
+    url: https://www.linkedin.com/in/sofia-n%C3%A4slund-9614641a3/
+    yaml_id: rvn-sofia-naslund
+  Stefan Forsström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Mittuniversitetet
+    origin: profil
+    score: 90
+    slug: stefanforsstrom
+    title: Talare GTC 2025 (AI-verktyg för produktivitet)
+    url: https://www.linkedin.com/in/stefanforsstrom/
+    yaml_id: miu-stefan-forsstrom
+  Susanne Larsson Byström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Swedish Connection AB
+    origin: profil
+    score: 90
+    slug: susanne-larsson-byström-42242611
+    title: VD och styrelseordförande
+    url: https://www.linkedin.com/in/susanne-larsson-bystr%C3%B6m-42242611/
+    yaml_id: swconn-susanne-larsson-bystrom
+  Sverker Svärdby:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Sleipner Robotics AB
+    origin: profil
+    score: 70
+    slug: sverkersvardby
+    title: Grundare och VD
+    url: https://www.linkedin.com/in/sverkersvardby/
+    yaml_id: sleipner-sverker-svardby
+  Teodor Wickman:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Pro&Pro
+    origin: profil
+    score: 110
+    slug: teodor-wickman-6a3465175
+    title: Managementkonsult
+    url: https://www.linkedin.com/in/teodor-wickman-6a3465175/
+    yaml_id: propro-teodor-wickman
+  Therese Nordling:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort stämmer inte
+    org: Kvadrat
+    origin: profil
+    score: 70
+    slug: therese-nordling-6190151bb
+    title: Projektledning/-styrning, arkitekt, mentor
+    url: https://www.linkedin.com/in/therese-nordling-6190151bb/
+    yaml_id: kvadrat-therese-nordling
+  Thomas Bodén:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Sogeti Sverige AB
+    origin: profil
+    score: 110
+    slug: thomas-bodén-3702814b
+    title: Account Executive, Sundsvall
+    url: https://www.linkedin.com/in/thomas-bod%C3%A9n-3702814b/
+    yaml_id: sogeti-thomas-boden
+  Thomas Åslin:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Fostira Webb & Consulting AB
+    origin: profil
+    score: 90
+    slug: thomas-åslin-240360126
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/thomas-%C3%A5slin-240360126/
+    yaml_id: fostira-thomas-aslin
+  Tilde Granrud:
+    found_at: '2026-11-19'
+    match: namn, organisation
+    org: Bron Innovation AB
+    origin: profil
+    score: 80
+    slug: tilde-granrud-b4a7aa24a
+    title: Kommunikatör
+    url: https://www.linkedin.com/in/tilde-granrud-b4a7aa24a/
+    yaml_id: bron-tilde-granrud
+  Tomas Govenius:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Soulmate
+    origin: profil
+    score: 90
+    slug: tomas-govenius-54bb3a82
+    title: Konsult
+    url: https://www.linkedin.com/in/tomas-govenius-54bb3a82/
+    yaml_id: soulmate-tomas-govenius
+  Tomas Åberg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort
+    org: Aderian GDM (fd GDM Konsult AB)
+    origin: profil
+    score: 110
+    slug: tomas-åberg-910ba861
+    title: Kundteam
+    url: https://www.linkedin.com/in/tomas-%C3%A5berg-910ba861/
+    yaml_id: gdm-tomas-aberg
+  Tommy Fjellström:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Synetics Consulting AB
+    origin: profil
+    score: 90
+    slug: tommy-fjellström-2368984
+    title: Styrelseledamot
+    url: https://www.linkedin.com/in/tommy-fjellstr%C3%B6m-2368984/
+    yaml_id: synetics-tommy-fjellstrom
+  Tony Mc Carrick:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel, ort stämmer inte
+    org: Atea Sverige AB
+    origin: profil
+    score: 90
+    slug: tony-mc-carrick-199b9b3b
+    title: Strategisk rådgivare inom AI
+    url: https://www.linkedin.com/in/tony-mc-carrick-199b9b3b/
+    yaml_id: gtc25-tony-mc-carrick
+  Ulf Krutrök:
+    found_at: '2026-11-18'
+    match: namn, organisation, ort
+    org: Sundsvalls Datakonsulter SDK AB
+    origin: profil
+    score: 90
+    slug: ulf-krutrök-09949717
+    title: Styrelseordförande
+    url: https://www.linkedin.com/in/ulf-krutr%C3%B6k-09949717/
+    yaml_id: sdk-ulf-krutrok
+  Veronica Löfberg:
+    found_at: '2026-11-18'
+    match: namn, organisation
+    org: Sogeti Sverige AB
+    origin: profil
+    score: 80
+    slug: veronica-löfberg-5549bb47
+    title: Ansvarig för Sundsvallsregionen (fd Regionchef Norr)
+    url: https://www.linkedin.com/in/veronica-l%C3%B6fberg-5549bb47/
+    yaml_id: sogeti-veronica-lofberg
+  Viktor Döhlen:
+    found_at: '2026-11-19'
+    match: namn, organisation, ort stämmer inte
+    org: Mittuniversitetet
+    origin: profil
+    score: 70
+    slug: viktor-döhlen-75003644
+    title: Talare GTC 2025 (Framtidens elnät)
+    url: https://www.linkedin.com/in/viktor-d%C3%B6hlen-75003644/
+    yaml_id: miu-viktor-dohlen
+  William Sonesson:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Hockeyfy
+    origin: profil
+    score: 100
+    slug: william-sonesson-424069359
+    title: Grundare
+    url: https://www.linkedin.com/in/william-sonesson-424069359/
+    yaml_id: hockeyfy-william-sonesson
+  Zeth Borg:
+    found_at: '2026-11-18'
+    match: namn, organisation, titel
+    org: Region Västernorrland
+    origin: profil
+    score: 100
+    slug: zeth-borg-00b15429
+    title: Enhetschef, Enheten för IT Vårdtjänster
+    url: https://www.linkedin.com/in/zeth-borg-00b15429/
+    yaml_id: rvn-zeth-borg

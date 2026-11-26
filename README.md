@@ -9,12 +9,21 @@ Körs på [Neon](https://neon.com) (Lakebase Postgres) i EU-regionen.
 
 ```
 data/           Frölistan (YAML) + SCB-statistik
-  sundsvall-it-people.yaml    140 namngivna personer med källor
+  sundsvall-it-people.yaml    230 namngivna personer med källor
   employment-history.yaml      Anställningshistorik i CV-format (kuraterad)
+  linkedin-slugs.yaml      Sökträffar (slug + poäng + matchning)
+  linkedin-approved.yaml   Manuellt godkända undantag, med bevis i "reason"
+  linkedin-unresolved.yaml Personer som saknar säker LinkedIn-profil ännu
 db/             Applikationens datalager
   schema.sql      Tabeller, vyer, GDPR-funktioner
   import_from_yaml.py  Importerar frölistan + anställningshistorik (idempotent)
   extract_employment_candidates.py  Kandidater ur notes (halvautomatiskt)
+  scrape_linkedin_profiles.py  LinkedIn-profiler -> data/linkedin-profiles.yaml
+  build_linkedin_relations.py  Profiler -> data/linkedin-relations.yaml
+  find_linkedin_profiles.py  Söker LinkedIn-länkar för personer som saknar dem
+  verify_linkedin_slugs.py  Kontrollerar att hittade profiler är rätt person
+  rescore_linkedin_profiles.py  Räknar om träffar mot profilens egen text
+  apply_linkedin_slugs.py  Skriver in länkarna i frölistan + databasen
   regenerate_people_yaml.py  Skriver om people:-sektionen i YAML ur databasen
   migrate.sh / backup.sh / restore.sh  Drift
   queries.sql     Driftfrågor
@@ -81,6 +90,59 @@ python db/extract_employment_candidates.py   # kandidater ur notes att granska
 npm run db:import                            # idempotent import av båda filerna
 ```
 
+## LinkedIn-länkar
+
+Varje person ska ha en **rätt** LinkedIn-länk - en som pekar på just den
+personens profil. Fel länk är värre än ingen: den leder till en helt
+annan person.
+
+Flödet är tre steg:
+
+```bash
+npm run db:linkedin:find     # 1. sök upp profiler för personer som saknar dem
+npm run db:linkedin:verify   # 2. kontrollera att varje profil är rätt person
+npm run db:linkedin:apply    # 3. skriv in länkarna i frölistan + databasen
+```
+
+**Sökningen** (`db/find_linkedin_profiles.py`) frågar Exa (webbsökning)
+per person och matchar träffen mot profilens *eget* headline - namnet
+måste stämma där, inte bara nämnas i brödtexten. Organisation, titel och
+ort väger in. En träff som inte går att verifiera skrivs inte ut.
+
+**Verifieringen** (`db/verify_linkedin_slugs.py`) hämtar varje profil och
+kontrollerar att profilens headline bär personens namn. Det är steget som
+fångar fällan: en LinkedIn-post från ett *bolag* har bolagets slug i
+URL:en (`/posts/bron-innovation_...`), och utan verifiering blir
+"personen" till företaget.
+
+`db/rescore_linkedin_profiles.py` gör den strängare varianten: den
+räknar om varje träff mot profilens **egna text** och kräver att
+organisationen kan identifieras i headlinet eller i en roll markerad
+`(Current)` - annars i brödtexten tillsammans med en stämande titel.
+Profiler som inte klarar det tas bort ur `data/linkedin-slugs.yaml` med
+`--apply`: hellre en lucka än en felaktig länk.
+
+Undantag granskas för hand och dokumenteras i
+`data/linkedin-approved.yaml`. Varje post där har ett `reason`-fält med
+beviset - t.ex. att en styrelsepost inte syns i en headline, eller att
+titeln är översatt mellan svenska och engelska. De skyddas från
+borttagning av `--apply` och vinner över sökresultaten vid inläggning.
+
+Personer som **fortfarande saknar** en säker LinkedIn-profil finns i
+`data/linkedin-unresolved.yaml`, med den bekräftade organisationen och
+de kandidater som rensats bort. Syftet är att nästa körning inte ska
+göra om samma arbete - och att en lucka ska vara medveten, inte glömd.
+
+**Inläggningen** (`db/apply_linkedin_slugs.py`) skriver in länken i
+frölistan (YAML) och speglar den till databasen: `person.linkedin_slug`,
+`extra->>'linkedin_urn'` och en rad i `person_source` - så den syns som
+källa i appen. Länkarna normaliseras till
+`https://www.linkedin.com/in/<slug>/` - `se.linkedin.com`, `/sv` och
+URL-kodade tecken plockas bort, så samma person har en och samma länk.
+
+I appen visas länken som **"in LinkedIn"** på personkortet och i
+detaljvyn.
+
 ## Personer
 
 Sidan **/personer** (tidigare `/kandidater` - gamla länkar redirectar dit)
@@ -91,7 +153,7 @@ dubblettpanel och detaljvy per person.
 
 Knappen **"＋ Lägg till person"** lägger in en person som inte finns i
 YAML-importen - t.ex. någon vi träffat på ett samtal eller som en
-namnkunnig tipsat om. Endast namnet är obligatoriskt; titel,
+namnkunnig tipsat om. Förnamn och efternamn är obligatoriska; titel,
 organisation, ort, senioritet, kontaktuppgifter, LinkedIn, kompetenser
 och anteckningar fylls i när vi vet mer.
 
@@ -110,6 +172,28 @@ gör följande:
 
 Reningen av inmatningen ligger i `src/nuxt/shared/utils/candidate.ts` så
 att samma regler gäller i webbläsaren och i CLI:er.
+
+### Markera flera personer som ej aktuella
+
+Rutan längst upp i varje personkort markerar kandidaten. Markera flera och
+tryck **"⏸ Markera ej aktuella"** i fältet längst ner - hela gänget parkas
+med **samma skäl** och **samma datum för genomgång** i en enda satsning.
+"Markera alla synliga" markerar hela den aktuella fliken.
+
+API:t är `PATCH /api/potential-bulk` (kräver adminsession):
+
+```json
+{
+  "person_ids": ["<uuid>", "<uuid>"],
+  "is_potential": false,
+  "not_relevant_reason": "Driver eget bolag",
+  "potential_review_at": "2027-05-01"
+}
+```
+
+Uppdateringen sker i en transaktion och loggas i `audit_log` med
+`bulk: true` - en rad per person. Enskild parkering går via
+`PATCH /api/potential`.
 
 ## Dubbletter
 
@@ -141,7 +225,16 @@ via"**. Under varje kontakt står vem mer som känner samma person.
 Chipen **💞 n kända** på personkortet öppnar dialogen där relationerna
 redigeras: lägg till person, sätt styrka, typ ("Kollega", "Styrelsekollega")
 och en anteckning. Samma organisation listas först i väljaren - beslutet är
-alltid människans, ingenting härleds automatiskt ur "samma bolag".
+alltid människans.
+
+**Automatiska, svaga samband (från LinkedIn).** `data/linkedin-relations.yaml`
+innehåller relationer som härleds ur LinkedIn-profiler: samma aktuella
+arbetsgivare (`Arbetskamrat`, styrka 2) eller samma universitet
+(`Studiekamrat`, styrka 1). De är gemensamma - ingen ägare - och har
+`updated_by = 'linkedin-import'`, så att de går att hitta igen och ta bort
+igen. Det är struktursamband, inte kontakter: i konsultmarknaden är många
+"kollegor" egenförsökare anknutna till samma konsultbolag utan att känna
+varandra. Justera styrkan när du vet mer.
 
 **Personer du känner:** fliken **Personer jag känner** på samma sida. Där
 lägger du in kontakter - som kan vara kandidater i registret eller personer
@@ -294,7 +387,7 @@ arkivera). Klienten är en Go-tjänst med två ytor:
 
 | Sida | Innehåll |
 |---|---|
-| `/mail` | Inkorgen - läsa mejl, analysera med AI, godkänna/avvisa åtgärder |
+| `/mail` | Inkorgen - läsa mejl, analysera med AI, godkänna åtgärder eller justera reglerna i en konversation med AI |
 | `/mail/rules` | Regeleditorn |
 
 Utanför mailagentens sidor:
@@ -335,14 +428,54 @@ inloggning (Microsoft device-code) måste göras om när poden skapas om.
 Inloggningen sker från UI:t: `/mail` → välj kontot → "Logga in med Microsoft"
 → mata in koden i webbläsaren.
 
+### Bifogade .eml expanderas till egna mejl
+
+Ett mejl kan bära ett helt annat mejl som bilaga - ett vidarebefordrat
+mejl som sparats som `forward.eml`, eller flera mejl som Outlook packat i
+ett `message/rfc822`-paket. När inkorgen hämtas expanderas sådana bilagor
+automatiskt: varje bifogat mejl läggs in som ett **eget mejl i samma mapp**
+(APPEND), så att det blir ett riktigt mejl.
+
+- Upptäckten sker i `src/go/imap/expand.go` - MIME-delen av mejlet genomsöks
+  rekursivt efter `message/rfc822` och bilagor med filnamnet `.eml`.
+- Kopian märks med `X-Pappa-Expanded-From: <moderpostens UID>`. En moderpost
+  som redan har kopior i mappen expanderas inte igen - samma bilaga läggs
+  alltså inte in varje gång listan hämtas.
+- Eftersom kopiorna är riktiga mejl fungerar hela kedjan på dem: "Processa
+  mejl" analyserar dem, de kan godkännas, arkiveras, flyttas och svaras på.
+- Samtliga bilagor expanderas, inte bara den första. Ett mejl med 15 bifogade
+  mejl ger 15 nya mejl i mappen.
+- Kan inte servern läggas in i (APPEND stängs av) visas bilagorna i listan i
+  stället, som rader utan egen UID. Då går de inte att analysera eller
+  arkivera.
+
 ### Regler
 
 Regeleditorn i UI:t (`/mail/rules`) läser och sparar den riktiga regelfilen:
 `GET /api/v1/rules` returnerar innehållet i `-rules` (i klustret
-`/app/rules.md`), `PUT /api/v1/rules` sparar den. Innehållet valideras
-först - tomt innehåll eller markdown utan regelrubriker avvisas med 400 -
-och den sparade filen används av AI:n direkt, utan omstart.
+`/app/rules/rules.md`, på en PVC), `PUT /api/v1/rules` sparar den. Innehållet
+valideras först - tomt innehåll eller markdown utan regelrubriker avvisas med
+400 - och den sparade filen används av AI:n direkt, utan omstart.
 
 Begränsning: filen ligger i containerns filystem och överlever en
 container-omstart, men inte att poden skapas om. Då går den tillbaka till
 `src/go/rules.md` från imagen.
+
+### Justera reglerna med AI (feedback-loop)
+
+I stället för att bara godkänna eller avvisa ett mejl kan man prata med AI:t
+om vad som inte fungerade. Knappen **💬 Justera med AI** (i granskningsvyn och
+i listan) öppnar en konversation:
+
+1. Användaren skriver vad som var fel - t.ex. "det här ska inte arkiveras".
+2. `POST /api/v1/accounts/{konto}/feedback` skickar frågan till AI:t tillsammans
+   med de nuvarande reglerna, analysen av mejlet och mejlets innehåll.
+3. AI:t svarar och föreslår nya regler i ett markdown-block. Blocket valideras
+   (`rules.ParseMarkdown`) innan det sparas - en regeluppsättning som inte kan
+   tolkas tas inte över, de fungerande reglerna ligger kvar.
+4. Mejlet analyseras om med de nya reglerna, så granskningsvyn visar den nya
+   rekommendationen direkt. Godkännandet kör sedan den nya analysen.
+
+Dialogen sparas per mejl (konto + mapp + UID), så flera frågor i rad bygger på
+varandra. En ny körning av "Processa mejl" rensar konversationerna, eftersom
+de då pratar om en analys som inte längre gäller.

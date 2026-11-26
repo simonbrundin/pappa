@@ -30,6 +30,7 @@ import os
 import re
 import sys
 import unicodedata
+import urllib.parse
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -86,6 +87,37 @@ def split_name(full: str) -> tuple[str | None, str | None]:
     if len(parts) < 2:
         return (full or None, None)
     return (parts[0], " ".join(parts[1:]))
+
+
+# ---------------------------------------------------------------------------
+# LinkedIn-länkar
+# ---------------------------------------------------------------------------
+# Samma person har många LinkedIn-URL:er:
+#   https://se.linkedin.com/in/anders-h%C3%B6glund-a9869813
+#   https://www.linkedin.com/in/anders-h%C3%B6glund-a9869813/
+#   https://www.linkedin.com/in/christoffer-karlsson-730926113/sv
+# Alla reduceras till samma slug: "anders-höglund-a9869813".
+# ---------------------------------------------------------------------------
+LINKEDIN_LOCALE = re.compile(r"/(sv|no|da|fi|de|en|fr)$")
+
+
+def linkedin_slug(url: str | None) -> str | None:
+    """Gör om en LinkedIn-URL till en ren slug, eller None."""
+    if not url:
+        return None
+    m = re.search(r"linkedin\.com/in/([^/?#]+)", url, re.I)
+    if not m:
+        return None
+    slug = urllib.parse.unquote(m.group(1)).strip("/").lower()
+    slug = LINKEDIN_LOCALE.sub("", slug)
+    return slug or None
+
+
+def linkedin_url(slug: str | None) -> str | None:
+    """Kanonisk URL för en slug."""
+    if not slug:
+        return None
+    return f"https://www.linkedin.com/in/{urllib.parse.quote(slug)}/"
 
 
 # Org-typ: YAML:s korta former -> DB-ens enum
@@ -234,6 +266,10 @@ def _update_person(cur, person_id, p: dict, org_id, keep_title: bool = False) ->
     vilken roll jag har i appen, inte vilken roll jag har på jobbet.
     """
     exp_years, exp_basis = it_experience(p)
+    # LinkedIn-slugen uppdateras också - den normaliseras (se linkedin_slug),
+    # så en gammal "se.linkedin.com/in/x/sv" blir "x".
+    li_slug = next((linkedin_slug(s["url"]) for s in p.get("sources", [])
+                     if "linkedin.com/in/" in s.get("url", "")), None)
     cur.execute(
         "update person set "
         "title = case when %s then title else coalesce(%s,title) end, "
@@ -243,6 +279,7 @@ def _update_person(cur, person_id, p: dict, org_id, keep_title: bool = False) ->
         "data_confidence = coalesce(%s,data_confidence), "
         "seniority = coalesce(%s,seniority), "
         "email = coalesce(%s,email), phone = coalesce(%s,phone), "
+        "linkedin_slug = coalesce(%s,linkedin_slug), "
         "it_experience_years = coalesce(%s,it_experience_years), "
         "it_experience_basis = coalesce(%s,it_experience_basis), "
         "available_from = coalesce(%s,available_from), "
@@ -252,6 +289,7 @@ def _update_person(cur, person_id, p: dict, org_id, keep_title: bool = False) ->
          p.get("confidence"), p.get("seniority"),
          (p.get("contact") or {}).get("email"),
          (p.get("contact") or {}).get("phone"),
+         li_slug,
          exp_years, exp_basis,
          parse_date(p.get("available_from")),
          p.get("spoken_languages") or None, person_id),
@@ -659,7 +697,7 @@ def main() -> int:
                         p.get("id"), name, nn, given, family, p.get("title"), p.get("seniority"),
                         org_id, p.get("location"), p.get("location_confidence"),
                         p.get("confidence"),
-                        next((s["url"].split("/in/")[-1] for s in p.get("sources", [])
+                        next((linkedin_slug(s["url"]) for s in p.get("sources", [])
                               if "linkedin.com/in/" in s.get("url", "")), None),
                         contact.get("email"), contact.get("phone"),
                         bool(contact.get("email") or contact.get("phone")),
@@ -672,9 +710,10 @@ def main() -> int:
                         # inte None, annars faller inserten på NOT-null.
                         p.get("spoken_languages") or [],
                         p.get("notes"),
-                        Jsonb({"linkedin_urn": next((s["url"] for s in p.get("sources", [])
-                                               if "linkedin.com/in/" in s.get("url", "")), None),
-                         "yaml_id": p.get("id")}),
+                        Jsonb({"linkedin_urn": linkedin_url(
+                            next((linkedin_slug(s["url"]) for s in p.get("sources", [])
+                                  if "linkedin.com/in/" in s.get("url", "")), None)),
+                            "yaml_id": p.get("id")}),
                     ),
                 )
                 row = cur.fetchone()
@@ -800,6 +839,9 @@ def _import_relations(cur, relations: list, merged: dict[str, str]) -> int:
     Befintliga relationer lämnas orörda: en relation som en människa har
     justerat i UI:t ska inte skrivas över av nästa import. Relationer
     tas alltså inte bort heller - de gallras tillsammans med personerna.
+
+    Valfritt "by" sätter updated_by - t.ex. "linkedin-import" för
+    relationer som härleds ur LinkedIn-profiler.
     """
     if not relations:
         return 0
@@ -843,10 +885,11 @@ def _import_relations(cur, relations: list, merged: dict[str, str]) -> int:
 
         low, high = (a, b) if a <= b else (b, a)
         cur.execute(
-            "insert into person_relation (person_id, related_person_id, strength, relation_type, note) "
-            "values (%s,%s,%s,%s,%s) "
+            "insert into person_relation (person_id, related_person_id, strength, relation_type, note, updated_by) "
+            "values (%s,%s,%s,%s,%s,%s) "
             "on conflict (person_id, related_person_id) do nothing",
-            (low, high, strength, (rel.get("type") or None), (rel.get("note") or None)),
+            (low, high, strength, (rel.get("type") or None), (rel.get("note") or None),
+             (rel.get("by") or None)),
         )
         if cur.rowcount:
             imported += 1
