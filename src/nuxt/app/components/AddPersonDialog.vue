@@ -7,7 +7,8 @@ import type { NewCandidateInput } from '#shared/utils/candidate'
  *
  * Personerna i registret kommer normalt från importen, men ibland vet
  * vi om någon innan hen finns där. Formuläret är därför medvetet
- * enkelt: bara namnet är obligatoriskt, resten fylls i när vi vet mer.
+ * enkelt: för- och efternamn är obligatoriska, resten fylls i när vi
+ * vet mer.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,7 +29,8 @@ const emit = defineEmits<{
 }>()
 
 const form = reactive<NewCandidateInput>({
-  full_name: '',
+  given_name: '',
+  family_name: '',
   title: '',
   organization: '',
   location: '',
@@ -98,12 +100,22 @@ async function submit() {
       </p>
 
       <div class="grid gap-3 sm:grid-cols-2">
-        <label class="block space-y-1.5 text-sm sm:col-span-2">
-          <span class="text-ink-300">Namn *</span>
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-ink-300">Förnamn *</span>
           <input
-            v-model="form.full_name"
+            v-model="form.given_name"
             type="text"
-            placeholder="T.ex. Anna Lind"
+            placeholder="T.ex. Anna"
+            class="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-sm text-white placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+          />
+        </label>
+
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-ink-300">Efternamn *</span>
+          <input
+            v-model="form.family_name"
+            type="text"
+            placeholder="T.ex. Lind"
             class="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-sm text-white placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
           />
         </label>
@@ -215,7 +227,7 @@ async function submit() {
         <button
           type="button"
           class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
-          :disabled="busy || !authenticated || !form.full_name?.trim()"
+          :disabled="busy || !authenticated || !form.given_name?.trim() || !form.family_name?.trim()"
           @click="submit"
         >
           {{ busy ? 'Sparar…' : 'Lägg till' }}

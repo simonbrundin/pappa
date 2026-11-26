@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Person } from '#shared/types/people'
 import { formatDate } from '#shared/utils/potential'
-import { formatMonths, formatPeriod } from '#shared/utils/people'
+import { formatMonths, formatPeriod, linkedinUrl } from '#shared/utils/people'
 import {
   MAX_STRENGTH,
   buildRelationIndex,
@@ -33,6 +33,9 @@ const mutuals = computed(() => {
   return findMutualConnections(props.person.id, props.people, index.value)
 })
 
+
+/** LinkedIn-profilen, om vi har en. */
+const linkedin = computed(() => linkedinUrl(props.person?.linkedin_slug))
 
 /** Initials, samma sätt som på personkortet. */
 const initials = computed(() =>
@@ -401,6 +404,15 @@ const person = computed(() => props.person)
             Ingen kontakt
           </span>
           <span v-else class="rounded-lg bg-white/5 px-2.5 py-1.5">Kontaktuppgifter ej publicerade</span>
+          <a
+            v-if="linkedin"
+            :href="linkedin"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg bg-white/5 px-2.5 py-1.5 font-medium text-ink-300 transition hover:bg-brand-500/15 hover:text-brand-400"
+          >
+            in LinkedIn
+          </a>
         </div>
 
         <ul v-if="person.source_urls?.length" class="space-y-1 text-xs">

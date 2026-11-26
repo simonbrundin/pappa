@@ -40,7 +40,16 @@ const onlyDocumented = ref(false)
 const route = useRoute()
 const router = useRouter()
 const showDuplicates = ref(route.query.duplicates === '1')
+/**
+ * Marknadsläget är en dyr referensyta - SCB-siffror och antaganden.
+ * Den är dold som standard men kan öppnas via ?marknad=1 i URL:en.
+ */
+const showMarknad = ref(route.query.marknad === '1')
 const showMoreFilters = ref(false)
+
+watch(showMarknad, value => {
+  router.replace({ query: { ...route.query, marknad: value ? '1' : undefined } })
+})
 
 // ---------------------------------------------------------------------------
 // Flikar: potentiella kandidater och parkade (inte aktuella just nu)
@@ -102,6 +111,86 @@ async function submitAdd() {
 }
 
 const people = computed(() => data.value?.people ?? [])
+
+// ---------------------------------------------------------------------------
+// Flerval - parkera flera kandidater samtidigt
+//
+// Att parkera en kandidat i taget är teduggt arbete när listan är lång.
+// Därför går det att markera flera kort och parkera hela gruppen med
+// samma skäl och samma datum för genomgång.
+// ---------------------------------------------------------------------------
+const selectedIds = ref<string[]>([])
+const bulkOpen = ref(false)
+const bulkReason = ref<string>(NOT_RELEVANT_REASONS[0])
+const bulkNote = ref('')
+const bulkDate = ref(defaultReviewDate())
+const bulkBusy = ref(false)
+
+function isSelected(id: string): boolean {
+  return selectedIds.value.includes(id)
+}
+
+function toggleSelect(person: Person) {
+  selectedIds.value = isSelected(person.id)
+    ? selectedIds.value.filter(id => id !== person.id)
+    : [...selectedIds.value, person.id]
+}
+
+/** Markera alla som syns i aktuell flik. */
+function selectVisible() {
+  selectedIds.value = tabPeople.value.map(p => p.id)
+}
+
+function clearSelection() {
+  selectedIds.value = []
+}
+
+// Byte av flik byter urvalet - annars kan man parkera personer man inte ser.
+watch(tab, () => clearSelection())
+
+function openBulkPark() {
+  bulkReason.value = NOT_RELEVANT_REASONS[0]
+  bulkNote.value = ''
+  bulkDate.value = defaultReviewDate()
+  potentialMessage.value = null
+  bulkOpen.value = true
+  refreshAdmin()
+}
+
+function closeBulkPark() {
+  if (bulkBusy.value) return
+  bulkOpen.value = false
+}
+
+/** Parka hela det markerade gänget - samma skäl, samma datum. */
+async function submitBulkPark() {
+  if (!selectedIds.value.length) return
+  bulkBusy.value = true
+  potentialMessage.value = null
+  const count = selectedIds.value.length
+  try {
+    await $fetch('/api/potential-bulk', {
+      method: 'PATCH',
+      body: {
+        person_ids: selectedIds.value,
+        is_potential: false,
+        not_relevant_reason: bulkNote.value.trim() || bulkReason.value,
+        potential_review_at: bulkDate.value,
+      },
+    })
+    bulkOpen.value = false
+    selectedIds.value = []
+    potentialMessage.value = {
+      tone: 'ok',
+      text: `${count} personer är inte aktuella just nu - ses över ${formatDate(bulkDate.value)}.`,
+    }
+    await refresh()
+  } catch (err: unknown) {
+    potentialMessage.value = { tone: 'error', text: potentialError(err) }
+  } finally {
+    bulkBusy.value = false
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Relationer - vem känner vem
@@ -420,7 +509,7 @@ useHead({
         </span>
         <div>
           <h1 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-            IT-rekrytering i Sundsvall
+            IT-personer
           </h1>
           <p class="text-sm text-ink-400">
             {{ data?.count ?? 0 }} personer i masterdatabasen
@@ -442,6 +531,13 @@ useHead({
         </button>
         <button
           type="button"
+          class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-300 transition hover:border-brand-500/50 hover:text-white"
+          @click="showMarknad = !showMarknad"
+        >
+          {{ showMarknad ? '✕ Dölj marknadsläge' : '📊 Marknadsläge' }}
+        </button>
+        <button
+          type="button"
           class="ml-auto rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-300 transition hover:border-brand-500/50 hover:text-white"
           @click="refresh()"
         >
@@ -449,6 +545,9 @@ useHead({
         </button>
       </div>
     </header>
+
+    <!-- Marknadsläge: hur stor är populationen och hur mycket har vi? -->
+    <MarknadPanel v-if="showMarknad" />
 
     <!-- Flikar: potentiella kandidater vs. parkade (inte aktuella just nu) -->
     <nav class="mb-6 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-ink-950/40 p-1">
@@ -617,14 +716,31 @@ useHead({
             · {{ unknownExperience }} med okänd erfarenhet dold(a)
           </template>
         </span>
-        <button
-          v-if="hasFilters"
-          type="button"
-          class="text-ink-300 underline decoration-dotted hover:text-white"
-          @click="resetFilters"
-        >
-          Rensa filter
-        </button>
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            class="text-ink-300 underline decoration-dotted hover:text-white"
+            @click="selectVisible"
+          >
+            Markera alla synliga
+          </button>
+          <button
+            v-if="selectedIds.length"
+            type="button"
+            class="text-ink-300 underline decoration-dotted hover:text-white"
+            @click="clearSelection"
+          >
+            Rensa val ({{ selectedIds.length }})
+          </button>
+          <button
+            v-if="hasFilters"
+            type="button"
+            class="text-ink-300 underline decoration-dotted hover:text-white"
+            @click="resetFilters"
+          >
+            Rensa filter
+          </button>
+        </div>
       </div>
     </section>
 
@@ -664,6 +780,9 @@ useHead({
         v-for="person in tabPeople"
         :key="person.id"
         :person="person"
+        selectable
+        :selected="isSelected(person.id)"
+        @toggle-select="toggleSelect"
         @add-to-pipeline="openAdd"
         @mark-not-current="openPark"
         @reactivate="reactivate"
@@ -831,6 +950,114 @@ useHead({
             @click="submitPark"
           >
             {{ potentialBusy ? 'Sparar…' : 'Parka' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flerval: parkera hela det markerade gänget på en gång -->
+    <div
+      v-if="selectedIds.length"
+      class="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+    >
+      <div
+        class="card flex flex-wrap items-center gap-3 px-4 py-3 shadow-2xl shadow-brand-500/25"
+      >
+        <span class="text-sm text-white">
+          {{ selectedIds.length }} markerade
+        </span>
+        <button
+          type="button"
+          class="rounded-lg bg-amber-soft/15 px-3 py-1.5 text-xs font-medium text-amber-soft transition hover:bg-amber-soft/25"
+          @click="openBulkPark"
+        >
+          ⏸ Markera ej aktuella
+        </button>
+        <button
+          type="button"
+          class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-ink-300 transition hover:border-brand-500/50 hover:text-white"
+          @click="clearSelection"
+        >
+          Rensa val
+        </button>
+      </div>
+    </div>
+
+    <!-- Samma dialog som för en enskild kandidat - men för hela gänget -->
+    <div
+      v-if="bulkOpen"
+      class="fixed inset-0 z-50 grid place-items-center bg-ink-950/80 p-4"
+      @click.self="closeBulkPark"
+    >
+      <div class="card w-full max-w-md space-y-4 p-5">
+        <div>
+          <h2 class="text-lg font-semibold text-white">
+            Markera {{ selectedIds.length }} personer som ej aktuella
+          </h2>
+          <p class="text-sm text-ink-400">
+            Samma skäl och samma datum för genomgång till alla markerade.
+          </p>
+        </div>
+
+        <p class="text-xs text-ink-400">
+          Personerna flyttas till fliken <span class="text-ink-200">Ej aktuella nu</span> och
+          syns där igen när datumet för genomgången kommer.
+        </p>
+
+        <p
+          v-if="!adminAuth"
+          class="rounded-lg border border-amber-soft/30 bg-amber-soft/10 px-3 py-2 text-xs text-amber-soft"
+        >
+          Skrivning kräver adminsession - <a href="/admin" class="underline">logga in på /admin</a>.
+        </p>
+
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-ink-300">Varför inte aktuell?</span>
+          <select
+            v-model="bulkReason"
+            class="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-sm text-ink-100 focus:border-brand-500 focus:outline-none"
+          >
+            <option v-for="reason in NOT_RELEVANT_REASONS" :key="reason" :value="reason">
+              {{ reason }}
+            </option>
+          </select>
+        </label>
+
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-ink-300">Annan anledning (valfritt)</span>
+          <input
+            v-model="bulkNote"
+            type="text"
+            placeholder="T.ex. driver eget konsultbolag sedan mars"
+            class="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-sm text-white placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+          />
+        </label>
+
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-ink-300">Ses över igen</span>
+          <input
+            v-model="bulkDate"
+            type="date"
+            class="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2.5 text-sm text-white focus:border-brand-500 focus:outline-none"
+          />
+        </label>
+
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-lg border border-white/10 px-3 py-2 text-sm text-ink-300 hover:text-white"
+            :disabled="bulkBusy"
+            @click="closeBulkPark"
+          >
+            Avbryt
+          </button>
+          <button
+            type="button"
+            class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600 disabled:opacity-40"
+            :disabled="bulkBusy || !adminAuth"
+            @click="submitBulkPark"
+          >
+            {{ bulkBusy ? 'Sparar…' : `Parka ${selectedIds.length} personer` }}
           </button>
         </div>
       </div>

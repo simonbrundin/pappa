@@ -4,8 +4,8 @@
  * Personerna i masterdatabasen kommer normalt från YAML-importen, men
  * ibland vet vi om någon innan hen finns i någon fil - en kandidat från
  * ett samtal, en namnkunnig som tipsar om en kollega. Då läggs personen
- * in manuellt, och då gäller samma krav som för allt annat: namnet måste
- * finnas, och resten får vara tomt.
+ * in manuellt, och då gäller samma krav som för allt annat: för- och
+ * efternamn måste finnas, och resten får vara tomt.
  *
  * Reningen sker här, inte i API:et, så att samma regler gäller för
  * webbläsaren och för CLI:er.
@@ -25,6 +25,14 @@ export type SeniorityLevel = (typeof SENIORITY_LEVELS)[number]
 
 /** Vad formuläret skickar in. */
 export interface NewCandidateInput {
+  /** Förnamn - obligatoriskt. */
+  given_name?: string | null
+  /** Efternamn - obligatoriskt. */
+  family_name?: string | null
+  /**
+   * Hela namnet. Används bara som reserv: om för- och efternamn saknas
+   * splittas detta, så äldre anrop fortfarande fungerar.
+   */
   full_name?: string | null
   title?: string | null
   organization?: string | null
@@ -39,6 +47,9 @@ export interface NewCandidateInput {
 
 /** Samma fält, men redan putsade och med rätt typer. */
 export interface CleanCandidate {
+  given_name: string
+  family_name: string
+  /** Namnet sammansatt av för- och efternamn. */
   full_name: string
   title: string | null
   organization: string | null
@@ -62,14 +73,24 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /**
  * Putsar inmatningen och hittar fel.
  *
- * Namnet är det enda obligatoriska fältet - resten får lämnas tomt och
- * fyllas i senare när vi vet mer.
+ * Förnamn och efternamn är de enda obligatoriska fälten - resten får
+ * lämnas tomt och fyllas i senare när vi vet mer.
  */
 export function cleanCandidateInput(input: NewCandidateInput): CleanCandidateResult {
   const errors: string[] = []
 
-  const fullName = (input.full_name ?? '').trim().replace(/\s+/g, ' ')
-  if (!fullName) errors.push('Namnet måste fyllas i.')
+  // Förnamn och efternamn är båda obligatoriska. Ska någon skicka in
+  // ett helt namn (äldre anrop) splittas det - men då måste båda
+  // delarna finnas, annars är det okänt vilket som saknas.
+  let given = squash(input.given_name)
+  let family = squash(input.family_name)
+  if (!given && !family && input.full_name) {
+    const split = splitName(input.full_name)
+    given = split.given
+    family = split.family
+  }
+  if (!given) errors.push('Förnamnet måste fyllas i.')
+  if (!family) errors.push('Efternamnet måste fyllas i.')
 
   const email = (input.email ?? '').trim() || null
   if (email && !EMAIL_PATTERN.test(email)) {
@@ -86,7 +107,9 @@ export function cleanCandidateInput(input: NewCandidateInput): CleanCandidateRes
   return {
     ok: true,
     value: {
-      full_name: fullName,
+      given_name: given,
+      family_name: family,
+      full_name: `${given} ${family}`,
       title: trimmed(input.title),
       organization: trimmed(input.organization),
       location: trimmed(input.location),
@@ -112,6 +135,11 @@ export function splitName(fullName: string): { given: string; family: string } {
   if (!parts.length) return { given: '', family: '' }
   if (parts.length === 1) return { given: parts[0]!, family: '' }
   return { given: parts[0]!, family: parts.slice(1).join(' ') }
+}
+
+/** Tar bort extra blanksteg i ett namn. */
+function squash(value?: string | null): string {
+  return (value ?? '').trim().replace(/\s+/g, ' ')
 }
 
 /** Trimmar en sträng och gör null av tomma. */

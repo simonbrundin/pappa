@@ -1,3 +1,5 @@
+import { describeApiError } from '#shared/utils/api-error'
+
 export function useMailRulesEditor() {
   const base = useMailApiBase()
 
@@ -18,7 +20,7 @@ export function useMailRulesEditor() {
       const res = await $fetch<{ content: string }>(`${base}/rules`)
       content.value = res.content
     } catch (e: any) {
-      error.value = e.data?.error || e.message || 'Failed to load rules'
+      error.value = describeApiError(e, `${base}/rules`)
     } finally {
       loading.value = false
     }
@@ -30,24 +32,40 @@ export function useMailRulesEditor() {
     success.value = null
   }
 
+  /**
+   * Sparar reglerna och verifierar att servern faktiskt har dem.
+   *
+   * Svarar servern "ok" men har inte sparat (t.ex. för att containern
+   * startades om mitt i) så visas ett fel i stället för en falsk bekräftelse.
+   */
   async function save() {
     saving.value = true
     error.value = null
     success.value = null
 
+    const sent = content.value
+    const url = `${base}/rules`
+
     try {
-      const response = await $fetch<{ success: boolean; message: string; rulesCount?: number }>(
-        `${base}/rules`,
-        {
-          method: 'PUT',
-          body: { content: content.value }
-        }
-      )
-      console.log('Rules saved response:', JSON.stringify(response, null, 2))
+      const response = await $fetch<{ success: boolean; message: string; rulesCount?: number }>(url, {
+        method: 'PUT',
+        body: { content: sent }
+      })
+
+      // Läs tillbaka det som ligger kvar på servern.
+      const stored = await $fetch<{ content: string }>(url)
+      if (stored.content !== sent) {
+        error.value =
+          'Servern sparade inte regler exakt som du skickade. Ladda om sidan för att se vad som ligger kvar.'
+        content.value = stored.content
+        return
+      }
+
+      content.value = stored.content
       success.value = response.message || `Regler sparade! (${response.rulesCount || '?'} regler)`
     } catch (e: any) {
       console.error('Rules save error:', e)
-      error.value = e.data?.error || e.message || 'Failed to save rules'
+      error.value = describeApiError(e, url)
     } finally {
       saving.value = false
     }

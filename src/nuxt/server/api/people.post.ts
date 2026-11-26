@@ -1,6 +1,6 @@
 import { getDb } from '../utils/db'
 import { requireAdmin } from '../utils/requireAdmin'
-import { cleanCandidateInput, splitName } from '#shared/utils/candidate'
+import { cleanCandidateInput } from '#shared/utils/candidate'
 import type { NewCandidateInput } from '#shared/utils/candidate'
 
 /**
@@ -63,16 +63,14 @@ export default defineEventHandler(async event => {
     organizationId = org?.id ?? null
   }
 
-  const { given, family } = splitName(person.full_name)
-
   const [created] = await sql<{ id: string }[]>`
     insert into person
       (full_name, normalized_name, given_name, family_name, title, seniority,
        organization_id, location, email, phone, linkedin_slug, notes,
        data_confidence, contact_state, extra)
     values
-      (${person.full_name}, fn_normalize(${person.full_name}), ${given || null},
-       ${family || null}, ${person.title}, ${person.seniority},
+      (${person.full_name}, fn_normalize(${person.full_name}), ${person.given_name},
+       ${person.family_name}, ${person.title}, ${person.seniority},
        ${organizationId}, ${person.location}, ${person.email}, ${person.phone},
        ${person.linkedin_slug}, ${person.notes},
        'medium', 'lead', ${sql.json({ added_manually: true })})

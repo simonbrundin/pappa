@@ -18,6 +18,20 @@ export function formatPeriod(entry: {
   return 'Period okänd'
 }
 
+/**
+ * Bygger en LinkedIn-länk av en slug.
+ *
+ * Slugs lagras avskalade ("anders-höglund-a9869813"). Länken måste
+ * URL-kodas - annars blir "ö" trasigt i href:en.
+ */
+export function linkedinUrl(slug?: string | null): string | null {
+  const text = (slug ?? '').trim()
+  if (!text) return null
+  const clean = text.replace(/^\/+|\/+$/g, '')
+  if (!clean) return null
+  return `https://www.linkedin.com/in/${encodeURIComponent(clean)}/`
+}
+
 /** Längd i läsbar form: "7 år", "6 mån", "okänt". */
 export function formatMonths(months: number | null | undefined): string {
   if (months === null || months === undefined) return 'okänt'

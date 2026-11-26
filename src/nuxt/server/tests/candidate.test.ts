@@ -7,20 +7,49 @@ import {
 } from '../../shared/utils/candidate'
 
 describe('cleanCandidateInput', () => {
-  test('kräver ett namn', () => {
-    const result = cleanCandidateInput({ full_name: '   ' })
+  test('kräver förnamn och efternamn', () => {
+    const result = cleanCandidateInput({ given_name: '  ', family_name: '  ' })
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.errors[0]).toContain('Namnet')
+    if (!result.ok) {
+      expect(result.errors[0]).toContain('Förnamnet')
+      expect(result.errors[1]).toContain('Efternamnet')
+    }
   })
 
-  test('tar bort extra blanksteg i namnet', () => {
-    const result = cleanCandidateInput({ full_name: '  Anna   Lind  ' })
+  test('kräver efternamn när bara förnamnet finns', () => {
+    const result = cleanCandidateInput({ given_name: 'Anna' })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.errors[0]).toContain('Efternamnet')
+  })
+
+  test('tar bort extra blanksteg i namnen', () => {
+    const result = cleanCandidateInput({ given_name: '  Anna ', family_name: ' Lind  ' })
     expect(result.ok).toBe(true)
-    if (result.ok) expect(result.value.full_name).toBe('Anna Lind')
+    if (result.ok) {
+      expect(result.value.given_name).toBe('Anna')
+      expect(result.value.family_name).toBe('Lind')
+      expect(result.value.full_name).toBe('Anna Lind')
+    }
+  })
+
+  test('ett helt namn splittas i för- och efternamn', () => {
+    const result = cleanCandidateInput({ full_name: 'Anna Lind' })
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.value.given_name).toBe('Anna')
+      expect(result.value.family_name).toBe('Lind')
+      expect(result.value.full_name).toBe('Anna Lind')
+    }
+  })
+
+  test('ett helt namn med bara ett ord räcker inte', () => {
+    const result = cleanCandidateInput({ full_name: 'Anna' })
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.errors[0]).toContain('Efternamnet')
   })
 
   test('tomma fält blir null', () => {
-    const result = cleanCandidateInput({ full_name: 'Anna Lind', title: '  ' })
+    const result = cleanCandidateInput({ given_name: 'Anna', family_name: 'Lind', title: '  ' })
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.value.title).toBeNull()
@@ -30,19 +59,31 @@ describe('cleanCandidateInput', () => {
   })
 
   test('ogiltig e-post avvisas', () => {
-    const result = cleanCandidateInput({ full_name: 'Anna Lind', email: 'inte-epost' })
+    const result = cleanCandidateInput({
+      given_name: 'Anna',
+      family_name: 'Lind',
+      email: 'inte-epost',
+    })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.errors[0]).toContain('E-post')
   })
 
   test('okänd senioritetsnivå avvisas', () => {
-    const result = cleanCandidateInput({ full_name: 'Anna Lind', seniority: 'guru' })
+    const result = cleanCandidateInput({
+      given_name: 'Anna',
+      family_name: 'Lind',
+      seniority: 'guru',
+    })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.errors[0]).toContain('senioritetsnivå')
   })
 
   test('senioritetsnivåer skrivs i gemener', () => {
-    const result = cleanCandidateInput({ full_name: 'Anna Lind', seniority: 'Senior' })
+    const result = cleanCandidateInput({
+      given_name: 'Anna',
+      family_name: 'Lind',
+      seniority: 'Senior',
+    })
     expect(result.ok).toBe(true)
     if (result.ok) expect(result.value.seniority).toBe('senior')
   })

@@ -27,6 +27,62 @@ export const NOT_RELEVANT_REASONS = [
 /** Hur många månader framåt nästa genomgång ligger som default. */
 export const DEFAULT_REVIEW_MONTHS = 6
 
+/** Max antal personer som kan parkas i en och samma bulk-satsning. */
+export const MAX_BULK_SELECTION = 500
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Är värdet ett verkligt datum (2026-02-30 är det inte)?
+ *
+ * Kontrollerar formatet åååå-mm-dd och att datumet existerar - Postgres
+ * skulle annars rulla över 30 februari till 1 mars.
+ */
+export function isRealIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  if (Number.isNaN(date.getTime())) return false
+  return date.toISOString().slice(0, 10) === value
+}
+
+/** Resultatet av att tolka en flervalslista med person-id. */
+export interface BulkSelection {
+  /** De unika id:n som valdes, i den ordning de kom. */
+  ids: string[]
+  /** Felmeddelande om listan inte gick att tolka - null annars. */
+  error: string | null
+}
+
+/**
+ * Tolka en flervalslista med person-id.
+ *
+ * Listan kommer från webbläsaren, så den måste valideras: det ska vara
+ * en lista med giltiga uuid och inte fler än MAX_BULK_SELECTION st -
+ * annars kan en oavsiktlig markering av hela registret krocka med
+ * databasens timeout.
+ */
+export function parseBulkSelection(value: unknown): BulkSelection {
+  if (!Array.isArray(value)) {
+    return { ids: [], error: 'person_ids måste vara en lista med person-id.' }
+  }
+  if (!value.length) {
+    return { ids: [], error: 'Inga personer valda.' }
+  }
+  if (value.length > MAX_BULK_SELECTION) {
+    return { ids: [], error: `Max ${MAX_BULK_SELECTION} personer åt gången.` }
+  }
+
+  const ids: string[] = []
+  for (const id of value) {
+    if (typeof id !== 'string' || !UUID.test(id)) {
+      return { ids: [], error: 'Varje person-id måste vara ett giltigt uuid.' }
+    }
+    if (!ids.includes(id)) ids.push(id)
+  }
+
+  return { ids, error: null }
+}
+
 /** yyyy-mm-dd i lokal tid - UTC-skift skulle annars kunna flytta dagen. */
 export function toIsoDate(date: Date): string {
   const year = date.getFullYear()

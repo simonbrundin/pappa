@@ -183,6 +183,31 @@ export interface PotentialResult {
   potential_review_at: string | null
 }
 
+/**
+ * Så här uppdateras flera kandidater samtidigt.
+ *
+ * Samma skäl och samma genomgångsdatum till alla - det är poängen med
+ * flerval: man markerar en grupp och parkar hela gruppen på en gång.
+ */
+export interface PotentialBulkUpdate {
+  /** Personerna som ska uppdateras. */
+  person_ids: string[]
+  /** true = tillbaka i rekryteringspoolen, false = parkade. */
+  is_potential: boolean
+  /** Skäl till varför kandidaten inte är aktuell nu. */
+  not_relevant_reason?: string | null
+  /** Datum då kandidaten ska ses över igen (yyyy-mm-dd). */
+  potential_review_at?: string | null
+}
+
+/** Svaret efter en flervalsuppdatering. */
+export interface PotentialBulkResult {
+  /** Antal personer som faktiskt uppdaterades. */
+  updated: number
+  /** Id:n på de personer som uppdaterades. */
+  ids: string[]
+}
+
 /** En sida i ett dubblettpar. */
 export interface DuplicateSide {
   id: string

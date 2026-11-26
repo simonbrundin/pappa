@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import type { Person } from '#shared/types/people'
 import { formatDate } from '#shared/utils/potential'
-import { formatMonths, formatPeriod } from '#shared/utils/people'
+import { formatMonths, formatPeriod, linkedinUrl } from '#shared/utils/people'
 import { MAX_STRENGTH } from '#shared/utils/relations'
 
-const props = defineProps<{ person: Person }>()
+const props = withDefaults(
+  defineProps<{
+    person: Person
+    /** Visa rutan för markering (flerval). */
+    selectable?: boolean
+    /** Personen är markerad. */
+    selected?: boolean
+  }>(),
+  { selectable: false, selected: false },
+)
 
 const emit = defineEmits<{
   'add-to-pipeline': [person: Person]
@@ -12,6 +21,7 @@ const emit = defineEmits<{
   'reactivate': [person: Person]
   'open-relations': [person: Person]
   'open-detail': [person: Person]
+  'toggle-select': [person: Person]
 }>()
 
 /** Kort etikett för pipeline-stegen på personkortet. */
@@ -48,6 +58,9 @@ const hue = computed(() => {
 const canContact = computed(
   () => props.person.contact_published && !props.person.do_not_contact && !!props.person.email,
 )
+
+/** LinkedIn-profilen, om vi har en. */
+const linkedin = computed(() => linkedinUrl(props.person.linkedin_slug))
 
 /**
  * Kandidaten är parkerad i databasen men har kommit tillbaka - datumet för
@@ -105,6 +118,7 @@ function strengthDots(value: number): string {
   -->
   <article
     class="card group flex cursor-pointer flex-col gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-brand-500/40 hover:shadow-[0_12px_40px_-12px_rgba(79,124,255,0.45)]"
+    :class="selected ? 'border-brand-500/70 ring-1 ring-brand-500/40' : ''"
     role="button"
     tabindex="0"
     @click="emit('open-detail', person)"
@@ -112,6 +126,23 @@ function strengthDots(value: number): string {
     @keydown.space.prevent="emit('open-detail', person)"
   >
     <header class="flex items-start gap-3">
+      <!-- Flerval: markera kandidaten utan att öppna detaljvyn. -->
+      <label
+        v-if="selectable"
+        class="mt-1 shrink-0"
+        title="Markera personen"
+        @click.stop
+        @keydown.stop
+      >
+        <input
+          type="checkbox"
+          :checked="selected"
+          class="size-4 cursor-pointer accent-brand-500"
+          :aria-label="`Markera ${person.full_name}`"
+          @change="emit('toggle-select', person)"
+        />
+      </label>
+
       <div
         class="grid size-11 shrink-0 place-items-center rounded-xl text-sm font-semibold text-white shadow-inner"
         :style="{
@@ -259,6 +290,19 @@ function strengthDots(value: number): string {
       >
         Kontaktuppgifter ej publicerade
       </span>
+
+      <!-- LinkedIn-profilen - den vanligaste vägen att nå en kandidat. -->
+      <a
+        v-if="linkedin"
+        :href="linkedin"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-white/5 px-2.5 py-1.5 text-xs text-ink-300 transition hover:bg-brand-500/15 hover:text-brand-400"
+        title="LinkedIn-profil"
+        @click.stop
+      >
+        in LinkedIn
+      </a>
 
       <button
         type="button"

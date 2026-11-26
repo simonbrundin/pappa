@@ -24,13 +24,9 @@ function handleBack() {
 }
 
 async function handleSave() {
+  // Ingen automatisk navigering - resultatet (eller felet) ska synas innan
+  // sidan byts ut, annars ser det ut som att sparningen bara försvann.
   await save()
-  if (!error.value && success.value) {
-    // Navigate after showing success message
-    setTimeout(() => {
-      router.push('/personer')
-    }, 1000)
-  }
 }
 
 function onContentUpdate(value: string) {
@@ -81,7 +77,7 @@ function onContentUpdate(value: string) {
           {{ saving ? 'Sparar...' : '💾 Spara regler' }}
         </button>
         <button @click="handleBack" class="btn-cancel">
-          Avbryt
+          Tillbaka
         </button>
       </div>
     </div>
