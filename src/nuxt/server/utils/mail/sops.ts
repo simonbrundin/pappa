@@ -11,7 +11,7 @@ const execFileAsync = promisify(execFile)
  * så en nyckel räcker för båda.
  */
 export const SOPS_AGE_RECIPIENT =
-  process.env.SOPS_AGE_RECIPIENT || 'age1mv3yrgdtqddlr5v9tg67nydvztm3sm6r3uu3j9zhdp736p0wt5gqwyj9lt'
+  process.env.SOPS_AGE_RECIPIENT || 'age1e6cmv0vp3ymmhnqv7rrgy2a7wpnnutawqy509wqm3cn7467cps6qupp354'
 
 /**
  * Letar upp den privata age-nyckeln. SOPS söker default i
