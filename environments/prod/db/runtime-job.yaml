@@ -1,0 +1,64 @@
+# Kör det Atlas Community inte kan applicera: extensioner, funktioner, vyer,
+# triggers, kommentarer och startdata (runtime.sql).
+#
+# Jobben väntar tills Atlas skapat tabellerna och är idempotent (extensioner
+# och index använder IF NOT EXISTS, funktioner CREATE OR REPLACE, triggers
+# DROP IF EXISTS + CREATE, startdata WHERE NOT EXISTS / ON CONFLICT).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pappa-db-runtime
+  labels:
+    app.kubernetes.io/name: pappa-db-runtime
+    app.kubernetes.io/part-of: pappa
+spec:
+  backoffLimit: 12
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pappa-db-runtime
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: psql
+          image: postgres:18-alpine
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              until psql "$DATABASE_URL" -qtAc \
+                    'select 1 from person limit 1' >/dev/null 2>&1; do
+                echo "väntar på att Atlas ska skapa schemat..."
+                sleep 5
+              done
+              psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f /sql/runtime.sql
+              echo "runtime-schema applicerat"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pappa-db-app
+                  key: uri
+            - name: HOME
+              value: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: sql
+              mountPath: /sql
+              readOnly: true
+      volumes:
+        - name: sql
+          configMap:
+            name: pappa-db-schema
