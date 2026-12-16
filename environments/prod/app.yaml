@@ -16,8 +16,8 @@ spec:
     nuxt: 1
     api: 1
   images:
-    nuxt: ghcr.io/simonbrundin/pappa-nuxt-app:9e3b68ed637f30439737c54621fa7398cd311305
-    api: ghcr.io/simonbrundin/pappa-nuxt-app:9e3b68ed637f30439737c54621fa7398cd311305
+    nuxt: ghcr.io/simonbrundin/pappa-nuxt-app:4fbaa06567a63a2c40c3f6d8b10b9f5fc7c94776
+    api: ghcr.io/simonbrundin/pappa-nuxt-app:4fbaa06567a63a2c40c3f6d8b10b9f5fc7c94776
   nuxtEnv:
   - name: NUXT_DATABASE_URL
     secretKeyRef:
