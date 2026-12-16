@@ -1,5 +1,8 @@
--- Funktioner, vyer, triggers, extensions, kommentarer och startdata.
--- Atlas Community kan inte applicera detta - kor av pappa-db-runtime.
+-- Funktioner, vyer, triggers, extensioner, kommentarer och startdata.
+-- Atlas Community kan inte applicera detta - körs av pappa-db-runtime-jobben.
+--
+-- pg_trgm-indexen är avsiktligt utelämnade: Atlas Community kan inte planera
+-- index med operator class gin_trgm_ops när extensionen skapas utanför Atlas.
 
 
 create extension if not exists pgcrypto;
@@ -9,11 +12,6 @@ create extension if not exists pg_trgm;
 create extension if not exists fuzzystrmatch;
 
 create extension if not exists unaccent;
-
-create index if not exists organization_name_trgm
-  on organization using gin (normalized_name gin_trgm_ops);
-
-create index if not exists person_name_trgm      on person using gin (normalized_name gin_trgm_ops);
 
 create or replace function fn_normalize(text)
 returns text

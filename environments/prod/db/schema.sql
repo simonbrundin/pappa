@@ -1,6 +1,7 @@
 -- Genererad ur db/schema.sql för Atlas Community (declarative).
--- Atlas hanterar inte funktioner/vyer/triggers/extensions eller pg_trgm-index;
--- de ligger i runtime.sql och appliceras av pappa-db-runtime-jobben.
+-- Atlas hanterar inte funktioner, vyer, triggers eller extensioner; de ligger i
+-- runtime.sql och appliceras av pappa-db-runtime-jobben. pg_trgm-indexen är
+-- utelämnade (se runtime.sql).
 
 
 create type org_kind as enum ('consultancy','public_sector','industry','academia','vendor','other');
