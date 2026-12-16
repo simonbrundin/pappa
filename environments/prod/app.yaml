@@ -1,0 +1,54 @@
+# Production App-resurs.
+#
+# DO NOT EDIT MANUALLY - spec.images uppdateras av GitHub Actions
+# (.github/workflows/ci.yaml) på varje merge till main.
+
+apiVersion: platform.simonbrundin.com/v1alpha1
+kind: App
+metadata:
+  name: pappa
+  namespace: pappa
+spec:
+  domain: michael.simonbrundin.com
+  timeout: 30s
+  healthPath: /health
+  replicas:
+    nuxt: 1
+    api: 1
+  images:
+    nuxt: ghcr.io/simonbrundin/pappa-nuxt-app:main
+    api: ghcr.io/simonbrundin/pappa-nuxt-app:main
+  nuxtEnv:
+    - name: NUXT_DATABASE_URL
+      secretKeyRef:
+        name: pappa-db-app
+        key: uri
+    - name: NUXT_ADMIN_TOKEN
+      secretKeyRef:
+        name: pappa-admin
+        key: NUXT_ADMIN_TOKEN
+        optional: true
+    - name: NUXT_MAIL_API_BASE
+      value: http://mailagent:8401/api/v1
+    - name: KAMEO_EMAIL
+      secretKeyRef:
+        name: pappa-mail-secrets
+        key: KAMEO_EMAIL
+        optional: true
+    - name: KAMEO_PASSWORD
+      secretKeyRef:
+        name: pappa-mail-secrets
+        key: KAMEO_PASSWORD
+        optional: true
+    - name: KAMEO_TOTP_SECRET
+      secretKeyRef:
+        name: pappa-mail-secrets
+        key: KAMEO_TOTP_SECRET
+        optional: true
+  database:
+    storage: 2Gi
+    instances: 1
+    backupSchedule: "0 45 2 * * *"
+  oidc:
+    clientID: "404274636612701143"
+    clientSecretName: pappa-oidc-client

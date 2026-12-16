@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: repo-template
+  name: pappa
   labels:
     app.kubernetes.io/managed-by: flux
     environment: prod

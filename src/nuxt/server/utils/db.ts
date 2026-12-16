@@ -32,14 +32,24 @@ function resolveDatabaseUrl(): string {
  * Den lokala docker-compose-databasen har ingen TLS, så plaintext används
  * bara dit. Uttrycklig 'sslmode=disable' i URL:en vinner alltid.
  */
-function resolveSsl(url: string): false | 'prefer' | 'verify-full' {
+function resolveSsl(url: string): false | 'prefer' | 'require' | 'verify-full' {
   const { hostname, searchParams } = new URL(url)
   const sslmode = searchParams.get('sslmode')
   if (sslmode === 'disable') return false
+  if (sslmode === 'require') return 'require'
   if (sslmode === 'prefer' || sslmode === 'allow') return 'prefer'
   if (['localhost', '127.0.0.1', '::1'].includes(hostname.replace(/^\[|\]$/g, ''))) {
     return false
   }
+  // CNPG i klustret (pappa-db-rw.pappa): TLS med klustrets eget CA som inte
+  // finns i nodens trust store. Trafiken stannar i klustret.
+  const clusterHosts = new Set([
+    'pappa-db-rw',
+    'pappa-db-rw.pappa',
+    'pappa-db-rw.pappa.svc',
+    'pappa-db-rw.pappa.svc.cluster.local',
+  ])
+  if (clusterHosts.has(hostname)) return 'require'
   return 'verify-full'
 }
 

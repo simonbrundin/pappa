@@ -31,7 +31,11 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NITRO_HOST=0.0.0.0
-ENV NITRO_PORT=80
+# Nitro läser PORT (NITRO_PORT om satt). App-XRD:n kör samma image som
+# nuxt-app (port 80) och api-slot (compositionen sätter PORT=8080).
+ENV PORT=80
+
+LABEL org.opencontainers.image.source="https://github.com/simonbrundin/pappa"
 
 COPY --from=build /app/.output ./.output
 

@@ -28,6 +28,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o mailagent .
 # =============================================================================
 FROM alpine:3.19
 
+LABEL org.opencontainers.image.source="https://github.com/simonbrundin/pappa"
+
 # Chromium behövs för att logga in på webbplatser som ligger bakom en
 # bot-skydd (t.ex. Clira) - en ren HTTP-klient släpps inte igenom.
 RUN apk add --no-cache ca-certificates tzdata chromium nss freetype harfbuzz ttf-freefont

@@ -1,0 +1,166 @@
+name: CI
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  IMAGE_PREFIX: pappa
+
+jobs:
+  # ============================================
+  # JOB 1: Bygg och publicera alla images
+  # ============================================
+  build-push:
+    name: Bygg ${{ matrix.component }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: nuxt-app
+            context: src/nuxt
+          - component: mailagent
+            context: src/go
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Sätt upp Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Logga in till GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bygg och pusha image
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.context }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.component }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}-${{ matrix.component }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+
+  # ============================================
+  # JOB 2: Uppdatera image-taggarna i prod-manifesten
+  # ============================================
+  # GitOps: vi committar image-taggarna, Flux deployar. Klustret rörs aldrig direkt.
+  update-prod:
+    name: Uppdatera prod-images
+    needs: build-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Se till att PyYAML finns
+        run: |
+          python3 -c "import yaml" 2>/dev/null || \
+            python3 -m pip install --quiet --break-system-packages pyyaml
+
+      - name: Sätt image-taggarna
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          python3 << 'EOF'
+          import os
+          import re
+          import yaml
+
+          sha = os.environ["SHA"]
+          app_path = "environments/prod/app.yaml"
+          kustomization_path = "environments/prod/kustomization.yaml"
+          nuxt_image = f"ghcr.io/simonbrundin/pappa-nuxt-app:{sha}"
+
+          class BlockDumper(yaml.SafeDumper):
+              """Behåller multi-rad-strängar som block-scalar för läsbarhet."""
+
+          def str_presenter(dumper, data):
+              if "\n" in data:
+                  return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+              return dumper.represent_scalar("tag:yaml.org,2002:str", data)
+
+          BlockDumper.add_representer(str, str_presenter)
+
+          with open(app_path, "r") as f:
+              app = yaml.safe_load(f)
+
+          images = app.setdefault("spec", {}).setdefault("images", {})
+          images["nuxt"] = nuxt_image
+          images["api"] = nuxt_image
+
+          header = (
+              "# Production App-resurs.\n"
+              "#\n"
+              "# DO NOT EDIT MANUALLY - spec.images uppdateras av GitHub Actions\n"
+              "# (.github/workflows/ci.yaml) på varje merge till main.\n\n"
+          )
+
+          with open(app_path, "w") as f:
+              f.write(header)
+              yaml.dump(
+                  app,
+                  f,
+                  Dumper=BlockDumper,
+                  default_flow_style=False,
+                  sort_keys=False,
+                  allow_unicode=True,
+              )
+
+          print(f"✓ Uppdaterade {app_path} till tagg {sha}")
+
+          with open(kustomization_path, "r") as f:
+              text = f.read()
+
+          lines = text.splitlines(keepends=True)
+          in_mailagent = False
+          updated = []
+          for line in lines:
+              if re.match(r"^\s*- name: mailagent\s*$", line):
+                  in_mailagent = True
+              elif in_mailagent and re.match(r"^\s*- name: ", line):
+                  in_mailagent = False
+
+              if in_mailagent:
+                  line = re.sub(
+                      r"^(\s*newTag:\s*)\S+",
+                      lambda match: match.group(1) + sha,
+                      line,
+                  )
+              updated.append(line)
+
+          with open(kustomization_path, "w") as f:
+              f.write("".join(updated))
+
+          print(f"✓ Uppdaterade {kustomization_path} (mailagent) till tagg {sha}")
+          EOF
+
+      - name: Committa och pusha
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+
+          git add environments/prod/app.yaml environments/prod/kustomization.yaml
+
+          if git diff --staged --quiet; then
+            echo "Inga ändringar att committa"
+            exit 0
+          fi
+
+          git commit -m "chore: update production images to ${{ github.sha }}"
+          git push origin HEAD:main
+
+          echo "✓ Committade och pushade prod-images"

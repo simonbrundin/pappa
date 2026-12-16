@@ -1,13 +1,28 @@
-# DO NOT EDIT MANUALLY
-# Production environment
+# Production overlay
 #
-# Databasen är Neon (Lakebase Postgres) - ingen databas i klustret.
-# Secret `pappa-neon-db` skapas externt, se ./neon/README.md.
+# Produktionen är en Crossplane App-resurs. Kompositionen "app" i
+# infrastructure-repot skapar Deployment/Service (nuxt-app + rust-api),
+# CNPG-databas, AtlasSchema, backup, HTTPRoute och OIDC-policy (Envoy
+# SecurityPolicy mot Zitadel).
+#
+# mailagent är pappas extra tjänst (AI-mejlgranskning) och ligger kvar i
+# prod-overlayn tillsammans med sin PVC.
 
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+namespace: pappa
+
 resources:
-  - ../base
   - namespace.yaml
-  - httproute.yaml
+  - app.yaml
+  - ./db
+  - ./secrets
+  - ../base/mailagent-deployment.yaml
+  - ../base/mailagent-service.yaml
+  - ../base/mailagent-rules-pvc.yaml
+
+images:
+  - name: mailagent
+    newName: ghcr.io/simonbrundin/pappa-mailagent
+    newTag: main
