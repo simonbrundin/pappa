@@ -47,7 +47,7 @@ spec:
       optional: true
   database:
     storage: 2Gi
-    instances: 1
+    instances: 3
     backupSchedule: 0 45 2 * * *
   oidc:
     clientID: '404274636612701143'
