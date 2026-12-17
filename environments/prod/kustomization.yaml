@@ -26,4 +26,4 @@ resources:
 images:
   - name: mailagent
     newName: ghcr.io/simonbrundin/pappa-mailagent
-    newTag: a1f6c1193b75971b379818456ba065bbc3eae876
+    newTag: 0c7d8e8000d405fde2f3b46699f7395b772fb789
