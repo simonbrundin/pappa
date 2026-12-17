@@ -117,10 +117,11 @@ mail:
   use_tls: true
 
 ai:
-  provider: "openai-compatible"
-  endpoint: "http://localhost:8080/v1"  # GTP-5.6 Luna API endpoint
-  model: "gpt-5.6-luna"
-  api_key_env: "LUNA_API_KEY"
+  provider: "openai"
+  # Klustrets agentgateway (samma gateway som agentgateway.simonbrundin.com)
+  endpoint: "http://agentgateway-proxy.agentgateway-system:80/v1"
+  model: "deepseek/deepseek-v4.1-flash"
+  reasoning_effort: "medium"
 
 rules:
   file: "rules.md"

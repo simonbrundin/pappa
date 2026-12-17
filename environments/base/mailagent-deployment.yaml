@@ -34,19 +34,14 @@ spec:
             - containerPort: 8401
           env:
             # Hemligheterna kommer ur Secret pappa-mail-secrets
-            # (MAIL_PASSWORD_MICHAEL, OPENAI_API_KEY). Utan dem kan
-            # klienten inte logga in - den startar ändå.
+            # (MAIL_PASSWORD_MICHAEL). Utan dem kan klienten inte logga in -
+            # den startar ändå. Modellanropen går via agentgateway (se
+            # config.yaml) och behöver ingen nyckel i klustret.
             - name: MAIL_PASSWORD_MICHAEL
               valueFrom:
                 secretKeyRef:
                   name: pappa-mail-secrets
                   key: MAIL_PASSWORD_MICHAEL
-                  optional: true
-            - name: OPENAI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: pappa-mail-secrets
-                  key: OPENAI_API_KEY
                   optional: true
             # Inloggningen till Esource/Clira. Utan uppgifterna hämtas
             # inte innehållet bakom länkarna i mejlen.

@@ -26,10 +26,13 @@ mail:
 
 ai:
   provider: "openai"
-  endpoint: "https://api.openai.com/v1"
-  model: "gpt-5.6-luna"
+  # Alla modellanrop går via klustrets agentgateway (samma gateway som
+  # agentgateway.simonbrundin.com). Publika hostnamnet är OIDC-skyddat, så
+  # tjänster i klustret använder den interna servicen. Gatewayen kräver ingen
+  # ingående nyckel - leverantörsnyckel ligger i gatewayen.
+  endpoint: "http://agentgateway-proxy.agentgateway-system:80/v1"
+  model: "deepseek/deepseek-v4.1-flash"
   reasoning_effort: "medium"
-  api_key_env: "OPENAI_API_KEY"
 
 rules:
   file: "rules.md"

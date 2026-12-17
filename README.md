@@ -407,10 +407,12 @@ DNS-namnet `mailagent`, och klientens adress behöver inte finnas i klienten.
 
 ### Hemligheter
 
-`MAIL_PASSWORD_MICHAEL` (IMAP), `OPENAI_API_KEY` (AI) och Kameo-uppgifterna
+`MAIL_PASSWORD_MICHAEL` (IMAP) och Kameo-uppgifterna
 (`KAMEO_EMAIL`, `KAMEO_PASSWORD`, `KAMEO_TOTP_SECRET`) ligger i
 `environments/dev/mail.env` (gitignorad) och sprids till klustret som
-Secret `pappa-mail-secrets`:
+Secret `pappa-mail-secrets`. Modellanropen går via klustrets agentgateway
+(samma gateway som agentgateway.simonbrundin.com) och behöver ingen nyckel i
+klustret:
 
 ```bash
 npm run mail:secrets apply <namespace>   # skapa/uppdatera Secretet
