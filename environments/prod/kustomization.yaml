@@ -21,6 +21,7 @@ resources:
   - ../base/mailagent-deployment.yaml
   - ../base/mailagent-service.yaml
   - ../base/mailagent-rules-pvc.yaml
+  - ../base/mailagent-state-pvc.yaml
 
 images:
   - name: mailagent

@@ -72,6 +72,14 @@ func (s *Server) HTTPHandler() http.Handler {
 		case r.Method == "GET" && (path == "/api/v1/accounts" || path == "/api/v1/accounts/"):
 			s.httpListAccounts(w, r)
 
+		// Persisted review state: GET /api/v1/accounts/{account}/state
+		case r.Method == "GET" && strings.Contains(path, "/accounts/") && strings.HasSuffix(path, "/state"):
+			s.httpGetReviewState(w, r, path)
+
+		// Review progress: POST /api/v1/accounts/{account}/progress
+		case r.Method == "POST" && strings.Contains(path, "/accounts/") && strings.HasSuffix(path, "/progress"):
+			s.httpUpdateProgress(w, r, path)
+
 		// List folders of an account: GET /api/v1/accounts/{account}/folders
 		case r.Method == "GET" && strings.Contains(path, "/accounts/") && strings.HasSuffix(path, "/folders"):
 			s.httpAccountFolders(w, r, path)

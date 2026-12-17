@@ -41,8 +41,10 @@ COPY --from=builder /build/config/config.yaml /app/config/config.yaml
 # är reserven som används för att fylla en tom volym första gången.
 COPY --from=builder /build/rules.md /app/rules.default.md
 
-# OAuth-token cachas här. Monteras som emptyDir i klustret så att
-# inloggningen inte måste göras om efter varje pod-omstart.
+# OAuth-token och övrigt tillstånd cachas här. I klustret sätts
+# XDG_CACHE_HOME till state-volymen (se
+# environments/base/mailagent-deployment.yaml) så att inloggningen
+# överlever att podden skapas om.
 ENV XDG_CACHE_HOME=/cache
 ENV HOME=/root
 # Chromium behöver en egen hemkatalog för profilen (cookies, session).

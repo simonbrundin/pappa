@@ -68,6 +68,16 @@ export interface Decision {
   message?: string
 }
 
+/** Svar från GET /accounts/{konto}/state - den sparade granskningen. */
+interface PersistedReview {
+  folder?: string
+  queue?: number[]
+  analyses?: Analysis[]
+  decisions?: Record<string, Decision>
+  skipped?: number[]
+  activeIndex?: number
+}
+
 /** Ett meddelande i konversationen med AI:t om en analys. */
 export interface FeedbackMessage {
   role: 'user' | 'assistant'
@@ -119,18 +129,25 @@ export function useMailEmailProcessing() {
   // granskas, men kan beslutas om man går tillbaka till dem.
   const skipped = ref<Set<number>>(new Set())
 
-  // Töm listan när kontot byts - annars visas mejl från det gamla kontot
+  // restoreVersion ökar när en återställning är på väg eller avbryts, så
+  // att ett sent svar från servern inte skriver över nyare val.
+  let restoreVersion = 0
+
+  // När kontot eller mappen byts: töm listan och återställ den sparade
+  // granskningen från servern. Annars visas mejl från det gamla kontot
   // under det nya kontots namn tills användaren trycker "Hämta mejl".
-  watch(currentAccount, () => {
+  watch([currentAccount, folder], async () => {
     emails.value = []
     analyses.value = {}
     decisions.value = {}
     error.value = null
     resetReview()
-  })
+    await restoreReview()
+  }, { immediate: true })
 
   // resetReview stänger granskningen och glömmer hämtade brevtexter.
   function resetReview() {
+    restoreVersion++
     reviewing.value = false
     queue.value = []
     activeIndex.value = 0
@@ -145,6 +162,75 @@ export function useMailEmailProcessing() {
   // account selected in the UI.
   function accountPath(): string {
     return currentAccount.value || defaultAccount
+  }
+
+  // restoreReview hämtar den sparade granskningen (kö, analyser, beslut,
+  // hoppade mejl och position) från servern. Det gör att en omstart av
+  // mailagenten eller en omladdning av sidan inte tappar granskningen.
+  async function restoreReview() {
+    const account = accountPath()
+    const currentFolder = folder.value
+    if (!account || !currentFolder) return
+
+    const version = ++restoreVersion
+    try {
+      const res = await $fetch<PersistedReview>(
+        `${base}/accounts/${encodeURIComponent(account)}/state`,
+        { query: { folder: currentFolder } }
+      )
+      if (version !== restoreVersion) return
+      if (accountPath() !== account || folder.value !== currentFolder) return
+
+      const analysisMap: Record<number, Analysis> = {}
+      for (const analysis of res.analyses ?? []) {
+        analysisMap[analysis.uid] = analysis
+      }
+      const decisionMap: Record<number, Decision> = {}
+      for (const [uid, decision] of Object.entries(res.decisions ?? {})) {
+        decisionMap[Number(uid)] = decision
+      }
+
+      analyses.value = analysisMap
+      decisions.value = decisionMap
+      skipped.value = new Set(res.skipped ?? [])
+      queue.value = res.queue ?? []
+      activeIndex.value = Math.min(res.activeIndex ?? 0, queue.value.length)
+      lastDecision.value = null
+      feedbackOpen.value = false
+
+      if (queue.value.length > 0) {
+        reviewing.value = true
+        await fetchEmails()
+        await loadDetail()
+      } else {
+        reviewing.value = false
+        activeIndex.value = 0
+      }
+    } catch {
+      // Ingen sparad granskning än (eller servern svarar inte) - listvyn
+      // fungerar som vanligt.
+    }
+  }
+
+  // saveProgress sparar positionen i kön och manuellt hoppade mejl på
+  // servern, så att granskningen kan återupptas efter en omstart.
+  async function saveProgress() {
+    const account = accountPath()
+    if (!account || !folder.value) return
+
+    try {
+      await $fetch(`${base}/accounts/${encodeURIComponent(account)}/progress`, {
+        method: 'POST',
+        body: {
+          folder: folder.value,
+          activeIndex: activeIndex.value,
+          skipped: [...skipped.value]
+        }
+      })
+    } catch {
+      // Progress är en bekvämlighet - ett misslyckat anrop ska inte stoppa
+      // granskningen. Nästa navigering försöker spara igen.
+    }
   }
 
   async function fetchEmails() {
@@ -296,6 +382,7 @@ export function useMailEmailProcessing() {
 
     if (uid === undefined) {
       activeIndex.value = index
+      await saveProgress()
       return
     }
 
@@ -306,6 +393,7 @@ export function useMailEmailProcessing() {
     activeIndex.value = index
     await analyzeUid(uid)
     await loadDetail()
+    await saveProgress()
   }
 
   // isDecided reports whether a email already has a decision.
@@ -344,6 +432,7 @@ export function useMailEmailProcessing() {
     const next = nextUndecidedIndex(activeIndex.value + 1)
     if (next === -1) {
       activeIndex.value = queue.value.length
+      await saveProgress()
       return
     }
     await goTo(next)

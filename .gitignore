@@ -19,6 +19,7 @@ environments/dev/mail.env
 environments/dev/kameo.env
 environments/dev/kameo.env.enc
 
-# Go-binärer och loggar från mailagenten
+# Go-binärer, loggar och lokalt tillstånd från mailagenten
 src/go/mailagent
 src/go/*.log
+src/go/state.json

@@ -188,8 +188,25 @@ tills kön är slut.
   kö som skapades vid starten - annars avvisas anropet. Det gör att ett mejl
   aldrig kan godkännas utan att ha granskats.
 - **Analyser sparas per UID** (konto + mapp + UID) så att tidigare analyser
-  överlever när nästa mejl analyseras. En ny körning rensar gamla analyser
-  och regelkonversationer.
+  överlever när nästa mejl analyseras. En ny körning rensar gamla analyser,
+  beslut, progress och regelkonversationer.
+- **Allt granskningstillstånd sparas på disk** i `state.json` på PVC:n
+  `mailagent-state` (`-state=/app/state/state.json`): kö, analyser inklusive
+  åtgärdsargument, beslut, manuellt hoppade mejl, granskningsposition,
+  feedback-konversationer och pågående Microsoft-inloggningar. Filen skrivs
+  atomiskt med rättigheten 0600 efter varje ändring och läses vid omstart.
+  En trasig fil stoppar starten i stället för att tillståndet tyst raderas.
+  En pågående inloggning vars kod har gått ut filtreras bort vid inläsning.
+- **HTTP-endpoints för återupptagning**:
+  `GET /api/v1/accounts/{konto}/state?folder={mapp}` returnerar det sparade
+  tillståndet och `POST /api/v1/accounts/{konto}/progress` sparar
+  `activeIndex` och `skipped`. Webbläsaren återställer granskningen vid
+  sidladdning och när konto eller mapp byts.
+- **OAuth-tokenet** sparas i `cache/` på samma PVC
+  (`XDG_CACHE_HOME=/app/state/cache`) så att Microsoft-inloggningen överlever
+  att podden skapas om. En pågående device code-inloggning överlever också.
+- **Inte sparat**: levande IMAP-anslutningar och Chromium-profilen. De är
+  resurser som återetableras på nytt, inte granskningstillstånd.
 - **Brödtexten hämtas separat** via
   `GET /api/v1/accounts/{konto}/folders/{mapp}/emails/{uid}` - list-endpointen
   innehåller bara body för expanderade .eml-mejl.

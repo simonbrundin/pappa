@@ -4,6 +4,10 @@ metadata:
   name: mailagent
 spec:
   replicas: 1
+  # Båda PVC:erna är ReadWriteOnce. Med Recreate frigörs volymerna innan
+  # den nya podden startar, så en rollout fastnar inte på attach.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mailagent
@@ -23,6 +27,9 @@ spec:
             # används för att fylla volymen första gången.
             - -rules=/app/rules/rules.md
             - -rules-default=/app/rules.default.md
+            # Hela det durabara tillståndet (köer, analyser, feedback,
+            # beslut, position och pågående inloggningar) sparas här.
+            - -state=/app/state/state.json
           ports:
             - containerPort: 8401
           env:
@@ -55,14 +62,17 @@ spec:
                   name: pappa-mail-secrets
                   key: ESOURCE_PASSWORD
                   optional: true
-            # OAuth-token cachas här - monteras som emptyDir, se nedan.
+            # OAuth-token cachas här - samma volym som tillståndet, så att
+            # Microsoft-inloggningen överlever att podden skapas om.
             - name: XDG_CACHE_HOME
-              value: /cache
+              value: /app/state/cache
             - name: HOME
               value: /root
           volumeMounts:
-            - name: cache
-              mountPath: /cache
+            # Sparat tillstånd och OAuth-token - överlever omstarter och
+            # deploys.
+            - name: state
+              mountPath: /app/state
             # Sparade regler - överlever omstarter av containern.
             - name: rules
               mountPath: /app/rules
@@ -89,11 +99,10 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
       volumes:
-        # OAuth-token (Microsoft device-code) överlever container-omstarter
-        # men inte att poden skapas om. En PVC behövs om den ska överleva
-        # även det.
-        - name: cache
-          emptyDir: {}
+        # Tillståndsfilen och OAuth-token - överlever att podden skapas om.
+        - name: state
+          persistentVolumeClaim:
+            claimName: mailagent-state
         # Reglerna som redigeras i webbläsaren.
         - name: rules
           persistentVolumeClaim:

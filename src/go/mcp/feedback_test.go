@@ -137,16 +137,18 @@ func TestFeedbackRouteRejectsEmptyMessage(t *testing.T) {
 }
 
 func TestFeedbackStoreKeepsConversation(t *testing.T) {
-	store := newFeedbackStore()
+	store := newStateStore()
 	key := feedbackKey("konto", "INBOX", 7)
 
-	if len(store.history(key)) != 0 {
+	if len(store.feedbackHistory(key)) != 0 {
 		t.Error("en ny konversation ska vara tom")
 	}
 
-	store.append(key, ai.ChatMessage{Role: "user", Content: "hej"}, ai.ChatMessage{Role: "assistant", Content: "tja"})
+	if err := store.appendFeedback(key, ai.ChatMessage{Role: "user", Content: "hej"}, ai.ChatMessage{Role: "assistant", Content: "tja"}); err != nil {
+		t.Fatalf("appendFeedback: %v", err)
+	}
 
-	history := store.history(key)
+	history := store.feedbackHistory(key)
 	if len(history) != 2 {
 		t.Fatalf("väntade 2 meddelanden, fick %d", len(history))
 	}
@@ -154,26 +156,34 @@ func TestFeedbackStoreKeepsConversation(t *testing.T) {
 		t.Errorf("konversationen ser fel ut: %#v", history)
 	}
 
-	store.clear("konto", "INBOX")
-	if len(store.history(key)) != 0 {
+	if err := store.clearReview(analysisKey("konto", "INBOX")); err != nil {
+		t.Fatalf("clearReview: %v", err)
+	}
+	if len(store.feedbackHistory(key)) != 0 {
 		t.Error("konversationen ska ha rensats")
 	}
 }
 
 func TestFeedbackStoreClearOnlyTouchesOneFolder(t *testing.T) {
-	store := newFeedbackStore()
+	store := newStateStore()
 	inbox := feedbackKey("konto", "INBOX", 7)
 	other := feedbackKey("konto", "Arkiv", 7)
 
-	store.append(inbox, ai.ChatMessage{Role: "user", Content: "hej"})
-	store.append(other, ai.ChatMessage{Role: "user", Content: "hej"})
+	if err := store.appendFeedback(inbox, ai.ChatMessage{Role: "user", Content: "hej"}); err != nil {
+		t.Fatalf("appendFeedback: %v", err)
+	}
+	if err := store.appendFeedback(other, ai.ChatMessage{Role: "user", Content: "hej"}); err != nil {
+		t.Fatalf("appendFeedback: %v", err)
+	}
 
-	store.clear("konto", "INBOX")
+	if err := store.clearReview(analysisKey("konto", "INBOX")); err != nil {
+		t.Fatalf("clearReview: %v", err)
+	}
 
-	if len(store.history(inbox)) != 0 {
+	if len(store.feedbackHistory(inbox)) != 0 {
 		t.Error("INBOX-konversationen ska ha rensats")
 	}
-	if len(store.history(other)) != 1 {
+	if len(store.feedbackHistory(other)) != 1 {
 		t.Error("Arkiv-konversationen ska finnas kvar")
 	}
 }

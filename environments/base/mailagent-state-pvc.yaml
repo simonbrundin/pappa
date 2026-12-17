@@ -1,0 +1,20 @@
+# Durable state for mailagent.
+#
+# Innehåller state.json med köer, analyser, feedback-konversationer, beslut,
+# granskningsposition och pågående Microsoft-inloggningar, samt OAuth-tokenet
+# i cache/. Filen skrivs atomiskt (0600) efter varje ändring.
+#
+# Utan den här volymen tappas allt tillstånd och OAuth-inloggningen varje
+# gång podden skapas om (deploy, omscheduling).
+#
+# 10Mi räcker: tillståndet är ett fåtal kB per mapp och analys.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mailagent-state
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Mi

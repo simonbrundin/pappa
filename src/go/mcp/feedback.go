@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
-	"sync"
 
 	"mailagent/ai"
 	"mailagent/rules"
@@ -35,50 +34,9 @@ Om du inte behöver ändra någon regel - skriv varför, och skicka INTE något 
 // uppdaterade reglerna.
 var codeBlockPattern = regexp.MustCompile("(?s)```[ \t]*(?:markdown|md)?[ \t]*\r?\n(.*?)```")
 
-// feedbackStore håller konversationerna per mejl - användaren kan skicka
-// flera frågor om samma mejl, och då ska AI:t se hela dialogen.
-type feedbackStore struct {
-	mu            sync.Mutex
-	conversations map[string][]ai.ChatMessage
-}
-
-func newFeedbackStore() *feedbackStore {
-	return &feedbackStore{conversations: make(map[string][]ai.ChatMessage)}
-}
-
 // feedbackKey identifierar konversationen för ett mejl.
 func feedbackKey(account, folder string, uid uint32) string {
 	return fmt.Sprintf("%s|%s|%d", account, folder, uid)
-}
-
-// history returns the conversation so far.
-func (f *feedbackStore) history(key string) []ai.ChatMessage {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return append([]ai.ChatMessage(nil), f.conversations[key]...)
-}
-
-// append adds messages to the conversation.
-func (f *feedbackStore) append(key string, messages ...ai.ChatMessage) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.conversations[key] = append(f.conversations[key], messages...)
-}
-
-// clear forgets the conversations for one account and folder.
-//
-// När en ny körning börjar ska de gamla konversationerna bort - de pratar
-// om en analys som inte längre gäller.
-func (f *feedbackStore) clear(account, folder string) {
-	prefix := account + "|" + folder + "|"
-
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	for key := range f.conversations {
-		if strings.HasPrefix(key, prefix) {
-			delete(f.conversations, key)
-		}
-	}
 }
 
 // httpFeedbackEmail lets the user talk to the AI about the analysis of one
@@ -148,7 +106,7 @@ func (s *Server) httpFeedbackEmail(w http.ResponseWriter, r *http.Request, path 
 	key := feedbackKey(account, folder, req.UID)
 
 	messages := []ai.ChatMessage{{Role: "system", Content: feedbackSystemPrompt}}
-	messages = append(messages, s.feedbacks.history(key)...)
+	messages = append(messages, s.state.feedbackHistory(key)...)
 	messages = append(messages, ai.ChatMessage{
 		Role:    "user",
 		Content: buildFeedbackContext(rulesContent, item, full, message),
@@ -160,10 +118,13 @@ func (s *Server) httpFeedbackEmail(w http.ResponseWriter, r *http.Request, path 
 		return
 	}
 
-	s.feedbacks.append(key,
+	if err := s.state.appendFeedback(key,
 		ai.ChatMessage{Role: "user", Content: message},
 		ai.ChatMessage{Role: "assistant", Content: reply},
-	)
+	); err != nil {
+		writeError(w, 500, fmt.Sprintf("kunde inte spara konversationen: %v", err))
+		return
+	}
 
 	explanation, proposed := parseFeedbackReply(reply)
 
@@ -186,7 +147,10 @@ func (s *Server) httpFeedbackEmail(w http.ResponseWriter, r *http.Request, path 
 				UID:    req.UID,
 				Folder: folder,
 			})
-			s.storeAnalysis(account, folder, newItem)
+			if err := s.storeAnalysis(account, folder, newItem); err != nil {
+				writeError(w, 500, fmt.Sprintf("kunde inte spara analysen: %v", err))
+				return
+			}
 
 			response["rulesUpdated"] = true
 			response["rulesCount"] = count

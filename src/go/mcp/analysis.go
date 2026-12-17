@@ -165,7 +165,10 @@ func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path 
 			UID:    req.UID,
 			Folder: folder,
 		})
-		s.storeAnalysis(account, folder, item)
+		if err := s.storeAnalysis(account, folder, item); err != nil {
+			writeError(w, 500, err.Error())
+			return
+		}
 
 		writeJSON(w, 200, map[string]interface{}{
 			"folder":  folder,
@@ -181,11 +184,12 @@ func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path 
 		return
 	}
 
-	// En ny körning börjar om - gamla analyser ska inte kunna godkännas.
-	s.clearAnalyses(account, folder)
-
-	// Gamla konversationer om analyserna gäller inte längre.
-	s.feedbacks.clear(account, folder)
+	// En ny körning börjar om - gamla analyser, beslut, progress och
+	// feedback-konversationer ska inte kunna gälla längre.
+	if err := s.clearReview(account, folder); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
 
 	// Endast mejl som finns i brevlådan kan analyseras - expanderade .eml
 	// har ingen UID att läsa eller agera på.
@@ -196,7 +200,10 @@ func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path 
 	for _, e := range emails {
 		queue = append(queue, e.UID)
 	}
-	s.storeQueue(account, folder, queue)
+	if err := s.storeQueue(account, folder, queue); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
 
 	// Bara det första mejlet analyseras nu - nästa analyseras när
 	// användaren har bestämt sig för det här.
@@ -204,7 +211,10 @@ func (s *Server) httpAnalyzeEmails(w http.ResponseWriter, r *http.Request, path 
 	if len(emails) > 0 {
 		item := s.analyzeEmail(r, session, folder, emails[0])
 		items = append(items, item)
-		s.storeAnalysis(account, folder, item)
+		if err := s.storeAnalysis(account, folder, item); err != nil {
+			writeError(w, 500, err.Error())
+			return
+		}
 	}
 
 	writeJSON(w, 200, map[string]interface{}{
@@ -398,6 +408,10 @@ func (s *Server) httpDecideEmail(w http.ResponseWriter, r *http.Request, path st
 
 	switch strings.ToLower(req.Decision) {
 	case "deny", "neka":
+		if err := s.storeDecision(account, folder, req.UID, decisionRecord{State: "denied"}); err != nil {
+			writeError(w, 500, fmt.Sprintf("kunde inte spara beslutet: %v", err))
+			return
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"success": true,
 			"message": "Åtgärden avböjdes - inget gjordes med mailet.",
@@ -423,6 +437,10 @@ func (s *Server) httpDecideEmail(w http.ResponseWriter, r *http.Request, path st
 	if len(item.Actions) == 0 {
 		// AI:t föreslog ingen åtgärd - då är "godkänt" samma sak som att
 		// ingenting behöver göras. Beslutet sparas så att kön kan gå vidare.
+		if err := s.storeDecision(account, folder, req.UID, decisionRecord{State: "approved"}); err != nil {
+			writeError(w, 500, fmt.Sprintf("kunde inte spara beslutet: %v", err))
+			return
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"success": true,
 			"message": "Inga åtgärder behövdes - mejlet lämnades som det var.",
@@ -448,16 +466,27 @@ func (s *Server) httpDecideEmail(w http.ResponseWriter, r *http.Request, path st
 	}
 
 	if err := session.executor.ExecuteActions(full, resp, actions); err != nil {
+		message := fmt.Sprintf("Kunde inte utföra åtgärden: %v", err)
+		if storeErr := s.storeDecision(account, folder, req.UID, decisionRecord{State: "error", Message: message}); storeErr != nil {
+			message = fmt.Sprintf("%s (kunde inte spara tillståndet: %v)", message, storeErr)
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"success": false,
-			"message": fmt.Sprintf("Kunde inte utföra åtgärden: %v", err),
+			"message": message,
 		})
 		return
 	}
 
+	message := fmt.Sprintf("Åtgärden utfördes: %s", strings.Join(actions, ", "))
+	if err := s.storeDecision(account, folder, req.UID, decisionRecord{State: "approved", Message: message}); err != nil {
+		// Åtgärden är redan utförd - rapportera inte failure, annars kan
+		// användaren råka köra den igen. Säg i stället att tillståndet inte
+		// kunde sparas.
+		message = fmt.Sprintf("%s (kunde inte spara tillståndet: %v)", message, err)
+	}
 	writeJSON(w, 200, map[string]interface{}{
 		"success": true,
-		"message": fmt.Sprintf("Åtgärden utfördes: %s", strings.Join(actions, ", ")),
+		"message": message,
 	})
 }
 

@@ -135,6 +135,13 @@ func (s *Server) saveRules(content string, ruleSet *rules.RuleSet) error {
 // directory, then renames it. A crash mid-write therefore cannot leave a
 // half-written rules file behind.
 func writeFileAtomic(path, data string) error {
+	return writeFileAtomicMode(path, []byte(data), 0o644)
+}
+
+// writeFileAtomicMode skriver data till path via en temporär fil i samma
+// katalog och byter sedan namn. En krasch mitt i skrivningen kan därför
+// aldrig lämna en halvskriven fil efter sig.
+func writeFileAtomicMode(path string, data []byte, mode os.FileMode) error {
 	dir := filepath.Dir(path)
 	tmp, err := os.CreateTemp(dir, filepath.Base(path)+".tmp-*")
 	if err != nil {
@@ -142,7 +149,7 @@ func writeFileAtomic(path, data string) error {
 	}
 	tmpName := tmp.Name()
 
-	if _, err := tmp.WriteString(data); err != nil {
+	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
 		os.Remove(tmpName)
 		return err
@@ -151,7 +158,7 @@ func writeFileAtomic(path, data string) error {
 		os.Remove(tmpName)
 		return err
 	}
-	if err := os.Chmod(tmpName, 0o644); err != nil {
+	if err := os.Chmod(tmpName, mode); err != nil {
 		os.Remove(tmpName)
 		return err
 	}

@@ -25,6 +25,9 @@ var (
 	// för att fylla en tom volym första gången containern startar, så att
 	// en redigerad regel inte försvinner när containern startas om.
 	rulesDefault = flag.String("rules-default", "", "Path to a default rules file, used when the rules file does not exist yet")
+	// statePath är filen där köer, analyser, feedback, beslut och pågående
+	// inloggningar sparas mellan omstarter. Tom sträng = bara i minnet.
+	statePath = flag.String("state", "state.json", "Path to the persistent state file (empty = memory only)")
 )
 
 func main() {
@@ -72,6 +75,9 @@ func main() {
 	log.Printf("Starting mailagent on %s", *addr)
 
 	server := mcp.NewServer(cfg, aiProvider, ruleSet, *rulesPath, string(ruleContent))
+	if err := server.OpenState(*statePath); err != nil {
+		log.Fatalf("Failed to load state: %v", err)
+	}
 	server.SetLinkFetcher(linkFetcher)
 	if err := server.StartHTTP(ctx, *addr); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Server error: %v", err)

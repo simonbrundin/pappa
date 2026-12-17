@@ -3,6 +3,8 @@ package mcp
 import (
 	"strings"
 	"testing"
+
+	"mailagent/config"
 )
 
 func TestDescribeMatchReportsRuleAndCondition(t *testing.T) {
@@ -101,14 +103,19 @@ func TestContainsUID(t *testing.T) {
 	}
 }
 
-func TestStoreAnalysisKeepsEarlierAnalyses(t *testing.T) {
-	s := &Server{
-		analyses: make(map[string]map[uint32]analysisItem),
-		queues:   make(map[string][]uint32),
-	}
+func newMemoryStateServer() *Server {
+	return NewServer(&config.Config{}, nil, nil, "", "")
+}
 
-	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1, Rule: "A"})
-	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 2, Rule: "B"})
+func TestStoreAnalysisKeepsEarlierAnalyses(t *testing.T) {
+	s := newMemoryStateServer()
+
+	if err := s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1, Rule: "A"}); err != nil {
+		t.Fatalf("storeAnalysis: %v", err)
+	}
+	if err := s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 2, Rule: "B"}); err != nil {
+		t.Fatalf("storeAnalysis: %v", err)
+	}
 
 	first, ok := s.analysisFor("Konto", "INBOX", 1)
 	if !ok || first.Rule != "A" {
@@ -121,13 +128,14 @@ func TestStoreAnalysisKeepsEarlierAnalyses(t *testing.T) {
 }
 
 func TestClearAnalysesForgetsEverything(t *testing.T) {
-	s := &Server{
-		analyses: make(map[string]map[uint32]analysisItem),
-		queues:   make(map[string][]uint32),
-	}
+	s := newMemoryStateServer()
 
-	s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1})
-	s.clearAnalyses("Konto", "INBOX")
+	if err := s.storeAnalysis("Konto", "INBOX", analysisItem{UID: 1}); err != nil {
+		t.Fatalf("storeAnalysis: %v", err)
+	}
+	if err := s.clearReview("Konto", "INBOX"); err != nil {
+		t.Fatalf("clearReview: %v", err)
+	}
 
 	if _, ok := s.analysisFor("Konto", "INBOX", 1); ok {
 		t.Error("Expected the analyses to be cleared")
@@ -135,12 +143,11 @@ func TestClearAnalysesForgetsEverything(t *testing.T) {
 }
 
 func TestQueueFor(t *testing.T) {
-	s := &Server{
-		analyses: make(map[string]map[uint32]analysisItem),
-		queues:   make(map[string][]uint32),
-	}
+	s := newMemoryStateServer()
 
-	s.storeQueue("Konto", "INBOX", []uint32{3, 5, 7})
+	if err := s.storeQueue("Konto", "INBOX", []uint32{3, 5, 7}); err != nil {
+		t.Fatalf("storeQueue: %v", err)
+	}
 
 	got := s.queueFor("Konto", "INBOX")
 	if len(got) != 3 || got[0] != 3 || got[2] != 7 {

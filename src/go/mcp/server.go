@@ -37,23 +37,10 @@ type Server struct {
 	// connMu serialises switching the active account and connection.
 	connMu sync.Mutex
 
-	// logins holds the pending device code logins per account.
-	loginsMu sync.Mutex
-	logins   map[string]*pendingLogin
-
-	// analyses holds the AI proposals for the emails the user has analysed,
-	// so that an approval can be executed with the exact proposed arguments.
-	analysesMu sync.Mutex
-	analyses   map[string]map[uint32]analysisItem
-
-	// queues holds the emails waiting to be processed, per account and
-	// folder. The user works through them one at a time.
-	queuesMu sync.Mutex
-	queues   map[string][]uint32
-
-	// feedbacks holds the conversations the user has had with the AI
-	// about the analysis of an email.
-	feedbacks *feedbackStore
+	// state håller allt durabelt tillstånd: köer, analyser, feedback,
+	// beslut, granskningsposition och pågående OAuth-inloggningar. Det
+	// sparas till disk efter varje ändring när OpenState har satts.
+	state *stateStore
 
 	// linkFetcher hämtar innehållet bakom länkar i mejl. Kan vara nil om
 	// länk-hämtning är avstängd.
@@ -84,11 +71,20 @@ func NewServer(cfg *config.Config, aiProv *ai.OpenAIProvider, ruleSet *rules.Rul
 		rulesPath:    rulesPath,
 		rulesContent: rulesContent,
 		sessions:     newSessionStore(),
-		logins:       make(map[string]*pendingLogin),
-		analyses:     make(map[string]map[uint32]analysisItem),
-		queues:       make(map[string][]uint32),
-		feedbacks:    newFeedbackStore(),
+		state:        newStateStore(),
 	}
+}
+
+// OpenState läser det sparade tillståndet från path och sparar framtida
+// ändringar dit. Saknas filen börjar man tomt. En trasig fil ger ett fel i
+// stället för att det gamla tillståndet tyst raderas.
+func (s *Server) OpenState(path string) error {
+	store, err := openStateStore(path)
+	if err != nil {
+		return err
+	}
+	s.state = store
+	return nil
 }
 
 // currentRuleSet returns the rules the AI should follow right now.
@@ -109,60 +105,46 @@ func analysisKey(account, folder string) string {
 	return account + "|" + folder
 }
 
-// storeAnalyses saves the analyses for an account and folder.
-func (s *Server) storeAnalyses(account, folder string, items map[uint32]analysisItem) {
-	s.analysesMu.Lock()
-	defer s.analysesMu.Unlock()
-	s.analyses[analysisKey(account, folder)] = items
-}
-
 // storeAnalysis saves one analysis, keeping the ones already stored.
 //
 // Mejl processas ett i taget, så varje analys sparas separat - annars
 // skulle de tidigare analyserna försvinna när nästa mejl analyseras.
-func (s *Server) storeAnalysis(account, folder string, item analysisItem) {
-	s.analysesMu.Lock()
-	defer s.analysesMu.Unlock()
-	key := analysisKey(account, folder)
-	items := s.analyses[key]
-	if items == nil {
-		items = make(map[uint32]analysisItem)
-	}
-	items[item.UID] = item
-	s.analyses[key] = items
+func (s *Server) storeAnalysis(account, folder string, item analysisItem) error {
+	return s.state.storeAnalysis(analysisKey(account, folder), item)
 }
 
-// clearAnalyses forgets the analyses for an account and folder.
-//
-// När en ny körning startas ska de gamla analyserna bort - annars kan ett
-// mejl godkännas med argument från en tidigare analys.
-func (s *Server) clearAnalyses(account, folder string) {
-	s.analysesMu.Lock()
-	defer s.analysesMu.Unlock()
-	delete(s.analyses, analysisKey(account, folder))
+// clearReview glömmer analyser, kö, beslut, progress och feedback för ett
+// konto och en mapp. När en ny körning startas ska det gamla bort - annars
+// kan ett mejl godkännas med argument från en tidigare analys.
+func (s *Server) clearReview(account, folder string) error {
+	return s.state.clearReview(analysisKey(account, folder))
 }
 
 // storeQueue saves the order in which the emails should be processed.
-func (s *Server) storeQueue(account, folder string, queue []uint32) {
-	s.queuesMu.Lock()
-	defer s.queuesMu.Unlock()
-	s.queues[analysisKey(account, folder)] = queue
+func (s *Server) storeQueue(account, folder string, queue []uint32) error {
+	return s.state.storeQueue(analysisKey(account, folder), queue)
 }
 
 // queueFor returns the emails waiting to be processed for an account and
 // folder.
 func (s *Server) queueFor(account, folder string) []uint32 {
-	s.queuesMu.Lock()
-	defer s.queuesMu.Unlock()
-	return s.queues[analysisKey(account, folder)]
+	return s.state.queueFor(analysisKey(account, folder))
 }
 
 // analysisFor returns a previously stored analysis.
 func (s *Server) analysisFor(account, folder string, uid uint32) (analysisItem, bool) {
-	s.analysesMu.Lock()
-	defer s.analysesMu.Unlock()
-	item, ok := s.analyses[analysisKey(account, folder)][uid]
-	return item, ok
+	return s.state.analysisFor(analysisKey(account, folder), uid)
+}
+
+// storeDecision saves the user's decision for one email.
+func (s *Server) storeDecision(account, folder string, uid uint32, decision decisionRecord) error {
+	return s.state.storeDecision(analysisKey(account, folder), uid, decision)
+}
+
+// storeProgress saves how far the review has got and which emails the user
+// skipped manually.
+func (s *Server) storeProgress(account, folder string, activeIndex int, skipped []uint32) error {
+	return s.state.storeProgress(analysisKey(account, folder), activeIndex, skipped)
 }
 
 // Start begins the MCP server on stdio

@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -102,9 +103,10 @@ func (s *Server) httpStartAccountLogin(w http.ResponseWriter, r *http.Request, p
 		return
 	}
 
-	s.loginsMu.Lock()
-	s.logins[accountCfg.Name] = &pendingLogin{flow: flow, startedAt: time.Now()}
-	s.loginsMu.Unlock()
+	if err := s.state.setLogin(accountCfg.Name, &pendingLogin{flow: flow, startedAt: time.Now()}); err != nil {
+		writeError(w, 500, fmt.Sprintf("kunde inte spara inloggningen: %v", err))
+		return
+	}
 
 	writeJSON(w, 200, map[string]interface{}{
 		"user_code":        flow.UserCode,
@@ -126,9 +128,7 @@ func (s *Server) httpAccountLoginStatus(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
-	s.loginsMu.Lock()
-	pending, ok := s.logins[accountCfg.Name]
-	s.loginsMu.Unlock()
+	pending, ok := s.state.loginFor(accountCfg.Name)
 
 	if !ok {
 		writeJSON(w, 200, map[string]interface{}{
@@ -146,14 +146,17 @@ func (s *Server) httpAccountLoginStatus(w http.ResponseWriter, r *http.Request, 
 		})
 		return
 	}
-	pending.lastPoll = time.Now()
+	if err := s.state.updateLoginPoll(accountCfg.Name, time.Now()); err != nil {
+		writeError(w, 500, fmt.Sprintf("kunde inte spara inloggningen: %v", err))
+		return
+	}
 
 	token, err := oauth.CompleteDeviceLogin(r.Context(), accountCfg.OAuthConfig(), pending.flow)
 	switch {
 	case err == nil:
-		s.loginsMu.Lock()
-		delete(s.logins, accountCfg.Name)
-		s.loginsMu.Unlock()
+		if deleteErr := s.state.deleteLogin(accountCfg.Name); deleteErr != nil {
+			fmt.Printf("[mcp] kunde inte ta bort pågående inloggning: %v\n", deleteErr)
+		}
 		_ = token
 		writeJSON(w, 200, map[string]interface{}{
 			"status":    "complete",
@@ -165,9 +168,9 @@ func (s *Server) httpAccountLoginStatus(w http.ResponseWriter, r *http.Request, 
 			"logged_in": false,
 		})
 	case errors.Is(err, oauth.ErrExpired):
-		s.loginsMu.Lock()
-		delete(s.logins, accountCfg.Name)
-		s.loginsMu.Unlock()
+		if deleteErr := s.state.deleteLogin(accountCfg.Name); deleteErr != nil {
+			fmt.Printf("[mcp] kunde inte ta bort utgången inloggning: %v\n", deleteErr)
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"status":    "expired",
 			"logged_in": false,
