@@ -10,9 +10,7 @@ const {
   error,
   success,
   open,
-  close,
-  save,
-  handleTab
+  save
 } = useMailRulesEditor()
 
 onMounted(() => {
@@ -28,10 +26,6 @@ async function handleSave() {
   // sidan byts ut, annars ser det ut som att sparningen bara försvann.
   await save()
 }
-
-function onContentUpdate(value: string) {
-  content.value = value
-}
 </script>
 
 <template>
@@ -45,22 +39,10 @@ function onContentUpdate(value: string) {
     </div>
 
     <div v-else class="editor-container">
-      <div class="editor-layout">
-        <div class="editor-pane">
-          <h3>Regler (Markdown)</h3>
-          <textarea
-            :value="content"
-            class="textarea"
-            placeholder="Skriv dina regler här..."
-            spellcheck="false"
-            @input="onContentUpdate(($event.target as HTMLTextAreaElement).value)"
-            @keydown.tab.prevent="handleTab"
-          ></textarea>
-        </div>
-
-        <div class="preview-pane">
-          <h3>Förhandsvisning</h3>
-          <div class="preview" v-html="renderMarkdown(content)"></div>
+      <div class="editor-pane">
+        <h3>Regler (Markdown)</h3>
+        <div class="editor-frame">
+          <RulesEditor v-model="content" placeholder="Skriv dina regler här..." />
         </div>
       </div>
 
@@ -83,13 +65,6 @@ function onContentUpdate(value: string) {
     </div>
   </div>
 </template>
-
-<script lang="ts">
-import { useMarkdownRenderer } from '~/composables/useMarkdownRenderer'
-
-// Add renderMarkdown to the component
-const { renderMarkdown } = useMarkdownRenderer()
-</script>
 
 <style scoped>
 .container {
@@ -122,22 +97,13 @@ h1 {
   gap: 1.5rem;
 }
 
-.editor-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  min-height: 500px;
-}
-
-.editor-pane,
-.preview-pane {
+.editor-pane {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.editor-pane h3,
-.preview-pane h3 {
+.editor-pane h3 {
   color: #888;
   font-size: 0.85rem;
   font-weight: 500;
@@ -145,98 +111,15 @@ h1 {
   letter-spacing: 0.05em;
 }
 
-.textarea {
-  flex: 1;
+.editor-frame {
   border: 1px solid #333;
   border-radius: 12px;
   background: #1a1a1a;
-  padding: 1.25rem;
-  color: #ccc;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  resize: none;
-  outline: none;
-  white-space: pre-wrap;
-  word-wrap: break-word;
+  overflow: hidden;
 }
 
-.textarea:focus {
+.editor-frame:focus-within {
   border-color: #667eea;
-}
-
-.textarea::placeholder {
-  color: #444;
-  font-style: italic;
-}
-
-.preview {
-  flex: 1;
-  border: 1px solid #333;
-  border-radius: 12px;
-  background: #1a1a1a;
-  padding: 1.25rem;
-  overflow-y: auto;
-  color: #ccc;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.9rem;
-  line-height: 1.7;
-}
-
-.preview :deep(h1) {
-  font-size: 1.75rem;
-  color: #c6a0f6;
-  margin: 1.5rem 0 1rem 0;
-  font-weight: 700;
-  border-bottom: 1px solid #313244;
-  padding-bottom: 0.5rem;
-}
-
-.preview :deep(h2) {
-  font-size: 1.35rem;
-  color: #89b4fa;
-  margin: 1.75rem 0 0.75rem 0;
-  font-weight: 600;
-}
-
-.preview :deep(h3) {
-  font-size: 1.1rem;
-  color: #89dceb;
-  margin: 1.25rem 0 0.5rem 0;
-  font-weight: 600;
-}
-
-.preview :deep(strong) {
-  color: #a6e3a1;
-  font-weight: 700;
-}
-
-.preview :deep(em) {
-  color: #fab387;
-  font-style: italic;
-}
-
-.preview :deep(code) {
-  background: #1e1e2e;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  color: #f5c2e7;
-}
-
-.preview :deep(li) {
-  margin-left: 1.75rem;
-  margin-bottom: 0.35rem;
-  list-style-type: disc;
-  color: #cdd6f4;
-}
-
-.preview :deep(.placeholder) {
-  color: #444;
-  font-style: italic;
-}
-
-.preview :deep(.md-syntax) {
-  color: #6c7086;
 }
 
 .error {

@@ -71,17 +71,6 @@ export function useMailRulesEditor() {
     }
   }
 
-  function handleTab(e: KeyboardEvent) {
-    const textarea = e.target as HTMLTextAreaElement
-    const start = textarea.selectionStart
-    const end = textarea.selectionEnd
-    const value = textarea.value
-
-    textarea.value = value.substring(0, start) + '  ' + value.substring(end)
-    textarea.selectionStart = textarea.selectionEnd = start + 2
-    content.value = textarea.value
-  }
-
   return {
     showEditor,
     content,
@@ -91,7 +80,6 @@ export function useMailRulesEditor() {
     success,
     open,
     close,
-    save,
-    handleTab
+    save
   }
 }
