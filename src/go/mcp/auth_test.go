@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"mailagent/config"
+	"mailagent/imap"
 	"mailagent/oauth"
 )
 
@@ -305,6 +306,34 @@ func TestEnsureConnectionForReconnectsBrokenSession(t *testing.T) {
 	// The broken session must have been discarded.
 	if _, ok := s.sessions.get("Michael Brundins"); ok {
 		t.Error("expected the broken session to be discarded")
+	}
+}
+
+func TestEnsureConnectionForReconnectsLoggedOutSession(t *testing.T) {
+	t.Setenv("TEST_MAIL_PASSWORD_MICHAEL", "secret")
+
+	s := testServer(t)
+
+	// Point the account at a port that refuses connections, so the reconnect
+	// fails fast and without touching the network.
+	s.cfg.Mail[0].Server = "127.0.0.1"
+	s.cfg.Mail[0].Port = 1
+
+	// A session whose go-imap client is no longer authenticated (the server
+	// closed an idle connection with BYE) must not be reused.
+	s.sessions.put("Michael Brundins", &accountSession{
+		account:    &s.cfg.Mail[0],
+		imapClient: &imap.Client{},
+		credential: "secret",
+	})
+
+	if _, err := s.ensureConnectionFor("Michael Brundins"); err == nil {
+		t.Fatal("expected the reconnect to fail against an unreachable server")
+	}
+
+	// The logged-out session must have been discarded.
+	if _, ok := s.sessions.get("Michael Brundins"); ok {
+		t.Error("expected the logged-out session to be discarded")
 	}
 }
 

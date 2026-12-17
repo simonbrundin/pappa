@@ -39,6 +39,18 @@ func (c *Client) GetAccount() *config.MailAccount {
 	return c.cfg
 }
 
+// IsLoggedIn reports whether the connection is still authenticated, so it can
+// be reused without logging in again. A server that closes an idle connection
+// with BYE leaves the go-imap client in LogoutState while the TCP connection
+// stays in our cache - that session must be replaced, not reused.
+func (c *Client) IsLoggedIn() bool {
+	if c == nil || c.conn == nil {
+		return false
+	}
+	state := c.conn.State()
+	return state == imap.AuthenticatedState || state == imap.SelectedState
+}
+
 // Connect establishes the IMAP connection
 func (c *Client) Connect(password string) error {
 	var err error

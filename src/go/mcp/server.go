@@ -218,8 +218,9 @@ func (s *Server) ensureConnectionFor(accountName string) (*accountSession, error
 	}
 
 	// Reuse the session from an earlier visit to this account, unless its
-	// connection died.
-	if session, ok := s.sessions.get(account.Name); ok && !session.broken {
+	// connection died. A server that closes an idle connection with BYE
+	// leaves the go-imap client logged out, so check that state as well.
+	if session, ok := s.sessions.get(account.Name); ok && !session.broken && session.imapClient.IsLoggedIn() {
 		return session, nil
 	}
 	s.sessions.remove(account.Name)
