@@ -68,6 +68,12 @@ type Site struct {
 	// SuccessURLContains är text som ska finnas i URL:en när inloggningen
 	// är klar. Tomt = vänta bara på att formuläret ska svara.
 	SuccessURLContains string `yaml:"success_url_contains"`
+
+	// SkipButtonText är etiketten på en frivillig "hoppa över"-knapp som
+	// kan visas efter lösenordet (t.ex. Zitadels tvåfaktorinställningar).
+	// Klickas automatiskt medan väntan på SuccessURLContains pågår.
+	// Tomt = ingen sådan knapp letas efter.
+	SkipButtonText string `yaml:"skip_button_text"`
 }
 
 // username reads the login name from the environment.

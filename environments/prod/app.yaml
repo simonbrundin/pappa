@@ -10,7 +10,7 @@ metadata:
   namespace: pappa
 spec:
   domain: michael.simonbrundin.com
-  timeout: 30s
+  timeout: 240s
   healthPath: /health
   replicas:
     nuxt: 1

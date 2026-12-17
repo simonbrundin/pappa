@@ -17,8 +17,9 @@ import (
 // Länken i mejlet pekar på en upphandling ("/upphandling/{id}/meddelanden").
 // API:t ger samma meddelanden i ren form - renare än att tolka sidans HTML.
 //
-// Det är id:t i sökvägen som API:t vill ha. Parametern "chat" pekar på
-// konversationen och används bara som reserv.
+// Det är konversationens id i chat-parametern som API:t vill ha (samma
+// anrop som Cliras webbsida gör). Sökvägens upphandlings-id svarar 404 och
+// används bara som reserv för äldre länkar utan chat-parameter.
 func cliraAPIURL(rawURL string) (string, bool) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
@@ -27,6 +28,10 @@ func cliraAPIURL(rawURL string) (string, bool) {
 
 	if !strings.Contains(strings.ToLower(u.Hostname()), "clira.io") {
 		return "", false
+	}
+
+	if chat := u.Query().Get("chat"); chat != "" {
+		return "https://api.clira.io/api/chats/" + url.PathEscape(chat) + "/messages?per_page=30", true
 	}
 
 	segments := strings.Split(strings.Trim(u.Path, "/"), "/")
@@ -43,12 +48,7 @@ func cliraAPIURL(rawURL string) (string, bool) {
 		return "https://api.clira.io/api/chats/" + url.PathEscape(id) + "/messages?per_page=30", true
 	}
 
-	chat := u.Query().Get("chat")
-	if chat == "" {
-		return "", false
-	}
-
-	return "https://api.clira.io/api/chats/" + url.PathEscape(chat) + "/messages?per_page=30", true
+	return "", false
 }
 
 // cliraMessages är API:s svar på meddelandena i en konversation.

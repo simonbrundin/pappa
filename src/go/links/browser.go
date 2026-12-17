@@ -101,12 +101,19 @@ func (b *Browser) run(ctx context.Context, timeout time.Duration, actions ...chr
 		return fmt.Errorf("browsern är inte startad")
 	}
 
-	runCtx, cancel := context.WithTimeout(b.ctx, timeout)
-	defer cancel()
-
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+
+	runCtx, cancel := context.WithTimeout(b.ctx, timeout)
+	defer cancel()
+
+	// b.ctx är browserns egen livstid och avbryts inte när anroparens
+	// context gör det (t.ex. när HTTP-klienten kopplar ner). Koppla in
+	// anroparens context så att en action avbryts direkt i stället för att
+	// hänga tills tidsgränsen gått ut.
+	stop := context.AfterFunc(ctx, cancel)
+	defer stop()
 
 	return chromedp.Run(runCtx, actions...)
 }
@@ -182,7 +189,7 @@ func (b *Browser) Login(ctx context.Context, site Site) error {
 	}
 
 	if site.SuccessURLContains != "" {
-		if err := b.waitForURL(ctx, site.SuccessURLContains); err != nil {
+		if err := b.waitForURL(ctx, site); err != nil {
 			return fmt.Errorf("inloggningen slutfördes inte: %w", err)
 		}
 	}
@@ -200,7 +207,12 @@ func (b *Browser) Login(ctx context.Context, site Site) error {
 // Efter en inloggning byter sidan URL - det avbryter alla pågående
 // JavaScript-körningar, så URL:en läses om i en loop i stället för att
 // vänta på ett uttryck i sidan.
-func (b *Browser) waitForURL(ctx context.Context, needle string) error {
+//
+// Om sajten konfigurerat en "hoppa över"-knapp klickas den medan vi
+// väntar. Annars stannar inloggningen på en frivillig mellansida (t.ex.
+// Zitadels tvåfaktorinställningar) tills tidsgränsen går ut.
+func (b *Browser) waitForURL(ctx context.Context, site Site) error {
+	needle := site.SuccessURLContains
 	deadline := time.Now().Add(b.cfg.Timeout)
 
 	for time.Now().Before(deadline) {
@@ -214,10 +226,44 @@ func (b *Browser) waitForURL(ctx context.Context, needle string) error {
 				return nil
 			}
 		}
+
+		if site.SkipButtonText != "" {
+			clicked, err := b.clickButtonByText(ctx, site.SkipButtonText)
+			if err == nil && clicked {
+				// Låt sidan navigera vidare innan URL:en läses igen.
+				time.Sleep(500 * time.Millisecond)
+				continue
+			}
+		}
+
 		time.Sleep(500 * time.Millisecond)
 	}
 
 	return fmt.Errorf("URL:en innehåller inte %q", needle)
+}
+
+// clickButtonByText klickar på en knapp eller länk vars synliga etikett
+// matchar texten (versaler spelar ingen roll).
+func (b *Browser) clickButtonByText(ctx context.Context, text string) (bool, error) {
+	var clicked bool
+	script := fmt.Sprintf(`(() => {
+		const wanted = %s.trim().toLowerCase();
+		const candidates = document.querySelectorAll('button, a, input[type="button"], input[type="submit"]');
+		for (const el of candidates) {
+			const label = (el.innerText || el.value || '').trim().toLowerCase();
+			if (label === wanted) {
+				el.click();
+				return true;
+			}
+		}
+		return false;
+	})()`, jsString(text))
+
+	if err := b.run(ctx, actionTimeout, chromedp.Evaluate(script, &clicked)); err != nil {
+		return false, err
+	}
+
+	return clicked, nil
 }
 
 // Cookies returnerar browserns cookies och CSRF-tokenet.

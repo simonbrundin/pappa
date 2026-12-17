@@ -1,9 +1,12 @@
 package links
 
 import (
+	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestExtractLinks(t *testing.T) {
@@ -79,14 +82,15 @@ func TestSiteMatches(t *testing.T) {
 }
 
 func TestCliraAPIURL(t *testing.T) {
-	// API:t vill ha id:t som ligger i sökvägen - inte chat-parametern.
+	// API:t vill ha konversationens id (chat-parametern), inte
+	// upphandlingens id i sökvägen - det ger 404.
 	apiURL, ok := cliraAPIURL("https://esource.clira.io/upphandling/abc-123/meddelanden?chat=chat-999")
 
 	if !ok {
 		t.Fatal("länken skulle ge ett API-anrop")
 	}
 
-	if apiURL != "https://api.clira.io/api/chats/abc-123/messages?per_page=30" {
+	if apiURL != "https://api.clira.io/api/chats/chat-999/messages?per_page=30" {
 		t.Errorf("API-URL fel: %s", apiURL)
 	}
 
@@ -98,6 +102,17 @@ func TestCliraAPIURL(t *testing.T) {
 	}
 
 	if apiURL != "https://api.clira.io/api/chats/chat-999/messages?per_page=30" {
+		t.Errorf("API-URL fel: %s", apiURL)
+	}
+
+	// Äldre länkar utan chat-parameter faller tillbaka på id:t i sökvägen.
+	apiURL, ok = cliraAPIURL("https://esource.clira.io/upphandling/abc-123/meddelanden")
+
+	if !ok {
+		t.Fatal("upphandlingslänken skulle ge ett API-anrop")
+	}
+
+	if apiURL != "https://api.clira.io/api/chats/abc-123/messages?per_page=30" {
 		t.Errorf("API-URL fel: %s", apiURL)
 	}
 
@@ -216,6 +231,16 @@ func TestSiteCredentialsFromEnv(t *testing.T) {
 	hosts := fetcher.Hosts()
 	if len(hosts) != 1 || hosts[0] != "esource.clira.io" {
 		t.Errorf("vardena fel: %v", hosts)
+	}
+}
+
+func TestBrowserRunHonorsCanceledContext(t *testing.T) {
+	b := &Browser{}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if err := b.run(ctx, time.Second); !errors.Is(err, context.Canceled) {
+		t.Errorf("väntade context.Canceled, fick %v", err)
 	}
 }
 

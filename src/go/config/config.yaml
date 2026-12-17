@@ -55,7 +55,7 @@ links:
   # Sökväg till Chromium. Tomt = vanliga ställen (/usr/bin/chromium m.fl.).
   chrome_path: ""
   # Hur länge en hämtning får ta.
-  timeout: "120s"
+  timeout: "60s"
   # Hur många länkar som hämtas per mejl.
   max_links: 3
   sites:
@@ -71,3 +71,7 @@ links:
       password_selector: "input[name=\"password\"]"
       submit_selector: "button[type=\"submit\"]"
       success_url_contains: "esource.clira.io"
+      # Efter lösenordet visar Zitadel ibland en frivillig sida för
+      # tvåfaktorinställningar. Utan klick på "Skip" stannar inloggningen
+      # där och sidan efter nås aldrig.
+      skip_button_text: "Skip"
